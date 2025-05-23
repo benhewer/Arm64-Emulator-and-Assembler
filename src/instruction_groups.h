@@ -1,6 +1,6 @@
 #include "data_types.h"
 
-struct dp_imm {
+struct DP_Imm {
     u8 sf       : 1;
     u8 opc      : 2;
     u8 opi      : 3;
@@ -8,7 +8,7 @@ struct dp_imm {
     u8 rd       : 5;
 }
 
-struct dp_reg {
+struct DP_Reg {
     u8 sf       : 1;
     u8 opc      : 2;
     u8 M        : 1;
@@ -19,7 +19,7 @@ struct dp_reg {
     u8 rd       : 5;
 }
 
-struct single_dt {
+struct Single_DT {
     u8 sf       : 1;
     u8 U        : 1;
     u8 L        : 1;
@@ -28,12 +28,12 @@ struct single_dt {
     u8 rt       : 5;
 }
 
-struct load_lit {
+struct Load_Lit {
     u8 sf       : 1;
     i32 simm19  : 19;
     u8 rt       : 5;
 }
 
-struct branch {
+struct Branch {
     i32 operand : 26;
 }
