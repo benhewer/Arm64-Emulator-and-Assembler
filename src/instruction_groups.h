@@ -11,7 +11,7 @@ struct dp_imm {
 struct dp_reg {
     u8 sf       : 1;
     u8 opc      : 2;
-    u8 M        : 3;
+    u8 M        : 1;
     u8 opr      : 4;
     u8 rm       : 5;
     i8 operand  : 6;
