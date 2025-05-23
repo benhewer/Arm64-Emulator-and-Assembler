@@ -3,8 +3,8 @@
 #include <string.h>
 #include "data_types.h"
 
-#define NUM_GEN_REGISTERS 31 
-#define MEM_SIZE 2 << 20 
+#define NUM_GEN_REGISTERS 31
+#define MEM_SIZE 2 << 20
 
 struct PSTATE_Reg {
   u8 neg_cond : 1;
@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
   cpu.program_counter = 0;
   cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
   memset(cpu.memory, 0, sizeof(cpu.memory));
-  
+
   if (argc == 1) {
     printerr("binary not provided");
     return EXIT_FAILURE;
@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
   }
 
   char c;
-  int i = 0;j
+  int i = 0;
 
 	while ((c = fgetc(bin_file)) != EOF) {
     cpu.memory[i++] = c;
