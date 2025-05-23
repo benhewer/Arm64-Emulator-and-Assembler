@@ -1,15 +1,37 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "data_types.h"
+
+#define NUM_GEN_REGISTERS 31 
+#define MEM_SIZE 2 << 20 
+
+struct PSTATE_Reg {
+  u8 neg_cond : 1;
+  u8 zero_cond : 1;
+  u8 carry_cond : 1;
+  u8 overflow_cond : 1;
+};
+
+struct Program_State {
+  i64 registers[NUM_GEN_REGISTERS];
+  u64 program_counter;
+  struct PSTATE_Reg pstate;
+  u8 memory[MEM_SIZE];
+};
 
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
 
 int main(int argc, char **argv) {
-  
-
   FILE *output;
+
+  struct Program_State cpu;
+  memset(cpu.registers, 0, sizeof(cpu.registers));
+  cpu.program_counter = 0;
+  cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
+  memset(cpu.memory, 0, sizeof(cpu.memory));
   
   if (argc == 1) {
     printerr("binary not provided");
@@ -38,10 +60,10 @@ int main(int argc, char **argv) {
 
   int i = 0;
 
-  while (c = getc(bin_file) != EOF) {
-    cpu->memory[i] = c;
-    i++; 
+  for (u8 c = getc(bin_file); c != EOF; i++) {
+    cpu.memory[i] = c;
   }
 
+  output++; // needed or gcc -Wall ... will say output is unused
   return EXIT_SUCCESS;
 }
