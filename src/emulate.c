@@ -3,8 +3,8 @@
 #include <string.h>
 #include "data_types.h"
 
-#define NUM_GEN_REGISTERS 31 
-#define MEM_SIZE 2 << 20 
+#define NUM_GEN_REGISTERS 31
+#define MEM_SIZE 2 << 20
 
 struct PSTATE_Reg {
   u8 neg_cond : 1;
@@ -24,25 +24,51 @@ void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
 
+void printState(struct Program_State *program_state, FILE *output_stream) {
+  fprintf(output_stream, "Registers:\n");
+
+  for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
+    fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i]);
+  }
+
+  fprintf(output_stream, "PC\t=\t%016lx\n", program_state->program_counter);
+
+  fprintf(output_stream, "PSTATE\t:\t");
+  fprintf(output_stream, program_state->pstate.neg_cond ? "N" : "-");
+  fprintf(output_stream, program_state->pstate.zero_cond ? "Z" : "-");
+  fprintf(output_stream, program_state->pstate.carry_cond ? "C" : "-");
+  fprintf(output_stream, program_state->pstate.overflow_cond ? "V" : "-");
+
+  fprintf(output_stream, "\nNon-zero memory:\n");
+
+  for (int addr = 0; addr < MEM_SIZE; addr++) {
+    int value = program_state->memory[addr];
+
+    if (value) {
+      fprintf(output_stream, "0x%08x: 0x%08x\n", addr, value);
+    }
+  }
+}
+
 int main(int argc, char **argv) {
-  FILE *output;
+  FILE *output_stream;
 
   struct Program_State cpu;
   memset(cpu.registers, 0, sizeof(cpu.registers));
   cpu.program_counter = 0;
   cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
   memset(cpu.memory, 0, sizeof(cpu.memory));
-  
+
   if (argc == 1) {
     printerr("binary not provided");
     return EXIT_FAILURE;
   } else if (argc == 2) {
     // file_out not provided
-    output = stdout;
+    output_stream = stdout;
   } else if (argc == 3) {
     // file_out provided
     char *file_out = argv[2];
-    output = fopen(file_out, "w");
+    output_stream = fopen(file_out, "w");
   }
   else {
     printerr("too many arguments provided");
@@ -51,19 +77,20 @@ int main(int argc, char **argv) {
 
   char *file_in_name = argv[1];
 
-  FILE *bin_file = fopen(file_in_name, "r");
+  FILE *bin_file = fopen(file_in_name, "rb");
 
   if (bin_file == NULL) {
     printerr("binary does not exist");
     return EXIT_FAILURE;
   }
 
+  char c;
   int i = 0;
 
-  for (u8 c = getc(bin_file); c != EOF; i++) {
-    cpu.memory[i] = c;
-  }
+	while ((c = fgetc(bin_file)) != EOF) {
+    cpu.memory[i++] = c;
+	}
 
-  output++; // needed or gcc -Wall ... will say output is unused
+  printState(&cpu, output_stream);
   return EXIT_SUCCESS;
 }
