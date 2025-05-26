@@ -6,23 +6,6 @@
 #include "instructions/dp_reg.c"
 #include "instructions/dp_imm.c"
 
-#define NUM_GEN_REGISTERS 31 
-#define MEM_SIZE 2 << 20 
-
-struct PSTATE_Reg {
-  u8 neg_cond : 1;
-  u8 zero_cond : 1;
-  u8 carry_cond : 1;
-  u8 overflow_cond : 1;
-};
-
-struct Program_State {
-  i64 registers[NUM_GEN_REGISTERS];
-  u64 program_counter;
-  struct PSTATE_Reg pstate;
-  u8 memory[MEM_SIZE];
-};
-
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
