@@ -45,7 +45,7 @@ void decode_dp_reg(Program_State* prg, DP_Reg instr) {
 
     if (!(instr.M)) {
         int shift = extract_shift(instr.opr);
-        if (!(instr.opr & 1) & (instr.opr >> 3)) {
+        if (!(instr.opr & 1) && (instr.opr >> 3)) {
             write_reg(
                 d,
                 arith_exec(shift, read_reg(m, instr.sf), instr.operand),
@@ -69,42 +69,44 @@ void decode_dp_reg(Program_State* prg, DP_Reg instr) {
 
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
     Register* d = &prg->registers[instr.rd];
-    i64 *d_val = instr.sf ? &d->x : &d->w; // 32/64 bit selection
-
     Register* n = &prg->registers[instr.rn];
-    i64* n_val = instr.sf ? &n->x : &n->w;
-
     Register* m = &prg->registers[instr.rm];
+
     i64 m_val = instr.sf ? m->x : m->w;
 
     int op2 = arith_exec(shift, m_val, instr.operand);
 
+    i64 n_val = read_reg(n, instr.sf);
+    i64 result;
+
     switch ((instr.opc << 1) | (instr.opr & 1)) { // concat opc to N
-        case 0b000: 
-            *d_val = *n_val & op2;
+        case 0b000:
+            result = n_val & op2;
             break;
         case 0b001:
-            *d_val = *n_val & ~op2;
+            result = n_val & ~op2;
             break;
         case 0b010:
-            *d_val = *n_val | op2;
+            result = n_val | op2;
             break;
         case 0b011:
-            *d_val = *n_val | ~op2;
+            result = n_val | ~op2;
             break;
         case 0b100:
-            *d_val = *n_val ^ op2;
+            result = n_val ^ op2;
             break;
         case 0b101:
-            *d_val = *n_val ^ ~op2;
+            result = n_val ^ ~op2;
             break;
         case 0b110:
-            *d_val = *n_val & op2; // todo condition flags
+            result = n_val & op2; // todo condition flags
             break;
         case 0b111:
-            *d_val = *n_val & ~op2;  // todo condition flags
+            result = n_val & ~op2; // todo condition flags
             break;
         default:
             // Error...
     }
+
+    write_reg(d, result, instr.sf);
 }
