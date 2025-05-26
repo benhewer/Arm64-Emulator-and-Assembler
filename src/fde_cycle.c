@@ -3,6 +3,14 @@
 #include "instruction_groups.h"
 
 
+typedef union{
+    i32 raw;
+    DP_Imm imm;
+} DP_Imm_union;
+
+
+
+
 void decode(u32 instruction, Program_State* program_state)
 {
 
@@ -24,11 +32,11 @@ void decode(u32 instruction, Program_State* program_state)
   {
      DP_Imm dp;
 
-    DP_Imm.sf = masked >> 6;
-    DP_Imm.opc = (masked << 1)>> 5;
-    DP_Imm.opi = (operand_masked >> 18);
-    DP_Imm.operand = (operand_masked <<3)>>3;
-    DP_Imm.rd  = instruction & reg_mask;
+    // DP_Imm.sf = masked >> 6;
+    // DP_Imm.opc = (masked << 1)>> 5;
+    // DP_Imm.opi = (operand_masked >> 18);
+    // DP_Imm.operand = (operand_masked <<3)>>3;
+    // DP_Imm.rd  = instruction & reg_mask;
 
     exe_dp_imm_instr(dp, program_state);
     
