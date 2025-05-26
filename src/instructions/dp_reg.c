@@ -3,19 +3,26 @@
 #include "../emulate.h"
 #include "../instruction_groups.h"
 
-#define extract_shift(N) (N >> 1) & 0b11 
+#define extract_shift(N) (N >> 1) & 0b11
+#define ZERO_REG_ENC 0b11111
 
 i64 read_reg(Register *r, u8 sf) {
     // i64 is fine cus if we return r.w, the upper 4 bytes are zero
-    return sf ? r->x : r->w; 
+    return sf ? r->x : r->w;
 }
 
-void write_reg(Register* r, i64 val, u8 sf) {
-    /* 
+void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
+    /*
       when writing to the lower 32 bits of the register
       r.w is set to the lower 32 bits of val (the upper 32 bits are 0)
     */
-    
+
+    if (r_idx == ZERO_REG_ENC) {
+        return;
+    }
+
+    Register *r = &registers[r_idx];
+
     if (sf) {
         r->x = val;
     } else {
@@ -39,9 +46,7 @@ i64 arith_exec(int shift, i64 m, i8 operand) {
     // todo condition flags
 }
 
-
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
-    Register* d = &prg->registers[instr.rd];
     Register* n = &prg->registers[instr.rn];
     Register* m = &prg->registers[instr.rm];
 
@@ -54,7 +59,7 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
 
     int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
 
-    switch (concat) { 
+    switch (concat) {
         case 0b000:
             result = n_val & op2;
             break;
@@ -83,7 +88,7 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
             // Error...
     }
 
-    write_reg(d, result, instr.sf);
+    write_reg(prg->registers, instr.rd, result, instr.sf);
 
     if (concat == 0b110 || concat == 0b111) {
         prg->pstate.neg_cond = (result >> (instr.sf ? 63 : 31)) & 1;
@@ -93,16 +98,34 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
     }
 }
 
+void multiply_exec(Program_State* prg, DP_Reg instr) {
+    u8 x = instr.operand >> 5;
+    u8 ra = instr.operand & 0b11111;
+
+    i64 product = read_reg(&prg->registers[instr.rn], instr.sf) * read_reg(&prg->registers[instr.rm], instr.sf);
+
+    if (x) {
+        product *= -1;
+    }
+
+    write_reg(
+        prg->registers,
+        instr.rd,
+        read_reg(&prg->registers[ra], instr.sf) + product,
+        instr.sf
+    );
+}
+
 void decode_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
-    Register* d = &prg->registers[instr.rd];
 
     if (!(instr.M)) {
         int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             // TODO: Condition code updates for arith.
             write_reg(
-                d,
+                prg->registers,
+                instr.rd,
                 arith_exec(shift, read_reg(m, instr.sf), instr.operand),
                 instr.sf
             );
@@ -116,8 +139,9 @@ void decode_dp_reg(Program_State* prg, DP_Reg instr) {
     } else {
         if (instr.opr == 0b1000) {
             // Multiply
+            multiply_exec(prg, instr);
         } else {
-            // Error... 
+            // Error...
         }
     }
 }
