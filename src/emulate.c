@@ -5,6 +5,7 @@
 
 #define NUM_GEN_REGISTERS 31
 #define MEM_SIZE 2 << 20
+#define U8_BITS 8
 
 typedef union {
   i32 w; // lower 32 bit of reg
@@ -29,11 +30,21 @@ void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
 
+u32 fetch_word(struct Program_State *prg, int addr) {
+  u32 fetched = 0;
+
+  for (int i = 0; i < 4; i++) {
+    fetched |= prg->memory[addr + i] << (U8_BITS * i);
+  }
+
+  return fetched;
+}
+
 void printState(struct Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "Registers:\n");
 
   for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
-    fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i]);
+    fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i].x);
   }
 
   fprintf(output_stream, "PC\t=\t%016lx\n", program_state->program_counter);
@@ -46,8 +57,8 @@ void printState(struct Program_State *program_state, FILE *output_stream) {
 
   fprintf(output_stream, "\nNon-zero memory:\n");
 
-  for (int addr = 0; addr < MEM_SIZE; addr++) {
-    int value = program_state->memory[addr];
+  for (int addr = 0; addr < MEM_SIZE; addr += 4) {
+    int value = fetch_word(program_state, addr);
 
     if (value) {
       fprintf(output_stream, "0x%08x: 0x%08x\n", addr, value);
