@@ -1,0 +1,24 @@
+#pragma once
+
+#define NUM_GEN_REGISTERS 31
+#define MEM_SIZE 2 << 20
+#define U8_BITS 8
+
+typedef union {
+  i32 w; // lower 32 bit of reg
+  i64 x; // all 64 bits of reg  
+} Register;
+
+typedef struct {
+  u8 neg_cond : 1;
+  u8 zero_cond : 1;
+  u8 carry_cond : 1;
+  u8 overflow_cond : 1;
+} PSTATE_Reg;
+
+typedef struct {
+  Register registers[NUM_GEN_REGISTERS];
+  u64 program_counter;
+  PSTATE_Reg pstate;
+  u8 memory[MEM_SIZE];
+} Program_State;
