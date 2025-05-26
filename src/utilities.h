@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdio.h>
 #include "data_types.h"
 #include "emulate.h"
 
