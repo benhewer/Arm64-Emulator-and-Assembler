@@ -22,13 +22,15 @@ void decode(u32 instruction, Program_State* program_state)
   // immediate data process
   if(op0 >> 1 == imm)
   {
-    struct DP_Imm;
+     DP_Imm dp;
 
     DP_Imm.sf = masked >> 6;
     DP_Imm.opc = (masked << 1)>> 5;
     DP_Imm.opi = (operand_masked >> 18);
     DP_Imm.operand = (operand_masked <<3)>>3;
     DP_Imm.rd  = instruction & reg_mask;
+
+    exe_dp_imm_instr(dp, program_state);
     
   } 
 
@@ -36,7 +38,7 @@ void decode(u32 instruction, Program_State* program_state)
  else if((op0 << 1) >> 1 == reg)
   {
 
-    struct DP_Reg;
+    DP_Reg reg;
     DP_Reg.sf = instruction >> 31;
     DP_Reg.opc = (masked << 1)>> 5; 
     DP_Reg.M = (masked << 3) >> 6;
@@ -45,14 +47,17 @@ void decode(u32 instruction, Program_State* program_state)
     DP_Reg.operand = (operand_masked << 10) >> 15;
     DP_Reg.rn = (operand_masked << 16) >> 16;
     DP_Reg.rd = instruction & reg_mask;
+
+    exe_dp_reg_instr(reg, program_state);
     printf("register");
   }
 
   // branches
  else if(op0 >>1 == reg)
   {
-    struct Branch;
+    Branch branch;
     Branch.operand = (instruction<<4)>> 4;
+    exe_branch_instr(branch, program_state);
     printf("its abranch");
   }
 
@@ -63,7 +68,7 @@ void decode(u32 instruction, Program_State* program_state)
     // single data transfer
     if(masked >> 6 == 0b1)
     {
-        struct Single_DT;
+        Single_DT single;
         Single_DT.sf = (masked << 1) >> 6;
         Single_DT.U = (operand_masked << 1) >>20;
         Single_DT.L      =  (operand_masked << 3) >> 23;
@@ -71,16 +76,19 @@ void decode(u32 instruction, Program_State* program_state)
         Single_DT.xn     = (operand_masked << 16) >> 16;
         Single_DT.rt =instruction & reg_mask;
     
+        exe_single_dt_instr(single, program_state);
         printf("single data transfer");
     }
 
     //load literal
     else if(masked >> 6 == 0b0)
     {
-        struct Load_Lit;
+        
+        Load_Lit lit;
         Load_Lit.sf = (masked << 1) >> 6;
         Load_Lit.simm19 = (operand_masked << 2) >> 2;
         Load_Lit.rt = instruction & reg_mask;
+        exe_load_lit_instr(lit, program_state);
         printf("load literal");
     }
   }
