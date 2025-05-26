@@ -41,8 +41,8 @@ void decode(u32 instruction, Program_State* program_state)
     DP_Reg.opc = (masked << 1)>> 5; 
     DP_Reg.M = (masked << 3) >> 6;
     DP_Reg.opr= (operand_masked << 1) >> 17;
-    DP_Reg.rm = ;
-    DP_Reg.operand = ;
+    DP_Reg.rm = (operand_masked << 5) >> 16;
+    DP_Reg.operand = (operand_masked << 10) >> 15;
     DP_Reg.rn = (operand_masked << 16) >> 16;
     DP_Reg.rd = instruction & reg_mask;
     printf("register");
