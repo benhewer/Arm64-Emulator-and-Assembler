@@ -156,7 +156,7 @@ void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
     // rdest <- operand;
     write_reg(prg->registers, instr.rd, operand, sf);
     // if 64-bit
-    if (sf == 1) {
+    if (sf == 0) {
         // set upper 32 bits to 0
         write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, sf);
     }
