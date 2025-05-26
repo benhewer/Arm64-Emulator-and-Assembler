@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "data_types.h"
+#include "instructions/dp_imm.c"
 
 #define NUM_GEN_REGISTERS 31 
 #define MEM_SIZE 2 << 20 
