@@ -6,6 +6,11 @@
 #define NUM_GEN_REGISTERS 31 
 #define MEM_SIZE 2 << 20 
 
+typedef union {
+  i32 w; // lower 32 bit of reg
+  i64 x; // all 64 bits of reg  
+} Register;
+
 struct PSTATE_Reg {
   u8 neg_cond : 1;
   u8 zero_cond : 1;
