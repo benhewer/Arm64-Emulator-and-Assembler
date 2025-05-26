@@ -3,10 +3,10 @@
 #include "instruction_groups.h"
 
 
-typedef union{
-    i32 raw;
-    DP_Imm imm;
-} DP_Imm_union;
+// typedef union{
+//     i32 raw;
+//     DP_Imm imm;
+// } DP_Imm_union;
 
 
 
@@ -32,11 +32,11 @@ void decode(u32 instruction, Program_State* program_state)
   {
      DP_Imm dp;
 
-    // DP_Imm.sf = masked >> 6;
-    // DP_Imm.opc = (masked << 1)>> 5;
-    // DP_Imm.opi = (operand_masked >> 18);
-    // DP_Imm.operand = (operand_masked <<3)>>3;
-    // DP_Imm.rd  = instruction & reg_mask;
+    dp.sf = masked >> 6;
+    dp.opc = (masked << 1)>> 5;
+    dp.opi = (operand_masked >> 18);
+    dp.operand = (operand_masked <<3)>>3;
+    dp.rd  = instruction & reg_mask;
 
     exe_dp_imm_instr(dp, program_state);
     
@@ -47,14 +47,14 @@ void decode(u32 instruction, Program_State* program_state)
   {
 
     DP_Reg reg;
-    DP_Reg.sf = instruction >> 31;
-    DP_Reg.opc = (masked << 1)>> 5; 
-    DP_Reg.M = (masked << 3) >> 6;
-    DP_Reg.opr= (operand_masked << 1) >> 17;
-    DP_Reg.rm = (operand_masked << 5) >> 16;
-    DP_Reg.operand = (operand_masked << 10) >> 15;
-    DP_Reg.rn = (operand_masked << 16) >> 16;
-    DP_Reg.rd = instruction & reg_mask;
+    reg.sf = instruction >> 31;
+    reg.opc = (masked << 1)>> 5; 
+    reg.M = (masked << 3) >> 6;
+    reg.opr= (operand_masked << 1) >> 17;
+    reg.rm = (operand_masked << 5) >> 16;
+    reg.operand = (operand_masked << 10) >> 15;
+    reg.rn = (operand_masked << 16) >> 16;
+    reg.rd = instruction & reg_mask;
 
     exe_dp_reg_instr(reg, program_state);
     printf("register");
@@ -77,12 +77,12 @@ void decode(u32 instruction, Program_State* program_state)
     if(masked >> 6 == 0b1)
     {
         Single_DT single;
-        Single_DT.sf = (masked << 1) >> 6;
-        Single_DT.U = (operand_masked << 1) >>20;
-        Single_DT.L      =  (operand_masked << 3) >> 23;
-        Single_DT.offset = (operand_masked<< 4) >> 9;
-        Single_DT.xn     = (operand_masked << 16) >> 16;
-        Single_DT.rt =instruction & reg_mask;
+        single.sf = (masked << 1) >> 6;
+        single.U = (operand_masked << 1) >>20;
+        single.L      =  (operand_masked << 3) >> 23;
+        single.offset = (operand_masked<< 4) >> 9;
+        single.xn     = (operand_masked << 16) >> 16;
+        single.rt =instruction & reg_mask;
     
         exe_single_dt_instr(single, program_state);
         printf("single data transfer");
@@ -93,9 +93,9 @@ void decode(u32 instruction, Program_State* program_state)
     {
         
         Load_Lit lit;
-        Load_Lit.sf = (masked << 1) >> 6;
-        Load_Lit.simm19 = (operand_masked << 2) >> 2;
-        Load_Lit.rt = instruction & reg_mask;
+        lit.sf = (masked << 1) >> 6;
+        lit.simm19 = (operand_masked << 2) >> 2;
+        lit.rt = instruction & reg_mask;
         exe_load_lit_instr(lit, program_state);
         printf("load literal");
     }
