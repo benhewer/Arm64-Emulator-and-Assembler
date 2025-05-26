@@ -7,15 +7,16 @@
 
 void decode_dp_reg(Program_State* prg, DP_Imm* instr) {
     Register* m = prg->registers[instr.rm];
-    Register* n = prg->registers[instr.rn];
     Register* d = prg->registers[instr.rd];
 
-    i64* d_val = instr.sf ? &d.x : &d.w; // 32/64 bit selection
+    i64 *d_val = instr.sf ? &d.x : &d.w; // 32/64 bit selection
+    i64 *m_val = instr.sf ? &m.x : &m.w; 
+
 
     if (!M) {
         int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) & (opr >> 3)) {
-            // Arith
+            arith_exec(prg, shift, m_val);
         }
         else if !(opr >> 3) {
             // Bit-Logic
@@ -32,7 +33,7 @@ void decode_dp_reg(Program_State* prg, DP_Imm* instr) {
     }
 }
 
-void arith_exec(Program_State* prg, int shift, Register* m) {
+void arith_exec(int shift, Register* m) {
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
     switch (shift) {
@@ -44,6 +45,45 @@ void arith_exec(Program_State* prg, int shift, Register* m) {
             break;
         case 0b10:
             *m >>= shift;
+            break;
+        default:
+            // Error...
+    }
+}
+
+void logical_exec(Program_State* prg, DP_Imm* instr) {
+    Register* d = prg->registers[instr.rd];
+    i64 *d_val = instr.sf ? &d.x : &d.w; // 32/64 bit selection
+
+    Register* n = prg->registers[instr.rn];
+    i64* n_val = instr.sf ? &n.x : &n.w;
+
+    int op2 = 0; //prg->registers[instr.rm] << DP_Imm.operand
+
+    switch ((opc << 1) | (opr & 1)) { // concat opc to N
+        case 0b000: 
+            *d_val = *n_val & op2;
+            break;
+        case 0b001:
+            *d_val = *n_val & ~op2;
+            break;
+        case 0b010:
+            *d_val = *n_val | op2;
+            break;
+        case 0b011:
+            *d_val = *n_val | ~op2;
+            break;
+        case 0b100:
+            *d_val = *n_val ^ op2;
+            break;
+        case 0b101:
+            *d_val = *n_val ^ ~op2;
+            break;
+        case 0b110:
+            *d_val = *n_val & op2; // todo condition flags
+            break;
+        case 0b111:
+            *d_val = *n_val & ~op2;  // todo condition flags
             break;
         default:
             // Error...
