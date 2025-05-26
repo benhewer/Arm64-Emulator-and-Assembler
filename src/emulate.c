@@ -2,35 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "data_types.h"
-
-#define NUM_GEN_REGISTERS 31
-#define MEM_SIZE 2 << 20
-#define U8_BITS 8
-
-typedef union {
-  i32 w; // lower 32 bit of reg
-  i64 x; // all 64 bits of reg  
-} Register;
-
-struct PSTATE_Reg {
-  u8 neg_cond : 1;
-  u8 zero_cond : 1;
-  u8 carry_cond : 1;
-  u8 overflow_cond : 1;
-};
-
-struct Program_State {
-  Register registers[NUM_GEN_REGISTERS];
-  u64 program_counter;
-  struct PSTATE_Reg pstate;
-  u8 memory[MEM_SIZE];
-};
+#include "emulate.h"
+#include "instructions/dp_reg.c"
 
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
 
-u32 fetch_word(struct Program_State *prg, int addr) {
+u32 fetch_word(Program_State *prg, int addr) {
   u32 fetched = 0;
 
   for (int i = 0; i < 4; i++) {
@@ -40,7 +19,7 @@ u32 fetch_word(struct Program_State *prg, int addr) {
   return fetched;
 }
 
-void printState(struct Program_State *program_state, FILE *output_stream) {
+void printState(Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "Registers:\n");
 
   for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
@@ -69,14 +48,14 @@ void printState(struct Program_State *program_state, FILE *output_stream) {
 int main(int argc, char **argv) {
   FILE *output_stream;
 
-  struct Program_State cpu;
+  Program_State cpu;
 
   for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
     cpu.registers[i].x = 0; 
   }
 
   cpu.program_counter = 0;
-  cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
+  cpu.pstate = (PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
   memset(cpu.memory, 0, sizeof(cpu.memory));
 
   if (argc == 1) {

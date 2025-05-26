@@ -8,6 +8,7 @@ struct DP_Imm __attribute__((packed)){
     u8 opc      : 2;
     u8 sf       : 1;
 };
+
 struct DP_Reg __attribute__((packed)){
     u8 rd       : 5;
     u8 rn       : 5;
@@ -39,7 +40,6 @@ struct Load_Lit __attribute__((packed)){
     u8 sf       : 1;
     u8 un       : 1;
 };
-
 
 struct Branch __attribute__((packed)){
     u8 unused   : 6;
