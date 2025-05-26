@@ -3,8 +3,7 @@
 #include "../emulate.h"
 #include "../instruction_groups.h"
 #include "../utilities.h"
-
-#define extract_shift(N) (N >> 1) & 0b11
+#include "dp_reg.h"
 
 i64 arith_exec(int shift, i64 m, i8 operand) {
     // when shifting an unsigned value: logical
