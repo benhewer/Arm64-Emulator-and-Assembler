@@ -79,7 +79,9 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
     i64 n_val = read_reg(n, instr.sf);
     i64 result;
 
-    switch ((instr.opc << 1) | (instr.opr & 1)) { // concat opc to N
+    int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
+
+    switch (concat) { 
         case 0b000:
             result = n_val & op2;
             break;
@@ -109,4 +111,11 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
     }
 
     write_reg(d, result, instr.sf);
+
+    if (concat == 0b110 || concat == 0b111) {
+        prg->pstate.neg_cond = (result >> (instr.sf ? 63 : 31)) & 1;
+        prg->pstate.carry_cond = 0;
+        prg->pstate.overflow_cond = 0;
+        prg->pstate.zero_cond = result == 0;
+    }
 }
