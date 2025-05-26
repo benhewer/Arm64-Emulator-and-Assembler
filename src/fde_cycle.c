@@ -1,6 +1,8 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include "data_types.h"
 #include "instruction_groups.h"
+#include "emulate.h"
 
 
 // typedef union{
@@ -9,12 +11,9 @@
 // } DP_Imm_union;
 
 
-
-
+    
 void decode(u32 instruction, Program_State* program_state)
 {
-
-
   u32 branch_mask  = 0b11111110000000000000000000000000;
   u32 reg_mask     = 0b00000000000000000000000000011111;
   u32 operand_mask = 0b00000001111111111111111111100000;
@@ -24,8 +23,6 @@ void decode(u32 instruction, Program_State* program_state)
   u8 op0  = (masked << 3)>>3;
   i8 imm   = 0b100;
   i8 reg   = 0b101;
-
-
     
   // immediate data process
   if(op0 >> 1 == imm)
@@ -39,7 +36,6 @@ void decode(u32 instruction, Program_State* program_state)
     dp.rd  = instruction & reg_mask;
 
     exe_dp_imm_instr(dp, program_state);
-    
   } 
 
   // register data processing
@@ -64,7 +60,7 @@ void decode(u32 instruction, Program_State* program_state)
  else if(op0 >>1 == reg)
   {
     Branch branch;
-    Branch.operand = (instruction<<4)>> 4;
+    branch.operand = (instruction<<4)>> 4;
     exe_branch_instr(branch, program_state);
     printf("its abranch");
   }

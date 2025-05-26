@@ -3,7 +3,7 @@
 #include <string.h>
 #include "data_types.h"
 #include "emulate.h"
-#include "instructions/dp_reg.c"
+#include "instructions/dp_reg.h"
 
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
