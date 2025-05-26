@@ -5,13 +5,6 @@
 #include "emulate.h"
 
 
-// typedef union{
-//     i32 raw;
-//     DP_Imm imm;
-// } DP_Imm_union;
-
-
-    
 void decode(u32 instruction, Program_State* program_state)
 {
   u32 branch_mask  = 0b11111110000000000000000000000000;
@@ -96,18 +89,4 @@ void decode(u32 instruction, Program_State* program_state)
         printf("load literal");
     }
   }
-
 }
-
-int main(int argc, char **argv) {
-
-
-  //decode(0b10001011000000010001000000000000, null);
-
-  return EXIT_SUCCESS;
-}
-
-
-
-
-
