@@ -19,7 +19,7 @@ struct PSTATE_Reg {
 };
 
 struct Program_State {
-  i64 registers[NUM_GEN_REGISTERS];
+  Register registers[NUM_GEN_REGISTERS];
   u64 program_counter;
   struct PSTATE_Reg pstate;
   u8 memory[MEM_SIZE];
@@ -33,7 +33,11 @@ int main(int argc, char **argv) {
   FILE *output;
 
   struct Program_State cpu;
-  memset(cpu.registers, 0, sizeof(cpu.registers));
+
+  for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
+    cpu.registers[i].x = 0; 
+  }
+
   cpu.program_counter = 0;
   cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
   memset(cpu.memory, 0, sizeof(cpu.memory));
