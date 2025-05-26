@@ -3,12 +3,13 @@
 #include <string.h>
 #include "data_types.h"
 #include "emulate.h"
+#include "instructions/dp_reg.c"
 
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
 }
 
-u32 fetch_word(struct Program_State *prg, int addr) {
+u32 fetch_word(Program_State *prg, int addr) {
   u32 fetched = 0;
 
   for (int i = 0; i < 4; i++) {
@@ -18,7 +19,7 @@ u32 fetch_word(struct Program_State *prg, int addr) {
   return fetched;
 }
 
-void printState(struct Program_State *program_state, FILE *output_stream) {
+void printState(Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "Registers:\n");
 
   for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
@@ -47,14 +48,14 @@ void printState(struct Program_State *program_state, FILE *output_stream) {
 int main(int argc, char **argv) {
   FILE *output_stream;
 
-  struct Program_State cpu;
+  Program_State cpu;
 
   for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
     cpu.registers[i].x = 0; 
   }
 
   cpu.program_counter = 0;
-  cpu.pstate = (struct PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
+  cpu.pstate = (PSTATE_Reg) {0, 1, 0, 0}; // sets ZF to 1
   memset(cpu.memory, 0, sizeof(cpu.memory));
 
   if (argc == 1) {

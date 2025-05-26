@@ -1,14 +1,14 @@
 #include "data_types.h"
 
-struct DP_Imm {
+typedef struct {
     u8 sf       : 1;
     u8 opc      : 2;
     u8 opi      : 3;
     i32 operand : 18;
     u8 rd       : 5;
-}
+} DP_Imm;
 
-struct DP_Reg {
+typedef struct {
     u8 sf       : 1;
     u8 opc      : 2;
     u8 M        : 1;
@@ -17,23 +17,23 @@ struct DP_Reg {
     i8 operand  : 6;
     u8 rn       : 5;
     u8 rd       : 5;
-}
+} DP_Reg;
 
-struct Single_DT {
+typedef struct {
     u8 sf       : 1;
     u8 U        : 1;
     u8 L        : 1;
     i16 offset  : 12;
     u8 xn       : 5;
     u8 rt       : 5;
-}
+} Single_DT;
 
-struct Load_Lit {
+typedef struct {
     u8 sf       : 1;
     i32 simm19  : 19;
     u8 rt       : 5;
-}
+} Load_Lit;
 
-struct Branch {
+typedef struct {
     i32 operand : 26;
-}
+} Branch;
