@@ -65,11 +65,6 @@ void printState(struct Program_State *program_state, FILE *output_stream) {
     }
   }
 }
-#include "data_types.h"
-
-
-
-
 
 int main(int argc, char **argv) {
   FILE *output_stream;
