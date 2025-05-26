@@ -1,4 +1,7 @@
+#pragma once
+
 #include "data_types.h"
+#include "emulate.h"
 
 #define ZERO_REG_ENC 0b11111
 

@@ -14,6 +14,17 @@ typedef struct {
     u16 imm16 : 16;
 } Wide_Move_Op;
 
+void exe_dp_imm_instr(DP_Imm instr, Program_State *prg);
+
+Arithmetic_Op get_arithmetic_op(i32 operand);
+Wide_Move_Op get_wide_move_op(i32 operand);
+
+void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg);
+void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_State* prg);
+
+void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg);
+void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg);
+
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
     switch (instr.opi) {
@@ -57,9 +68,6 @@ Wide_Move_Op get_wide_move_op(i32 operand) {
 }
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
-    Register* rdest = &prg->registers[instr.rd];
-    Register rsrc = prg->registers[op.rn];
-
     u32 operand = op.imm12;
     if (op.sh == 1) {
         operand <<= 12;
@@ -89,33 +97,31 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
 }
 
 void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_State* prg) {
-    int res_sign;
     bool carry_cond;
     bool signed_OF_UF;
 
     Register* rdest = &prg->registers[instr.rd];
     Register rsrc = prg->registers[op.rn];
 
-    Register registers[] = prg->registers;
+    Register *registers = prg->registers;
     u8 sf = instr.sf;
 
     // rdest <- rsrc + operand
     int source = read_reg(&rsrc, sf);
     write_reg(registers, instr.rd, source + operand, sf);
 
-    res_sign = sign(read_reg(rdest, sf));
     // if adding, and output < input1
-    carry_cond = (operand > 0 && read_reg(rdest, sf) < read_reg(rsrc, sf)) 
+    carry_cond = (operand > 0 && read_reg(rdest, sf) < read_reg(&rsrc, sf)) 
     // or if subbing, and output > input1
-                || (operand < 0 && read_reg(rdest, sf) > read_reg(rsrc, sf));
+                || (operand < 0 && read_reg(rdest, sf) > read_reg(&rsrc, sf));
 
-    signed_OF_UF = (read_reg(rsrc, sf) > 0 && operand > 0 && read_reg(rdest, sf) < 0)
-                || (read_reg(rsrc, sf) < 0 && operand < 0 && read_reg(rdest, sf) > 0);
+    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && read_reg(rdest, sf) < 0)
+                || (read_reg(&rsrc, sf) < 0 && operand < 0 && read_reg(rdest, sf) > 0);
 
     if (set_flags) {
         PSTATE_Reg* pstate = &prg->pstate;
 
-        pstate->neg_cond = res_sign;
+        pstate->neg_cond = read_reg(rdest, sf) < 0 ? 1 : 0;
         pstate->zero_cond = read_reg(rdest, 1) == 0;
         pstate->carry_cond = carry_cond;
         pstate->overflow_cond = signed_OF_UF;
@@ -124,19 +130,19 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
 
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
-    i64 operand = op.imm16 << (op.hw * 16);
+    i64 operand = ((i64)op.imm16) << (op.hw * 16);
     u64 mask = ~(0xFFFF << (op.hw * 16));
     u8 sf = instr.sf;
 
     switch (instr.opc) {
         case 0b00:
-            mov(rdest, ~operand, sf, prg);
+            mov(instr, ~operand, sf, prg);
             break;
         case 0b10:
-            mov(rdest, operand, sf, prg);
+            mov(instr, operand, sf, prg);
             break;
         case 0b11:
-            mov(rdest, (read_reg(rdest, sf) & mask) | operand, sf, prg);
+            mov(instr, (read_reg(rdest, sf) & mask) | operand, sf, prg);
             break;
         default:
             // invalid instruction
@@ -145,12 +151,13 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     }
 }
 
-void mov(Register* rdest, i64 operand, u8 sf, Program_State* prg) {
+void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
+    Register* rdest = &prg->registers[instr.rd];
     // rdest <- operand;
-    write_reg(prg->registers, rdest, operand, sf);
+    write_reg(prg->registers, instr.rd, operand, sf);
     // if 64-bit
     if (sf == 1) {
         // set upper 32 bits to 0
-        write_reg(prg->registers, rdest, read_reg(rdest, sf) & 0x0000FFFF, sf);
+        write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, sf);
     }
 }
