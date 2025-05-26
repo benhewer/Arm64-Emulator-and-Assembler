@@ -5,34 +5,6 @@
 
 #define extract_shift(N) (N >> 1) & 0b11 
 
-void decode_dp_reg(Program_State* prg, DP_Reg instr) {
-    Register* m = &prg->registers[instr.rm];
-    Register* d = &prg->registers[instr.rd];
-
-    void *d_val = instr.sf ? &d->x : &d->w; // 32/64 bit selection
-    void *m_val = instr.sf ? &m->x : &m->w; 
-
-
-    if (!(instr.M)) {
-        int shift = extract_shift(instr.opr);
-        if (!(instr.opr & 1) & (instr.opr >> 3)) {
-            *d_val = arith_exec(shift, *m_val, instr.operand);
-        }
-        else if (!(instr.opr >> 3)) {
-            // Bit-Logic
-        }
-        else {
-            // Error...
-        }
-    } else {
-        if (instr.opr == 0b1000) {
-            // Multiply
-        } else {
-            // Error... 
-        }
-    }
-}
-
 i64 arith_exec(int shift, i64 m, i8 operand) {
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
@@ -47,6 +19,52 @@ i64 arith_exec(int shift, i64 m, i8 operand) {
             // Error...
     }
     // todo condition flags
+}
+
+i64 read_reg(Register *r, u8 sf) {
+    // i64 is fine cus if we return r.w, the upper 4 bytes are zero
+    return sf ? r->x : r->w; 
+}
+
+void write_reg(Register* r, i64 val, u8 sf) {
+    /* 
+      when writing to the lower 32 bits of the register
+      r.w is set to the lower 32 bits of val (the upper 32 bits are 0)
+    */
+    
+    if (sf) {
+        r->x = val;
+    } else {
+        r->w = val;
+    }
+}
+
+void decode_dp_reg(Program_State* prg, DP_Reg instr) {
+    Register* m = &prg->registers[instr.rm];
+    Register* d = &prg->registers[instr.rd];
+
+    if (!(instr.M)) {
+        int shift = extract_shift(instr.opr);
+        if (!(instr.opr & 1) & (instr.opr >> 3)) {
+            write_reg(
+                d,
+                arith_exec(shift, read_reg(m, instr.sf), instr.operand),
+                instr.sf
+            );
+        }
+        else if (!(instr.opr >> 3)) {
+            // Bit-Logic
+        }
+        else {
+            // Error...
+        }
+    } else {
+        if (instr.opr == 0b1000) {
+            // Multiply
+        } else {
+            // Error... 
+        }
+    }
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
