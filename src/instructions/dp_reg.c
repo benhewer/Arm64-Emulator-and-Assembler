@@ -5,22 +5,6 @@
 
 #define extract_shift(N) (N >> 1) & 0b11 
 
-i64 arith_exec(int shift, i64 m, i8 operand) {
-    // when shifting an unsigned value: logical
-    // when shifting a signed value: arithmetic
-    switch (shift) {
-        case 0b00: // lsl
-            return m << operand;
-        case 0b01: // lsr
-            return ((unsigned int) m) >> operand;
-        case 0b10: // asr
-            return m >> operand;
-        default:
-            // Error...
-    }
-    // todo condition flags
-}
-
 i64 read_reg(Register *r, u8 sf) {
     // i64 is fine cus if we return r.w, the upper 4 bytes are zero
     return sf ? r->x : r->w; 
@@ -39,33 +23,22 @@ void write_reg(Register* r, i64 val, u8 sf) {
     }
 }
 
-void decode_dp_reg(Program_State* prg, DP_Reg instr) {
-    Register* m = &prg->registers[instr.rm];
-    Register* d = &prg->registers[instr.rd];
-
-    if (!(instr.M)) {
-        int shift = extract_shift(instr.opr);
-        if (!(instr.opr & 1) && (instr.opr >> 3)) {
-            write_reg(
-                d,
-                arith_exec(shift, read_reg(m, instr.sf), instr.operand),
-                instr.sf
-            );
-        }
-        else if (!(instr.opr >> 3)) {
-            // Bit-Logic
-        }
-        else {
+i64 arith_exec(int shift, i64 m, i8 operand) {
+    // when shifting an unsigned value: logical
+    // when shifting a signed value: arithmetic
+    switch (shift) {
+        case 0b00: // lsl
+            return m << operand;
+        case 0b01: // lsr
+            return ((unsigned int) m) >> operand;
+        case 0b10: // asr
+            return m >> operand;
+        default:
             // Error...
-        }
-    } else {
-        if (instr.opr == 0b1000) {
-            // Multiply
-        } else {
-            // Error... 
-        }
     }
+    // todo condition flags
 }
+
 
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
     Register* d = &prg->registers[instr.rd];
@@ -101,10 +74,10 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
             result = n_val ^ ~op2;
             break;
         case 0b110:
-            result = n_val & op2; // todo condition flags
+            result = n_val & op2;
             break;
         case 0b111:
-            result = n_val & ~op2; // todo condition flags
+            result = n_val & ~op2;
             break;
         default:
             // Error...
@@ -117,5 +90,34 @@ void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
         prg->pstate.carry_cond = 0;
         prg->pstate.overflow_cond = 0;
         prg->pstate.zero_cond = result == 0;
+    }
+}
+
+void decode_dp_reg(Program_State* prg, DP_Reg instr) {
+    Register* m = &prg->registers[instr.rm];
+    Register* d = &prg->registers[instr.rd];
+
+    if (!(instr.M)) {
+        int shift = extract_shift(instr.opr);
+        if (!(instr.opr & 1) && (instr.opr >> 3)) {
+            // TODO: Condition code updates for arith.
+            write_reg(
+                d,
+                arith_exec(shift, read_reg(m, instr.sf), instr.operand),
+                instr.sf
+            );
+        }
+        else if (!(instr.opr >> 3)) {
+            logical_exec(prg, instr, shift);
+        }
+        else {
+            // Error...
+        }
+    } else {
+        if (instr.opr == 0b1000) {
+            // Multiply
+        } else {
+            // Error... 
+        }
     }
 }
