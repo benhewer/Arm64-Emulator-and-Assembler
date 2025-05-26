@@ -2,6 +2,7 @@
 #include "../data_types.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
+#include "utilities.h"
 
 #define extract_shift(N) (N >> 1) & 0b11
 
