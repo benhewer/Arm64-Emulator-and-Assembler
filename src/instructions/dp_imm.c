@@ -5,8 +5,6 @@
 #include <stdbool.h>
 
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
-    puts("arith");
-    printf("opi: %x\n", instr.opi);
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
     switch (instr.opi) {
         // arithmetic operation

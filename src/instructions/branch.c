@@ -9,6 +9,7 @@ void decode_branch(Program_State* prg, Branch branch)
 {
 
     u32 operand = branch.operand;
+    puts("branch reached");
 
     i64 offset;
     switch(branch.flag){
@@ -23,14 +24,10 @@ void decode_branch(Program_State* prg, Branch branch)
     case 0b11:
         // extracts the xn register address
         u8 xn = extract_bits(operand, 5, 9);
-
         // prg->registers[xn] gets the actual register
         // & makes it into an address
         Register *n = &prg->registers[xn];
-
-        if(xn != 0b11111) {
-            prg->program_counter = read_reg(n, 1);
-        }
+        prg->program_counter = read_reg(n, 1);
         break;
 
     // conditional

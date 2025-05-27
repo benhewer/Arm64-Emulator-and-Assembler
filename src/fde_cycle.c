@@ -44,6 +44,7 @@ void decode(u32 fetched, Program_State *prg) {
     if (fetched >> 31) {
       Single_DT instr = {
         extract_bits(fetched, SDT_SF_START, SDT_SF_END),
+        extract_bits(fetched, U_START, U_END),
         extract_bits(fetched, L_START, L_END),
         extract_bits(fetched, OFFSET_START, OFFSET_END),
         extract_bits(fetched, XN_START, XN_END),
