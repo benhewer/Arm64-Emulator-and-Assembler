@@ -9,6 +9,7 @@
 #include "instructions/dp_reg.h"
 #include "instructions/single_dt.h"
 #include "instructions/load_lit.h"
+#include "instructions/branch.h"
 #include "utilities.h"
 
 void decode(u32 fetched, Program_State *prg) {
