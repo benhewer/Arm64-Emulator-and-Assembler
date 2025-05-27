@@ -12,14 +12,18 @@ void decode_branch(Program_State* prg, Branch branch)
 
     // unconditional
     case 0b00:
-        i64 offset = (i64)(operand * 4);
+        i64 offset = (i64)(operand * WORD_SIZE);
         prg->program_counter += offset;
 
     break;
 
     // register
     case 0b11:
+        // extracts the xn register address
         u8 xn = extract_bits(operand, 5, 9);
+
+        // prg->registers[xn] gets the actual register
+        // & makes it into an address
         Register *n = &prg->registers[xn];
 
         if(xn != 0b11111) {
@@ -29,10 +33,11 @@ void decode_branch(Program_State* prg, Branch branch)
 
     // conditional
     case 0b01:
+        //extracting simm19 and cond
         u32 simm19 = extract_bits(operand,5,23);
         u8 cond = extract_bits(operand,0,3);
 
-        i64 offset = (i64) simm19 * 4;
+        i64 offset = (i64) simm19 * WORD_SIZE;
         cond_branch(cond, offset, prg);
         break;
 
