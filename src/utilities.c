@@ -37,7 +37,7 @@ void printState(Program_State *program_state, FILE *output_stream) {
     int value = fetch_word(program_state, addr);
 
     if (value) {
-      fprintf(output_stream, "0x%08x: 0x%08x\n", addr, value);
+      fprintf(output_stream, "0x%08x: %08x\n", addr, value);
     }
   }
 }

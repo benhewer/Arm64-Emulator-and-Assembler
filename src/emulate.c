@@ -4,7 +4,7 @@
 #include "data_types.h"
 #include "emulate.h"
 #include "utilities.h"
-#include "instructions/dp_reg.h"
+#include "fde_cycle.h"
 
 int main(int argc, char **argv) {
   FILE *output_stream;
@@ -51,6 +51,18 @@ int main(int argc, char **argv) {
     cpu.memory[i++] = c;
 	}
 
+  while (1) {
+    u32 fetched = fetch_word(&cpu, cpu.program_counter);
+
+    if (fetched == 0x8a000000) {
+      break;
+    }
+
+    cpu.program_counter += 4;
+    decode(fetched, &cpu);
+  }
+
   printState(&cpu, output_stream);
+
   return EXIT_SUCCESS;
 }
