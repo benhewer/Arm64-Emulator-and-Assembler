@@ -1,14 +1,12 @@
 #pragma once
 
 #include <stdlib.h>
-#include "data_types.h"
+#include "defs.h"
 #include "instruction_groups.h"
 #include "emulate.h"
 
 // extract_bits : return bits[start..end] (inclusive)
 // #define extract_bits(bits, start, end) ((bits >> start) & ((1 << (end - start + 1) - 1))
-
-u32 extract_bits(u32 bits, int start, int end);
 
 #define DP_IMM       0b100
 #define DP_REG       0b101

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "data_types.h"
+#include "defs.h"
 
 typedef struct {
     u8 sf       : 1;
