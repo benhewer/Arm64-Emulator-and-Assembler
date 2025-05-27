@@ -51,6 +51,7 @@ void decode(u32 fetched, Program_State *prg) {
   } else if (op0 >> 1 == BRANCHES) {
     // branches
       Branch instr = {
+        extract_bits(fetched, BRANCH_FLAG_START,BRANCH_FLAG_END);
         extract_bits(fetched,  BRANCH_OPERAND_START, BRANCH_OPERAND_END)
       };
   } else {

@@ -38,5 +38,6 @@ typedef struct {
 } Load_Lit;
 
 typedef struct {
+    i8 flag : 2;
     i32 operand : 26;
 } Branch;

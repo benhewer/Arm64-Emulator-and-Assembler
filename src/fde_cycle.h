@@ -56,4 +56,7 @@
 #define BRANCH_OPERAND_START        0
 #define BRANCH_OPERAND_END          25
 
+#define BRANCH_FLAG_START           30
+#define BRANCH_FLAG_END             31
+
 void decode(u32 instruction, Program_State* program_state);
