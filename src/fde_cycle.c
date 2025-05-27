@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "data_types.h"
+#include "defs.h"
 #include "instruction_groups.h"
 #include "fde_cycle.h"
 #include "emulate.h"

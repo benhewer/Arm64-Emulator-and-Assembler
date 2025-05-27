@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../data_types.h"
+#include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
 #include "../utilities.h"
