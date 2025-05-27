@@ -49,11 +49,11 @@ Arithmetic_Op get_arithmetic_op(i32 operand) {
     Arithmetic_Op arithmetic_op;
     // operand is 18 bits long
     // sh is bit 17
-    arithmetic_op.sh = operand >> 17;
+    arithmetic_op.sh = extract_bits(operand, 17, 17);
     // imm12 is bits 16-5
-    arithmetic_op.imm12 = (operand << 1) >> 6;
+    arithmetic_op.imm12 = extract_bits(operand, 5, 16);
     // rn is bits 4-0
-    arithmetic_op.rn = operand & 0b11111;
+    arithmetic_op.rn = extract_bits(operand, 0, 4);
     return arithmetic_op;
 }
 
@@ -61,9 +61,9 @@ Wide_Move_Op get_wide_move_op(i32 operand) {
     Wide_Move_Op wide_move_op;
     // operand is 18 bits long
     // hw is bits 17-16
-    wide_move_op.hw = operand >> 16;
+    wide_move_op.hw = extract_bits(operand, 16, 17);
     // imm16 is bits 15-0
-    wide_move_op.imm16 = operand & 0xFFFF;
+    wide_move_op.imm16 = extract_bits(operand, 0, 15);
     return wide_move_op;
 }
 
