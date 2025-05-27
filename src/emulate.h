@@ -1,6 +1,6 @@
 #pragma once
 
-#define NUM_GEN_REGISTERS 31
+#define NUM_GEN_REGISTERS 32
 #define MEM_SIZE 2 << 20
 #define U8_BITS 8
 
