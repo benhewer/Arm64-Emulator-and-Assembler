@@ -6,16 +6,29 @@
 #include "../fde_cycle.h"
 #include "single_dt.h"
 
+void load(Single_DT instr, Program_State *prg, int addr) {
+    i64 val = fetch_word(prg, addr);
+
+    if (instr.sf) {
+        val |= (((i64) fetch_word(prg, addr + 4)) << 32);
+    }
+
+    write_reg(prg->registers, instr.rt, val, instr.sf);
+}
+
+void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
+    write_word(prg, addr, rt.w);
+
+    if (instr.sf) {
+        write_word(prg, addr + 4, rt.x >> 32);
+    }
+}
+
 void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 {
-    Register *target = &prg->registers[instr.rt];
-    Register *base_reg = &prg->registers[instr.xn];
+    /* Register *target = &prg->registers[instr.rt];
+    Register *base_reg = &prg->registers[instr.xn]; */
 
-    int load_size = instr.sf ? 64 : 32;
-    int I = (instr.offset >> 1) & 1; 
-
-
-    int target_addr;
     int addr = read_reg(&prg->registers[instr.xn], instr.sf);
     u8 offset_check = instr.offset & 0b11;
 
@@ -49,33 +62,5 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
         break;
     }
 
-    instr.L ? load(instr, prg, addr) : store(instr, prg, addr);
-}
-
-void load(Single_DT instr, Program_State *prg, int addr)
-{
-    int val = fetch_word(prg, addr)
-
-    if (instr.sf) {
-        val |= fetch_word(prg, addr + 4) << 32;
-    }
-
-    write_reg(prg->registers, instr.rt, val, instr.sf);
-}
-
-void store(Single_DT instr, Program_State *prg, int index)
-{
-
-    int val = fetch_word(prg, addr)
-
-    if (instr.sf) {
-        val |= fetch_word(prg, addr + 4) << 32;
-    }
-
-    write_reg(
-        prg->registers,
-        instr.rt,
-        ls_word<< 32 | ms_word,
-        instr.sf
-    );
+    instr.L ? load(instr, prg, addr) : store(instr, prg, prg->registers[instr.rt], addr);
 }

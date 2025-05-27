@@ -19,6 +19,7 @@ i64 arith_exec(int shift, i64 m, i8 operand) {
             // Error...
     }
     // todo condition flags
+    return -1;
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
@@ -103,7 +104,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
                 arith_exec(shift, read_reg(m, instr.sf), instr.operand),
                 instr.sf
             );
-            set_nz_flags(prg, instr.rd, instr.sf);
+            set_nz_flags(prg, &prg->registers[instr.rd], instr.sf);
         }
         else if (!(instr.opr >> 3)) {
             logical_exec(prg, instr, shift);

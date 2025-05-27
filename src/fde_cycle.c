@@ -8,10 +8,6 @@
 #include "instructions/dp_imm.h"
 #include "instructions/dp_reg.h"
 #include "instructions/single_dt.h"
-
-u32 extract_bits(u32 bits, int start, int end) {
-  return (bits >> start) & (((1 << (end - start + 1)) - 1));
-}
 #include "utilities.h"
 
 void decode(u32 fetched, Program_State *prg) {

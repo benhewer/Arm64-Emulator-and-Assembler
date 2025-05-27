@@ -4,7 +4,7 @@
 #include "../instruction_groups.h"
 #include "../utilities.h"
 
-void load_lit(Program_State* prg, Load_Lit instr) {
+/* void load_lit(Program_State* prg, Load_Lit instr) {
     int index = prg->program_counter + instr.simm19 * WORD_SIZE;
     
     int ls_word = fetch_word(prg, index);
@@ -16,4 +16,4 @@ void load_lit(Program_State* prg, Load_Lit instr) {
         ls_word << 32 | ms_word, 
         instr.sf
     );
-}
+} */
