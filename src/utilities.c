@@ -27,7 +27,7 @@ void write_word(Program_State *prg, int addr, u32 val) {
 void printState(Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "Registers:\n");
 
-  for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
+  for (int i = 0; i < NUM_GEN_REGISTERS - 1; i++) {
     fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i].x);
   }
 
