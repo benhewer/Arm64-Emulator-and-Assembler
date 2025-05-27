@@ -121,8 +121,7 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     if (set_flags) {
         PSTATE_Reg* pstate = &prg->pstate;
 
-        pstate->neg_cond = read_reg(rdest, sf) < 0 ? 1 : 0;
-        pstate->zero_cond = read_reg(rdest, sf) == 0;
+        set_nz_flags(prg, rdest, sf);
         pstate->carry_cond = carry_cond;
         pstate->overflow_cond = signed_OF_UF;
     }
