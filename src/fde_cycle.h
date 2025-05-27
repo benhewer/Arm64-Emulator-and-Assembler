@@ -34,7 +34,7 @@ u32 extract_bits(u32 bits, int start, int end);
 #define OPR_END                     24
 #define RM_START                    16
 #define RM_END                      20
-#define DP_REG_OPERAND_START        10        
+#define DP_REG_OPERAND_START        10
 #define DP_REG_OPERAND_END          15
 #define RN_START                    5
 #define RN_END                      9

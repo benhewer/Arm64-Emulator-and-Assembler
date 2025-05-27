@@ -41,7 +41,7 @@ void decode(u32 fetched, Program_State *prg) {
 
     printf("[%x, %x, %x, %x, %x, %x, %x, %x]\n", instr.sf, instr.opc, instr.M, instr.opr, instr.rm, instr.operand, instr.rn, instr.rd);
 
-    
+
   } else if (!(op0 & 1) && (op0 >> 2) & 1) {
     // single and load literal here
     Single_DT instr = {
