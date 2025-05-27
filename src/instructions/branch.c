@@ -9,7 +9,6 @@ void decode_branch(Program_State* prg, Branch branch)
 {
 
     u32 operand = branch.operand;
-    puts("branch reached");
 
     i64 offset;
     switch(branch.flag){
