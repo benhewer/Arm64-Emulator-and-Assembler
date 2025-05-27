@@ -91,7 +91,7 @@ void multiply_exec(Program_State* prg, DP_Reg instr) {
     );
 }
 
-void decode_dp_reg(Program_State* prg, DP_Reg instr) {
+void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     if (!(instr.M)) {

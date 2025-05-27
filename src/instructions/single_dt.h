@@ -1,0 +1,10 @@
+#pragma once
+
+#include <stdlib.h>
+#include "../data_types.h"
+#include "../instruction_groups.h"
+#include "../emulate.h"
+
+void exe_single_dt_instr(Single_DT instr, Program_State *prg);
+void load(Single_DT instr, Program_State *prg, int index);
+void store(Single_DT instr, Program_State *prg, int index);
