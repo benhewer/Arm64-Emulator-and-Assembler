@@ -9,11 +9,13 @@ void decode_branch(Program_State* prg, Branch branch)
 {
 
     u32 operand = branch.operand;
+
+    i64 offset;
     switch(branch.flag){
 
     // unconditional
     case 0b00:
-        i64 offset = (i64)(operand * WORD_SIZE);
+        offset = (i64)(operand * WORD_SIZE);
         prg->program_counter += offset;
 
     break;
@@ -38,7 +40,7 @@ void decode_branch(Program_State* prg, Branch branch)
         u32 simm19 = extract_bits(operand,5,23);
         u8 cond = extract_bits(operand,0,3);
 
-        i64 offset = (i64) simm19 * WORD_SIZE;
+        offset = (i64) simm19 * WORD_SIZE;
         cond_branch(cond, offset, prg);
         break;
 
