@@ -5,7 +5,6 @@
 typedef struct {
     u8 sf       : 1;
     u8 opc      : 2;
-    u8 unused   : 3;
     u8 opi      : 3;
     i32 operand : 18;
     u8 rd       : 5;

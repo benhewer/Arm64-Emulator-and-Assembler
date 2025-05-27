@@ -98,7 +98,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     if (!(instr.M)) {
         int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
-            prg->pstate.carry_cond = get_carry_arith_exec(m, shift, instr.operand, instr.sf);
+            prg->pstate.carry_cond = get_carry_arith_exec(m->x, shift, instr.operand, instr.sf);
             write_reg(
                 prg->registers,
                 instr.rd,

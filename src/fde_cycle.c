@@ -12,19 +12,19 @@
 
 void decode(u32 fetched, Program_State *prg) {
   u8 op0 = extract_bits(fetched, OP0_START, OP0_END);
-  printf("fetched value: %x\n", fetched);
   if ((op0 >> 1) == DP_IMM) {
-    puts("dp_imm reached init");
 
-    /* DP_Imm instr = {
+    DP_Imm instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
       extract_bits(fetched, OPC_START, OPC_END),
       extract_bits(fetched, OPI_START, OPI_END),
       extract_bits(fetched, DP_IMM_OPERAND_START, DP_IMM_OPERAND_END),
       extract_bits(fetched, RD_START, RD_END)
-    }; */
+    };
 
-    /* exec_dp_imm(prg, instr); */
+    printf("Before call: opi = %d", instr.opi);
+
+    exe_dp_imm_instr(instr, prg);
   } else if ((op0 & 0b111) == DP_REG) {
     puts("dp_reg reached init");
 
