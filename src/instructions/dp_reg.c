@@ -19,6 +19,7 @@ i64 arith_exec(int shift, i64 m, i8 operand) {
             // Error...
     }
     // todo condition flags
+    return -1;
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
@@ -91,19 +92,20 @@ void multiply_exec(Program_State* prg, DP_Reg instr) {
     );
 }
 
-void decode_dp_reg(Program_State* prg, DP_Reg instr) {
+void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     if (!(instr.M)) {
         int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
+            prg->pstate.carry_cond = get_carry_arith_exec(m, shift, instr.operand, instr.sf);
             write_reg(
                 prg->registers,
                 instr.rd,
                 arith_exec(shift, read_reg(m, instr.sf), instr.operand),
                 instr.sf
             );
-            set_nz_flags(prg, instr.rd, instr.sf);
+            set_nz_flags(prg, &prg->registers[instr.rd], instr.sf);
         }
         else if (!(instr.opr >> 3)) {
             logical_exec(prg, instr, shift);
@@ -119,4 +121,22 @@ void decode_dp_reg(Program_State* prg, DP_Reg instr) {
             // Error...
         }
     }
+}
+
+int get_carry_arith_exec(i64 m, int shift, int shift_size, u8 sf) {
+    int carry_result;
+    int size = (sf == 0) ? 31 : 63;
+    switch (shift) {
+        case 0b00: //lsl
+            carry_result = extract_bits(m, size - shift_size, size - shift_size);
+            break;
+        case 0b01: //lsr 
+            // intemtional fall-through
+        case 0b10: //asr
+            carry_result = extract_bits(m, shift_size - 1, shift_size - 1);
+        case 0b11:
+            // Errors...
+            return 0;
+    }
+    return carry_result;
 }

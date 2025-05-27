@@ -4,6 +4,10 @@
 #include "instruction_groups.h"
 #include "fde_cycle.h"
 #include "emulate.h"
+
+#include "instructions/dp_imm.h"
+#include "instructions/dp_reg.h"
+#include "instructions/single_dt.h"
 #include "utilities.h"
 
 void decode(u32 fetched, Program_State *prg) {
@@ -12,18 +16,17 @@ void decode(u32 fetched, Program_State *prg) {
   if ((op0 >> 1) == DP_IMM) {
     puts("dp_imm reached init");
 
-    DP_Imm instr = {
+    /* DP_Imm instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
       extract_bits(fetched, OPC_START, OPC_END),
       extract_bits(fetched, OPI_START, OPI_END),
       extract_bits(fetched, DP_IMM_OPERAND_START, DP_IMM_OPERAND_END),
       extract_bits(fetched, RD_START, RD_END)
-    };
+    }; */
 
-    printf("[%x, %x, %x, %x, %x]\n", instr.sf, instr.opc, instr.opi, instr.operand, instr.rd);
+    /* exec_dp_imm(prg, instr); */
   } else if ((op0 & 0b111) == DP_REG) {
     puts("dp_reg reached init");
-    printf("%x\n", fetched);
 
     DP_Reg instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
@@ -36,8 +39,7 @@ void decode(u32 fetched, Program_State *prg) {
       extract_bits(fetched, RD_START, RD_END)
     };
 
-    printf("[%x, %x, %x, %x, %x, %x, %x, %x]\n", instr.sf, instr.opc, instr.M, instr.opr, instr.rm, instr.operand, instr.rn, instr.rd);
-
+    exec_dp_reg(prg, instr);
 
   } else if (!(op0 & 1) && (op0 >> 2) & 1) {
     // single and load literal here
@@ -48,12 +50,15 @@ void decode(u32 fetched, Program_State *prg) {
       extract_bits(fetched, XN_START, XN_END),
       extract_bits(fetched, RT_START, RT_END),
     };
+
+    exe_single_dt_instr(prg, instr);
   } else if (op0 >> 1 == BRANCHES) {
     // branches
       Branch instr = {
-        extract_bits(fetched, BRANCH_FLAG_START,BRANCH_FLAG_END);
+        extract_bits(fetched, BRANCH_FLAG_START,BRANCH_FLAG_END),
         extract_bits(fetched,  BRANCH_OPERAND_START, BRANCH_OPERAND_END)
-      };
+      }; 
+      decode_branch(prg, instr);
   } else {
     // Error ...
   }
