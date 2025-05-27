@@ -60,10 +60,8 @@ int main(int argc, char **argv) {
     return EXIT_FAILURE;
   }
 
-
   while (1) {
     u32 fetched = fetch_word(&cpu, cpu.program_counter);
-
     if (fetched == 0x8a000000) {
       break;
     }
