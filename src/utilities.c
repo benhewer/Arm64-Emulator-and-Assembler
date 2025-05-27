@@ -17,6 +17,13 @@ u32 fetch_word(Program_State *prg, int addr) {
   return fetched;
 }
 
+void write_word(Program_State *prg, int addr, u32 val) {
+  for (int i = 0; i < WORD_SIZE; i++) {
+    prg->memory[addr + i] = val & 0xFF;
+    val >>= 8;
+  }
+}
+
 void printState(Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "Registers:\n");
 
