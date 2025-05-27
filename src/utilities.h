@@ -10,3 +10,4 @@ void write_reg(Register registers[], int r_idx, i64 val, u8 sf);
 void printerr(char *err_msg);
 u32 fetch_word(Program_State *prg, int addr);
 void printState(Program_State *program_state, FILE *output_stream);
+void set_nz_flags(Program_State *prg, i64 result, u8 sf);

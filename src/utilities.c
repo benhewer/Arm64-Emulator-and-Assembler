@@ -66,3 +66,14 @@ void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
         r->w = val;
     }
 }
+
+void set_nz_flags(Program_State *prg, Register *result, u8 sf) {
+    PSTATE_Reg pstate = prg.pstate;
+    // get position of sign
+    int bit_pos = (sf == 0) 31 : 63; 
+    // extract sign
+    int sign = extract_bits(read_reg(result, sf), bit_pos, bit_pos);
+    // set N and Z flags
+    pstate.neg_cond = sign;
+    pstate.zero_cond = read_reg(result, sf) == 0;
+}
