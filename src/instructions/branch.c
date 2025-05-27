@@ -54,53 +54,53 @@ void cond_branch(u8 cond, i64 offset, Program_State* prg){
     u8 z = prg->pstate.zero_cond; 
     u8 n = prg->pstate.neg_cond;
     u8 v = prg->pstate.overflow_cond;
-    int pc =  prg->program_counter;
+    u64 *pc =  &prg->program_counter;
 
     switch(offset)
     {
         //EQ
         case 0b0000:
         if(z== 1){
-            pc += offset;
+            *pc += offset;
         }
         break;
 
         //NE
         case 0b0001:
         if(z == 0){
-            pc += offset;
+            *pc += offset;
         }
         break;
 
         //GE
         case 0b1010:
         if(n == v)
-        {  pc += offset;}
+        {  *pc += offset;}
         break;
 
         //LT
         case 0b1011:
         if(n != v)
-        {  pc += offset;}
+        {  *pc += offset;}
         break;
 
         //GT
         case 0b1100:
-        if(z==0 & n == v)
-        {  pc += offset;}
+        if(z==0 && n == v)
+        {  *pc += offset;}
         break;
 
         //LE
         case 0b1101:
-        if(!(z==0 & n == v))
+        if(!(z==0 && n == v))
         {
-            pc += offset;
+            *pc += offset;
         }
         break;
 
         //AL
         case 0b1110:
-        pc += offset;
+        *pc += offset;
         break;
 
         default:
