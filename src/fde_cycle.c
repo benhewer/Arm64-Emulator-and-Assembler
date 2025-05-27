@@ -24,12 +24,8 @@ void decode(u32 fetched, Program_State *prg) {
       extract_bits(fetched, RD_START, RD_END)
     };
 
-    printf("Before call: opi = %d", instr.opi);
-
     exe_dp_imm_instr(instr, prg);
   } else if ((op0 & 0b111) == DP_REG) {
-    puts("dp_reg reached init");
-
     DP_Reg instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
       extract_bits(fetched, OPC_START, OPC_END),
