@@ -1,49 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "data_types.h"
+#include "defs.h"
 #include "emulate.h"
-#include "instructions/dp_reg.c"
-
-void printerr(char *err_msg) {
-  fprintf(stderr, "./emulate: %s\n", err_msg);
-}
-
-u32 fetch_word(Program_State *prg, int addr) {
-  u32 fetched = 0;
-
-  for (int i = 0; i < 4; i++) {
-    fetched |= prg->memory[addr + i] << (U8_BITS * i);
-  }
-
-  return fetched;
-}
-
-void printState(Program_State *program_state, FILE *output_stream) {
-  fprintf(output_stream, "Registers:\n");
-
-  for (int i = 0; i < NUM_GEN_REGISTERS; i++) {
-    fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i].x);
-  }
-
-  fprintf(output_stream, "PC\t=\t%016lx\n", program_state->program_counter);
-
-  fprintf(output_stream, "PSTATE\t:\t");
-  fprintf(output_stream, program_state->pstate.neg_cond ? "N" : "-");
-  fprintf(output_stream, program_state->pstate.zero_cond ? "Z" : "-");
-  fprintf(output_stream, program_state->pstate.carry_cond ? "C" : "-");
-  fprintf(output_stream, program_state->pstate.overflow_cond ? "V" : "-");
-
-  fprintf(output_stream, "\nNon-zero memory:\n");
-
-  for (int addr = 0; addr < MEM_SIZE; addr += 4) {
-    int value = fetch_word(program_state, addr);
-
-    if (value) {
-      fprintf(output_stream, "0x%08x: 0x%08x\n", addr, value);
-    }
-  }
-}
+#include "utilities.h"
+#include "fde_cycle.h"
 
 int main(int argc, char **argv) {
   FILE *output_stream;
@@ -90,6 +51,17 @@ int main(int argc, char **argv) {
     cpu.memory[i++] = c;
 	}
 
+  while (1) {
+    u32 fetched = fetch_word(&cpu, cpu.program_counter);
+
+    if (fetched == 0x8a000000) {
+      break;
+    }
+
+    cpu.program_counter += WORD_SIZE;
+    decode(fetched, &cpu);
+  }
+
   printState(&cpu, output_stream);
 
 
@@ -103,6 +75,7 @@ int main(int argc, char **argv) {
 
 
   }
+
 
   return EXIT_SUCCESS;
 }

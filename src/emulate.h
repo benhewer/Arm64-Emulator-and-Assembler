@@ -6,7 +6,7 @@
 
 typedef union {
   i32 w; // lower 32 bit of reg
-  i64 x; // all 64 bits of reg  
+  i64 x; // all 64 bits of reg
 } Register;
 
 typedef struct {

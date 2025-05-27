@@ -1,10 +1,9 @@
 #include <stdio.h>
-#include "../data_types.h"
+#include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
-#include "utilities.h"
-
-#define extract_shift(N) (N >> 1) & 0b11
+#include "../utilities.h"
+#include "dp_reg.h"
 
 i64 arith_exec(int shift, i64 m, i8 operand) {
     // when shifting an unsigned value: logical
@@ -98,13 +97,13 @@ void decode_dp_reg(Program_State* prg, DP_Reg instr) {
     if (!(instr.M)) {
         int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
-            // TODO: Condition code updates for arith.
             write_reg(
                 prg->registers,
                 instr.rd,
                 arith_exec(shift, read_reg(m, instr.sf), instr.operand),
                 instr.sf
             );
+            set_nz_flags(prg, instr.rd, instr.sf);
         }
         else if (!(instr.opr >> 3)) {
             logical_exec(prg, instr, shift);
