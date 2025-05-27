@@ -4,10 +4,7 @@
 #include "instruction_groups.h"
 #include "fde_cycle.h"
 #include "emulate.h"
-
-u32 extract_bits(u32 bits, int start, int end) {
-    return (bits >> start) & (((1 << (end - start + 1)) - 1));
-}
+#include "utilities.h"
 
 void decode(u32 fetched, Program_State *prg) {
   u8 op0 = extract_bits(fetched, OP0_START, OP0_END);
