@@ -36,7 +36,7 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
     {
         // post indexed
         case 0b01:
-        addr = instr.xn;
+        addr += instr.xn;
             break;
 
         // register offset
