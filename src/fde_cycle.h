@@ -6,7 +6,13 @@
 #include "emulate.h"
 
 // extract_bits : return bits[start..end] (inclusive)
-#define extract_bits(bits, start, end) (bits >> start) & ((1 << (end - start + 1) - 1)
+// #define extract_bits(bits, start, end) ((bits >> start) & ((1 << (end - start + 1) - 1))
+
+u32 extract_bits(u32 bits, int start, int end);
+
+#define DP_IMM       0b100
+#define DP_REG       0b101
+#define BRANCHES    0b101
 
 #define OP0_START                   25
 #define OP0_END                     28
@@ -15,8 +21,6 @@
 #define DP_SF_END                   31
 #define OPC_START                   29
 #define OPC_END                     30
-#define OPI_START                   23
-#define OPI_END                     25
 #define OPI_START                   23
 #define OPI_END                     25
 #define DP_IMM_OPERAND_START        5
@@ -30,7 +34,7 @@
 #define OPR_END                     24
 #define RM_START                    16
 #define RM_END                      20
-#define DP_REG_OPERAND_START        10
+#define DP_REG_OPERAND_START        10        
 #define DP_REG_OPERAND_END          15
 #define RN_START                    5
 #define RN_END                      9
