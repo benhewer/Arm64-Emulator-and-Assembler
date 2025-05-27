@@ -91,5 +91,22 @@ int main(int argc, char **argv) {
 	}
 
   printState(&cpu, output_stream);
+
+
+  while(1)
+  {
+    u32 instr = fetch_word(&cpu, cpu.program_counter);
+    cpu.program_counter += 4;
+
+    
+
+
+
+  }
+
   return EXIT_SUCCESS;
 }
+
+
+
+
