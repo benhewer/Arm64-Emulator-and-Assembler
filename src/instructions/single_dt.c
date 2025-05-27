@@ -6,7 +6,7 @@
 #include "../fde_cycle.h"
 #include "single_dt.h"
 
-void exe_single_dt_instr(Program_State *prg, Single_DT instr)
+void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 {
     Register *target = &prg->registers[instr.rt];
     Register *base_reg = &prg->registers[instr.xn];
@@ -16,88 +16,66 @@ void exe_single_dt_instr(Program_State *prg, Single_DT instr)
 
 
     int target_addr;
-
-    if (offset_check) {
-        // Register offset
-
-    }
-/* 
-    if (instr.U) {
-        // Unsigned Immediate Offset
-        int uoffset = offset * (instr.sf ? 8 : 4);
-        target_addr = prg->registers[instr.xn] + uoffset;
-    } else if (I) {
-        // Pre-Indexed
-        target_addr = prg->registers[instr.xn] + instr.simm19;  
-    } else {
-
-    } */
-    
-    int index = prg->registers[instr.xn]
+    int addr = read_reg(&prg->registers[instr.xn], instr.sf);
     u8 offset_check = instr.offset & 0b11;
 
     switch(offset_check)
     {
         // post indexed
         case 0b01:
-            index = instr.xn;
+        addr = instr.xn;
             break;
 
         // register offset
         case 0b10:
             int xm = extract_bits(instr.offset, 6, 10);
-            index += prg->registers[xm];
+            addr += read_reg(&prg->registers[xm], instr.sf);
             break;
 
         // pre indexed
         case 0b11:
             u16 simm9 = extract_bits(instr.offset, 2, 10);
-            index += simm9;
+            addr += simm9;
             break;
 
         // unsigned offset
         default:
             if (instr.U == 0b1) {
-                int uoffset = offset * (instr.sf ? 8 : 4);
-                index += uoffset;
+                int uoffset = instr.offset * (instr.sf ? 8 : 4);
+                addr += uoffset;
             } else {
                 // Error ...
             }
         break;
     }
 
-    instr.L ? load(instr, prg, index) 
-    : store(instr, prg, index);
+    instr.L ? load(instr, prg, addr) : store(instr, prg, addr);
 }
 
-void load(Single_DT instr, Program_State *prg, int index)
+void load(Single_DT instr, Program_State *prg, int addr)
 {
-    int ls_word = fetch_word(prg, index);
-    int ms_word = fetch_word(prg, index + 4);
+    int val = fetch_word(prg, addr)
 
-    
-    write_reg(
-        prg->registers,
-        instr.rt,
-        ls_word << 32 | ms_word,
-        instr.sf
-    );
-    
+    if (instr.sf) {
+        val |= fetch_word(prg, addr + 4) << 32;
+    }
+
+    write_reg(prg->registers, instr.rt, val, instr.sf);
 }
-
 
 void store(Single_DT instr, Program_State *prg, int index)
 {
 
-    int ls_word = fetch_word(prg, index);
-    int ms_word = fetch_word(prg, index + 8);
+    int val = fetch_word(prg, addr)
 
-       write_reg(
+    if (instr.sf) {
+        val |= fetch_word(prg, addr + 4) << 32;
+    }
+
+    write_reg(
         prg->registers,
         instr.rt,
         ls_word<< 32 | ms_word,
         instr.sf
     );
-    
- 
 }
