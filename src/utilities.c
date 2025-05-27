@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "utilities.h"
 #include "emulate.h"
+#include "defs.h"
 
 void printerr(char *err_msg) {
   fprintf(stderr, "./emulate: %s\n", err_msg);
@@ -9,7 +10,7 @@ void printerr(char *err_msg) {
 u32 fetch_word(Program_State *prg, int addr) {
   u32 fetched = 0;
 
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < WORD_SIZE; i++) {
     fetched |= prg->memory[addr + i] << (U8_BITS * i);
   }
 
@@ -33,7 +34,7 @@ void printState(Program_State *program_state, FILE *output_stream) {
 
   fprintf(output_stream, "\nNon-zero memory:\n");
 
-  for (int addr = 0; addr < MEM_SIZE; addr += 4) {
+  for (int addr = 0; addr < MEM_SIZE; addr += WORD_SIZE) {
     int value = fetch_word(program_state, addr);
 
     if (value) {

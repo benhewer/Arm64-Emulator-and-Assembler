@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "data_types.h"
+#include "defs.h"
 #include "emulate.h"
 #include "utilities.h"
 #include "fde_cycle.h"
@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
       break;
     }
 
-    cpu.program_counter += 4;
+    cpu.program_counter += WORD_SIZE;
     decode(fetched, &cpu);
   }
 

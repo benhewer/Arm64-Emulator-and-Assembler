@@ -2,6 +2,9 @@
 
 #include <stdint.h>
 
+#define ZERO_REG_ENC 0b11111
+#define WORD_SIZE 4
+
 typedef int8_t i8;
 typedef int16_t i16;
 typedef int32_t i32;

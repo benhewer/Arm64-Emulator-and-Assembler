@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
-#include "data_types.h"
+#include "defs.h"
 #include "instruction_groups.h"
 #include "emulate.h"
 
