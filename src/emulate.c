@@ -44,12 +44,22 @@ int main(int argc, char **argv) {
     return EXIT_FAILURE;
   }
 
-  char c;
-  int i = 0;
+  /* char c; */
+  /* int i = 0; */
 
-	while ((c = fgetc(bin_file)) != EOF) {
-    cpu.memory[i++] = c;
-	}
+  fseek(bin_file, 0, SEEK_END);
+  long filesize = ftell(bin_file);
+  rewind(bin_file);
+
+  size_t bytes_read = fread(cpu.memory, 1, filesize, bin_file);
+
+  fclose(bin_file);
+
+  if (bytes_read != filesize) {
+    printerr("Failed to read file");
+    return EXIT_FAILURE;
+  }
+
 
   while (1) {
     u32 fetched = fetch_word(&cpu, cpu.program_counter);
