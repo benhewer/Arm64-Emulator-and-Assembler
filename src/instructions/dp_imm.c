@@ -67,7 +67,6 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     bool carry_cond;
     bool signed_OF_UF;
 
-    Register* rdest = &prg->registers[instr.rd];
     Register rsrc = prg->registers[op.rn];
 
     Register *registers = prg->registers;
@@ -78,17 +77,17 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     write_reg(registers, instr.rd, source + operand, sf);
 
     // if adding, and output < input1
-    carry_cond = (operand > 0 && read_reg(rdest, sf) < read_reg(&rsrc, sf)) 
+    carry_cond = (operand > 0 && result < read_reg(&rsrc, sf)) 
     // or if subbing, and output > input1
-                || (operand < 0 && read_reg(rdest, sf) > read_reg(&rsrc, sf));
+                || !(operand < 0 && result > read_reg(&rsrc, sf));
 
-    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && read_reg(rdest, sf) < 0)
-                || (read_reg(&rsrc, sf) < 0 && operand < 0 && read_reg(rdest, sf) > 0);
+    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
+                || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
 
     if (set_flags) {
         PSTATE_Reg* pstate = &prg->pstate;
 
-        set_nz_flags(prg, rdest, sf);
+        set_nz_flags(prg, result, sf);
         pstate->carry_cond = carry_cond;
         pstate->overflow_cond = signed_OF_UF;
     }

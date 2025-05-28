@@ -78,12 +78,12 @@ u64 extract_bits(u64 bits, int start, int end) {
   return (bits >> start) & (((1 << (end - start + 1)) - 1));
 }
 
-void set_nz_flags(Program_State *prg, Register *result, u8 sf) {
+void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
     // get position of sign
     int bit_pos = (sf == 0) ? 31 : 63; 
     // extract sign
-    int sign = extract_bits(read_reg(result, sf), bit_pos, bit_pos);
+    int sign = extract_bits(result, bit_pos, bit_pos);
     // set N and Z flags
     prg->pstate.neg_cond = sign;
-    prg->pstate.zero_cond = read_reg(result, sf) == 0;
+    prg->pstate.zero_cond = extract_bits(result, 0, bit_pos) == 0;
 }
