@@ -3,6 +3,7 @@
 #include "../emulate.h"
 #include "dp_imm.h"
 #include <stdbool.h>
+#include <limits.h>
 
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
@@ -77,10 +78,8 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     i64 result = source + operand;
     write_reg(registers, instr.rd, result, sf);
 
-    // if adding, and output < input1
-    carry_cond = (operand > 0 && result < read_reg(&rsrc, sf)) 
-    // or if subbing, and output > input1
-                || !(operand < 0 && result > read_reg(&rsrc, sf));
+    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    carry_cond = operand > threshold;
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
@@ -97,9 +96,10 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     i64 operand = ((i64)op.imm16) << (op.hw * 16);
-    u64 mask = ~(0xFFFF << (op.hw * 16));
+    /* u64 mask = ~(0xFFFF << (op.hw * 16)); */
     u8 sf = instr.sf;
 
+    printf("%d\n", instr.opc);
     switch (instr.opc) {
         case 0b00:
             mov(instr, ~operand, sf, prg);
@@ -108,7 +108,7 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
             mov(instr, operand, sf, prg);
             break;
         case 0b11:
-            mov(instr, (read_reg(rdest, sf) & mask) | operand, sf, prg);
+            mov(instr, (read_reg(rdest, sf)) | operand, sf, prg);
             break;
         default:
             // invalid instruction
@@ -122,8 +122,9 @@ void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
     // rdest <- operand;
     write_reg(prg->registers, instr.rd, operand, sf);
     // if 64-bit
+
     if (sf == 0) {
         // set upper 32 bits to 0
-        write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, sf);
+        write_reg(prg->registers, instr.rd, read_reg(rdest, sf), sf);
     }
 }
