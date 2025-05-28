@@ -8,7 +8,7 @@
 
 #define extract_shift(N) (N >> 1) & 0b11
 
-i64 arith_exec(int shift, i64 m, i8 operand);
+void arith_exec(Program_State *prg, DP_Reg instr, int op2);
 void logical_exec(Program_State* prg, DP_Reg instr, int shift);
 void multiply_exec(Program_State* prg, DP_Reg instr);
 void exec_dp_reg(Program_State* prg, DP_Reg instr);
