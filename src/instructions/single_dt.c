@@ -26,17 +26,20 @@ void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
 
 void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 {
-    /* Register *target = &prg->registers[instr.rt];
-    Register *base_reg = &prg->registers[instr.xn]; */
+    // Register *target = &prg->registers[instr.rt];
+    Register *xn = &prg->registers[instr.xn];
 
-    int addr = read_reg(&prg->registers[instr.xn], instr.sf);
+    i64 addr = read_reg(&prg->registers[instr.xn], instr.sf);
     u8 offset_check = instr.offset & 0b11;
+
+    i16 simm9 = extract_bits(instr.offset, 2, 10);
 
     switch(offset_check)
     {
         // post indexed
         case 0b01:
-            addr += instr.xn;
+            // write-back
+            write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf)+simm9, instr.sf);
             break;
 
         // register offset
@@ -47,8 +50,11 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 
         // pre indexed
         case 0b11:
-            u16 simm9 = extract_bits(instr.offset, 2, 10);
             addr += simm9;
+
+            // write-back
+            write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf) + simm9, instr.sf);
+
             break;
 
         // unsigned offset
