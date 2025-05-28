@@ -24,6 +24,16 @@ void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
     }
 }
 
+i16 sign_extend(u16 number) {
+    i16 ans = number;
+
+    if (number >> 8) {
+        ans |= 0b1111111000000000;
+    }
+
+    return ans;
+}
+
 void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 {
     // Register *target = &prg->registers[instr.rt];
@@ -32,7 +42,7 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
     i64 addr = read_reg(&prg->registers[instr.xn], instr.sf);
     u8 offset_check = instr.offset & 0b11;
 
-    i16 simm9 = extract_bits(instr.offset, 2, 10);
+    i16 simm9 = sign_extend(extract_bits(instr.offset, 2, 10));
 
     switch(offset_check)
     {
