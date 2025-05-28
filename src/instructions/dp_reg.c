@@ -13,7 +13,7 @@ i64 shift_val(int shift, i64 m, i8 operand) {
         case 0b00: // lsl
             return m << operand;
         case 0b01: // lsr
-            return ((unsigned int) m) >> operand;
+            return ((u64) m) >> operand;
         case 0b10: // asr
             return m >> operand;
         default:
