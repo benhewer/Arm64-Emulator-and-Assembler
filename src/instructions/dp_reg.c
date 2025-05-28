@@ -58,7 +58,7 @@ void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
     // if adding, and output < input1
     carry_cond = (operand > 0 && result < read_reg(&rsrc, sf)) 
     // or if subbing, and output > input1
-                || (operand < 0 && result > read_reg(&rsrc, sf));
+                || !(operand < 0 && result > read_reg(&rsrc, sf));
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
