@@ -12,4 +12,4 @@ u32 fetch_word(Program_State *prg, int addr);
 void write_word(Program_State *prg, int addr, u32 value);
 void printState(Program_State *program_state, FILE *output_stream);
 u64 extract_bits(u64 bits, int start, int end);
-void set_nz_flags(Program_State *prg, Register *result, u8 sf);
+void set_nz_flags(Program_State *prg, i64 result, u8 sf);
