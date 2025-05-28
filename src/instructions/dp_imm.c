@@ -105,11 +105,9 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     i64 operand = ((i64)op.imm16) << (op.hw * 16);
-    u64 mask = ~(0xFFFF << (op.hw * 16));
-
+    u64 mask = ~(0xFFFFL << (op.hw * 16));
     u8 sf = instr.sf;
 
-    printf("%d\n", instr.opc);
     switch (instr.opc) {
         case 0b00:
             mov(instr, ~operand, sf, prg);
