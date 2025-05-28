@@ -55,7 +55,8 @@ void decode(u32 fetched, Program_State *prg) {
     } else {
       Load_Lit instr = {
         extract_bits(fetched, LL_SF_START, LL_SF_END),
-        extract_bits(fetched, SIMM19_START, SIMM19_END)
+        extract_bits(fetched, SIMM19_START, SIMM19_END),
+        extract_bits(fetched, RT_START, RT_END)
       };
 
       load_lit(prg, instr);
