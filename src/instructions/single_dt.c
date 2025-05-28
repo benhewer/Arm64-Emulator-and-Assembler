@@ -36,7 +36,7 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
     {
         // post indexed
         case 0b01:
-        addr += instr.xn;
+            addr += instr.xn;
             break;
 
         // register offset
@@ -59,7 +59,7 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
             } else {
                 // Error ...
             }
-        break;
+           break;
     }
 
     instr.L ? load(instr, prg, addr) : store(instr, prg, prg->registers[instr.rt], addr);
