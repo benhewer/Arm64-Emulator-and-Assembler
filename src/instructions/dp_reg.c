@@ -72,7 +72,7 @@ void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
     }
 }
 
-void arith_exec(Program_State *prg, DP_Reg instr, int op2) {
+void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
     switch (instr.opc) {
         // add
         case 0b00:
@@ -96,7 +96,7 @@ void arith_exec(Program_State *prg, DP_Reg instr, int op2) {
     }
 }
 
-void logical_exec(Program_State* prg, DP_Reg instr, int op2) {
+void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     Register* n = &prg->registers[instr.rn];
     /* Register* m = &prg->registers[instr.rm]; */
 
@@ -166,7 +166,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     int shift = extract_shift(instr.opr);
-    int op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
+    i64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
 
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {

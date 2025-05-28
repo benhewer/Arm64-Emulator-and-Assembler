@@ -74,7 +74,7 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     u8 sf = instr.sf;
 
     // rdest <- rsrc + operand
-    int source = read_reg(&rsrc, sf);
+    i64 source = read_reg(&rsrc, sf);
     write_reg(registers, instr.rd, source + operand, sf);
 
     // if adding, and output < input1
