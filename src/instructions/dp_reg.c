@@ -52,7 +52,7 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
 
     i64 source = read_reg(&rsrc, sf);
 
-    u64 result = source + operand;
+    i64 result = source + operand;
 
     // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
