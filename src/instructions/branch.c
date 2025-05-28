@@ -74,7 +74,7 @@ void cond_branch(u8 cond, i64 offset, Program_State* prg){
     u8 v = prg->pstate.overflow_cond;
     u64 *pc =  &prg->program_counter;
 
-    switch(offset)
+    switch(cond)
     {
         //EQ
         case 0b0000:
