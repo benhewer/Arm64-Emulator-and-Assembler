@@ -74,8 +74,11 @@ void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
     }
 }
 
-u64 extract_bits(u64 bits, int start, int end) {
-  return (bits >> start) & (((1UL << (end - start + 1)) - 1));
+
+uint64_t extract_bits(uint64_t bits, int start, int end) {
+  int width = end - start + 1;
+  uint64_t mask = (width == 64) ? ~0ULL : ((1ULL << width) - 1);
+  return (bits >> start) & mask;
 }
 
 void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
