@@ -78,8 +78,17 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     i64 result = source + operand;
     write_reg(registers, instr.rd, result, sf);
 
-    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    carry_cond = operand > threshold;
+    if ((i64)operand < 0) {
+        // subtraction: op = -B => want src >= B to set C
+        u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
+        carry_cond = source >= B;
+    } else {
+        // addition: C = res overflowed N bits
+        carry_cond = result < source;
+    }
+
+    // i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    // carry_cond = operand > threshold;
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
@@ -96,7 +105,8 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     i64 operand = ((i64)op.imm16) << (op.hw * 16);
-    /* u64 mask = ~(0xFFFF << (op.hw * 16)); */
+    u64 mask = ~(0xFFFF << (op.hw * 16));
+
     u8 sf = instr.sf;
 
     printf("%d\n", instr.opc);
@@ -108,7 +118,8 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
             mov(instr, operand, sf, prg);
             break;
         case 0b11:
-            mov(instr, (read_reg(rdest, sf)) | operand, sf, prg);
+            // movk
+            mov(instr, ((read_reg(rdest, sf)) & mask) | operand, sf, prg);
             break;
         default:
             // invalid instruction
@@ -125,6 +136,6 @@ void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
 
     if (sf == 0) {
         // set upper 32 bits to 0
-        write_reg(prg->registers, instr.rd, read_reg(rdest, sf), sf);
+        write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, 1);
     }
 }
