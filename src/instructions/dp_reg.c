@@ -4,8 +4,9 @@
 #include "../instruction_groups.h"
 #include "../utilities.h"
 #include "dp_reg.h"
+#include <stdbool.h>
 
-i64 arith_exec(int shift, i64 m, i8 operand) {
+i64 shift_val(int shift, i64 m, i8 operand) {
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
     switch (shift) {
@@ -22,13 +23,82 @@ i64 arith_exec(int shift, i64 m, i8 operand) {
     return -1;
 }
 
-void logical_exec(Program_State* prg, DP_Reg instr, int shift) {
+typedef struct {
+    u8 sh     : 1;
+    u16 imm12 : 12;
+    u16 rn    : 5;
+} Arithmetic_Op;
+
+Arithmetic_Op get_arithmetic_op(i32 operand) {
+    Arithmetic_Op arithmetic_op;
+    // operand is 18 bits long
+    // sh is bit 17
+    arithmetic_op.sh = extract_bits(operand, 17, 17);
+    // imm12 is bits 16-5
+    arithmetic_op.imm12 = extract_bits(operand, 5, 16);
+    // rn is bits 4-0
+    arithmetic_op.rn = extract_bits(operand, 0, 4);
+    return arithmetic_op;
+}
+
+void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
+    bool carry_cond;
+    bool signed_OF_UF;
+
+    Register* rdest = &prg->registers[instr.rd];
+    Register rsrc = prg->registers[instr.rn];
+
+    Register *registers = prg->registers;
+    u8 sf = instr.sf;
+
+    // rdest <- rsrc + operand
+    int source = read_reg(&rsrc, sf);
+    write_reg(registers, instr.rd, source + operand, sf);
+
+    // if adding, and output < input1
+    carry_cond = (operand > 0 && read_reg(rdest, sf) < read_reg(&rsrc, sf)) 
+    // or if subbing, and output > input1
+                || (operand < 0 && read_reg(rdest, sf) > read_reg(&rsrc, sf));
+
+    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && read_reg(rdest, sf) < 0)
+                || (read_reg(&rsrc, sf) < 0 && operand < 0 && read_reg(rdest, sf) > 0);
+
+    if (set_flags) {
+        PSTATE_Reg* pstate = &prg->pstate;
+
+        set_nz_flags(prg, rdest, sf);
+        pstate->carry_cond = carry_cond;
+        pstate->overflow_cond = signed_OF_UF;
+    }
+}
+
+void arith_exec(Program_State *prg, DP_Reg instr, int op2) {
+    switch (instr.opc) {
+        // add
+        case 0b00:
+            add_reg(instr, op2, false, prg);
+            break;
+        // adds (add and set flags)
+        case 0b01:
+            add_reg(instr, op2, true, prg);
+            break;
+        // sub
+        case 0b10:
+            add_reg(instr, -op2, false, prg);
+            break;
+        // subs (sub and set flags)
+        case 0b11:
+            add_reg(instr, -op2, true, prg);
+            break;
+        default:
+            // should never be reached
+            break;
+    }
+}
+
+void logical_exec(Program_State* prg, DP_Reg instr, int op2) {
     Register* n = &prg->registers[instr.rn];
-    Register* m = &prg->registers[instr.rm];
-
-    i64 m_val = instr.sf ? m->x : m->w;
-
-    int op2 = arith_exec(shift, m_val, instr.operand);
+    /* Register* m = &prg->registers[instr.rm]; */
 
     i64 n_val = read_reg(n, instr.sf);
     i64 result;
@@ -95,20 +165,17 @@ void multiply_exec(Program_State* prg, DP_Reg instr) {
 void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
+    int shift = extract_shift(instr.opr);
+    int op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
+
     if (!(instr.M)) {
-        int shift = extract_shift(instr.opr);
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             prg->pstate.carry_cond = get_carry_arith_exec(m->x, shift, instr.operand, instr.sf);
-            write_reg(
-                prg->registers,
-                instr.rd,
-                arith_exec(shift, read_reg(m, instr.sf), instr.operand),
-                instr.sf
-            );
+            arith_exec(prg, instr, op2);
             set_nz_flags(prg, &prg->registers[instr.rd], instr.sf);
         }
         else if (!(instr.opr >> 3)) {
-            logical_exec(prg, instr, shift);
+            logical_exec(prg, instr, op2);
         }
         else {
             // Error...
