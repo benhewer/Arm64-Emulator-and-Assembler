@@ -57,44 +57,10 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
     // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
 
-    // i32 operand_trunc = (i32) operand;
-    // i32 source_trunc = (i32) source;
-    // i32 result_trunc = (i32) result;
     bool carry;
-
-    // if (operand < 0) {
-    //     // subtraction: op = -B => want src >= B to set C
-    //     u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
-    //     carry = source >= B;
-    // } else {
-    //     // addition: C = res overflowed N bits
-    //     carry = (result < source);
-    // }
-
-    /* if ((i64)operand < 0) {
-        u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
-        carry = source >= B;
-    } else {
-        u64 sum = source + (sf ? (u64)operand : (u64)(u32)operand);
-        carry = (sum < source);
-    } */
 
     i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
     carry = operand > threshold;
-
-    //  if adding, and output < input1
-    // carry_cond = (sf == 0 && operand_trunc > 0 && (result_trunc < operand_trunc || result_trunc < source_trunc))
-    //             || (sf != 0 && operand > 0 && (result < operand || result < source))
-    // // or if subbing, and output > input1
-    //             || !(operand < 0 && result > read_reg(&rsrc, sf));
-
-    // if (instr.sf) {
-    //     i64 result = source + operand;
-    //     carry_cond = __builtin_add_overflow((i64) source, (i64) operand, &result);
-    // } else {
-    //     i32 result = source + operand;
-    //     carry_cond = __builtin_add_overflow((i32) source, (i32) operand, &result);
-    // }
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
@@ -124,7 +90,6 @@ void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
             break;
         // subs (sub and set flags)
         case 0b11:
-            puts("yooo");
             add_reg(instr, -op2, true, prg);
             break;
         default:
