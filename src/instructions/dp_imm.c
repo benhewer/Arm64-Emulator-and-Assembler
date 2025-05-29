@@ -79,8 +79,9 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     write_reg(registers, instr.rd, result, sf);
 
     i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    /* i64 neg_threshold = (sf ? INT64_MIN : INT32_MIN) - source; */
-    carry_cond = operand > threshold;
+    carry_cond = (operand > 0 && operand >= threshold)
+              || (operand < 0 && source >= -operand)
+              || (operand == 0);
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);

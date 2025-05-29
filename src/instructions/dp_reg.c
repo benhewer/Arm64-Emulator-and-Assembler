@@ -42,7 +42,7 @@ Arithmetic_Op get_arithmetic_op(i32 operand) {
 }
 
 void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
-    // bool carry_cond;
+    bool carry_cond;
     bool signed_OF_UF;
 
     Register rsrc = prg->registers[instr.rn];
@@ -57,11 +57,11 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
     // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
 
-    bool carry;
-
     i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    carry = operand > threshold;
-
+    /* carry = operand >= threshold || (operand < 0 && source >= -operand); */
+    carry_cond = (operand > 0 && operand >= threshold)
+              || (operand < 0 && source >= -operand)
+              || (operand == 0);
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
 
@@ -69,7 +69,7 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
         PSTATE_Reg* pstate = &prg->pstate;
 
         set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry;
+        pstate->carry_cond = carry_cond;
         pstate->overflow_cond = signed_OF_UF;
     }
 }
