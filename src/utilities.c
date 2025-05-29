@@ -70,7 +70,8 @@ void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
     if (sf) {
         r->x = val;
     } else {
-        r->w = val;
+        // top 32 bits should be set to zero
+        r->x = val & 0xFFFFFFFF;
     }
 }
 
