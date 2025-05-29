@@ -85,14 +85,10 @@ uint64_t extract_bits(uint64_t bits, int start, int end) {
 void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
     // get position of sign
     int bit_pos = (sf == 0) ? 31 : 63; 
-    printf("%d\n", bit_pos);
     // extract sign
     int sign = extract_bits(result, bit_pos, bit_pos);
     // set N and Z flags
     prg->pstate.neg_cond = sign;
-    printf("result %lx\n", result);
-    printf("new Z %ld %d\n", extract_bits(result, 0, bit_pos), extract_bits(result, 0, bit_pos) == 0);
-    printf("new N %d\n", sign);
     
     prg->pstate.zero_cond = extract_bits(result, 0, bit_pos) == 0;
 }
