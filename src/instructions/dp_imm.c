@@ -74,11 +74,12 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     u8 sf = instr.sf;
 
     // rdest <- rsrc + operand
-    i64 source = read_reg(&rsrc, sf);
+    u64 source = read_reg(&rsrc, sf);
     i64 result = source + operand;
     write_reg(registers, instr.rd, result, sf);
 
-    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    u64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    /* i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source; */
     carry_cond = (operand > 0 && operand >= threshold)
               || (operand < 0 && source >= -operand)
               || (operand == 0);

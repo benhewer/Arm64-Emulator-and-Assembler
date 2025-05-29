@@ -51,18 +51,19 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
     Register *registers = prg->registers;
     u8 sf = instr.sf;
 
-    i64 source = read_reg(&rsrc, sf);
+    u64 source = read_reg(&rsrc, sf);
 
     i64 result = source + operand;
 
     // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
 
-    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    /* carry = operand >= threshold || (operand < 0 && source >= -operand); */
+    u64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+
     carry_cond = (operand > 0 && operand >= threshold)
-              || (operand < 0 && source >= -operand)
-              || (operand == 0);
+            || (operand < 0 && source >= -operand)
+            || (operand == 0);
+    
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
 
