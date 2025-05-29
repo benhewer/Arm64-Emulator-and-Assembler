@@ -54,7 +54,6 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
     u64 source = read_reg(&rsrc, sf);
 
     i64 result = source + operand;
-
     // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
 
@@ -181,7 +180,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
                 // do ror, as shift_val will not handle ror
                 int read_size = (instr.sf == 0) ? 31 : 63;
                 u64 op2_trunc = extract_bits(op2, 0, read_size);
-                u64 bits_shifted_to_top = extract_bits(m->x, read_size - instr.operand, read_size) << (read_size - instr.operand);
+                u64 bits_shifted_to_top = extract_bits(m->x, 0, instr.operand - 1) << (read_size - instr.operand + 1);
                 op2_trunc >>= instr.operand;
                 op2_trunc |= bits_shifted_to_top;
                 op2 = op2_trunc;
