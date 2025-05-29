@@ -65,7 +65,8 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
             // write-back
             write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf) + simm9, instr.sf);
             break;
-
+        default:
+            // Error ..
     }
 
     // unsigned offset

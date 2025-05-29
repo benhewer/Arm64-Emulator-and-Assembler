@@ -77,7 +77,7 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     i64 source = read_reg(&rsrc, sf);
     i64 result = source + operand;
     write_reg(registers, instr.rd, result, sf);
-
+/* 
     if ((i64)operand < 0) {
         // subtraction: op = -B => want src >= B to set C
         u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
@@ -85,10 +85,11 @@ void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_St
     } else {
         // addition: C = res overflowed N bits
         carry_cond = result < source;
-    }
+    } */
 
-    // i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    // carry_cond = operand > threshold;
+    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    /* i64 neg_threshold = (sf ? INT64_MIN : INT32_MIN) - source; */
+    carry_cond = operand > threshold;
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);

@@ -62,14 +62,25 @@ void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
     // i32 result_trunc = (i32) result;
     bool carry;
 
-    if ((i64)operand < 0) {
-        // subtraction: op = -B => want src >= B to set C
+    // if (operand < 0) {
+    //     // subtraction: op = -B => want src >= B to set C
+    //     u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
+    //     carry = source >= B;
+    // } else {
+    //     // addition: C = res overflowed N bits
+    //     carry = (result < source);
+    // }
+
+    /* if ((i64)operand < 0) {
         u64 B = (sf ? (u64)(-operand) : (u64)(u32)(-operand));
         carry = source >= B;
     } else {
-        // addition: C = res overflowed N bits
-        carry = (result < source);
-    }
+        u64 sum = source + (sf ? (u64)operand : (u64)(u32)operand);
+        carry = (sum < source);
+    } */
+
+    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    carry = operand > threshold;
 
     //  if adding, and output < input1
     // carry_cond = (sf == 0 && operand_trunc > 0 && (result_trunc < operand_trunc || result_trunc < source_trunc))
@@ -113,6 +124,7 @@ void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
             break;
         // subs (sub and set flags)
         case 0b11:
+            puts("yooo");
             add_reg(instr, -op2, true, prg);
             break;
         default:
@@ -123,10 +135,11 @@ void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     Register* n = &prg->registers[instr.rn];
+    printf("rn: %d\n", instr.rn);
     /* Register* m = &prg->registers[instr.rm]; */
 
     i64 n_val = read_reg(n, instr.sf);
-    i64 result;
+    u64 result;
 
     int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
 
@@ -141,7 +154,12 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
             result = n_val | op2;
             break;
         case 0b011:
+            printf("op2: %lx\n", op2);
+            printf("~op2: %lx\n", ~op2);
+            printf("n_val: %lx\n", ~n_val);
+
             result = n_val | ~op2;
+            printf("result: %lx\n", result);
             break;
         case 0b100:
             result = n_val ^ op2;
@@ -191,8 +209,8 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     int shift = extract_shift(instr.opr);
-    i64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
-
+    u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
+    
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             prg->pstate.carry_cond = get_carry_arith_exec(m->x, shift, instr.operand, instr.sf);
