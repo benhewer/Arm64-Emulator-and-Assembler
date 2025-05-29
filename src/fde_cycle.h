@@ -53,7 +53,7 @@
 #define LL_SF_START                 SDT_SF_START
 #define LL_SF_END                   SDT_SF_END
 #define SIMM19_START                5
-#define SIMM19_END                  21
+#define SIMM19_END                  23
 
 #define BRANCH_OPERAND_START        0
 #define BRANCH_OPERAND_END          25

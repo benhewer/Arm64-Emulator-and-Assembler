@@ -5,11 +5,11 @@
 #include "../utilities.h"
 #include "load_lit.h"
 
-i32 sign_extend_19_2(u16 number) {
-    i32 ans = number;
+i64 sign_extend_19_2(i32 number) {
+    i64 ans = number;
 
     if (number >> 18) {
-        ans |= 0b11111111111110000000000000000000;
+        ans |= 0xfffffffffff80000;
     }
 
     return ans;
