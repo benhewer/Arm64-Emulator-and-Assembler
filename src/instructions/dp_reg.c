@@ -13,7 +13,7 @@ i64 shift_val(int shift, i64 m, i8 operand) {
         case 0b00: // lsl
             return m << operand;
         case 0b01: // lsr
-            return ((unsigned int) m) >> operand;
+            return ((u64) m) >> operand;
         case 0b10: // asr
             return m >> operand;
         default:
@@ -41,8 +41,8 @@ Arithmetic_Op get_arithmetic_op(i32 operand) {
     return arithmetic_op;
 }
 
-void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
-    bool carry_cond;
+void add_reg(DP_Reg instr, i64 operand, bool set_flags, Program_State* prg) {
+    // bool carry_cond;
     bool signed_OF_UF;
 
     Register rsrc = prg->registers[instr.rn];
@@ -50,15 +50,17 @@ void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
     Register *registers = prg->registers;
     u8 sf = instr.sf;
 
-    // rdest <- rsrc + operand
     i64 source = read_reg(&rsrc, sf);
+
     i64 result = source + operand;
+
+    // rdest <- rsrc + operand
     write_reg(registers, instr.rd, result, sf);
 
-    // if adding, and output < input1
-    carry_cond = (operand > 0 && result < read_reg(&rsrc, sf)) 
-    // or if subbing, and output > input1
-                || !(operand < 0 && result > read_reg(&rsrc, sf));
+    bool carry;
+
+    i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
+    carry = operand > threshold;
 
     signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
                 || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
@@ -67,7 +69,7 @@ void add_reg(DP_Reg instr, int operand, bool set_flags, Program_State* prg) {
         PSTATE_Reg* pstate = &prg->pstate;
 
         set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry_cond;
+        pstate->carry_cond = carry;
         pstate->overflow_cond = signed_OF_UF;
     }
 }
@@ -98,10 +100,9 @@ void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     Register* n = &prg->registers[instr.rn];
-    /* Register* m = &prg->registers[instr.rm]; */
 
     i64 n_val = read_reg(n, instr.sf);
-    i64 result;
+    u64 result;
 
     int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
 
@@ -166,8 +167,8 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     int shift = extract_shift(instr.opr);
-    i64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
-
+    u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
+    
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             prg->pstate.carry_cond = get_carry_arith_exec(m->x, shift, instr.operand, instr.sf);

@@ -5,10 +5,31 @@
 #include "branch.h"
 
 
+i32 sign_extend_19(u32 number)
+{
+    i32 ans = number;
+    if (number >> 18) {
+        ans = ans | 0b11111111111110000000000000000000;
+    }
+
+    return ans;
+}
+
+i32 sign_extend_26(u32 number)
+{
+    i32 ans = number;
+    if (number >> 25) {
+        ans = ans | 0b11111100000000000000000000000000;
+    }
+
+    return ans;
+}
+
+
 void decode_branch(Program_State* prg, Branch branch)
 {
 
-    u32 operand = branch.operand;
+    i32 operand = sign_extend_26(branch.operand);
 
     i64 offset;
     switch(branch.flag){
@@ -32,7 +53,7 @@ void decode_branch(Program_State* prg, Branch branch)
     // conditional
     case 0b01:
         //extracting simm19 and cond
-        u32 simm19 = extract_bits(operand,5,23);
+        i32 simm19 = sign_extend_19(extract_bits(operand,5,23));
         u8 cond = extract_bits(operand,0,3);
 
         offset = (i64) (simm19 - 1) * WORD_SIZE;
@@ -53,7 +74,7 @@ void cond_branch(u8 cond, i64 offset, Program_State* prg){
     u8 v = prg->pstate.overflow_cond;
     u64 *pc =  &prg->program_counter;
 
-    switch(offset)
+    switch(cond)
     {
         //EQ
         case 0b0000:

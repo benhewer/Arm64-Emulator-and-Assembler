@@ -64,18 +64,18 @@ void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 
             // write-back
             write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf) + simm9, instr.sf);
-
             break;
-
-        // unsigned offset
         default:
-            if (instr.U == 0b1) {
-                int uoffset = instr.offset * (instr.sf ? 8 : 4);
-                addr += uoffset;
-            } else {
-                // Error ...
-            }
-           break;
+            // Error ..
+    }
+
+    // unsigned offset
+
+    if (instr.U) {
+        u16 uoffset = instr.offset * (instr.sf ? 8 : 4);
+        addr += uoffset;
+    } else {
+        // Error ...
     }
 
     instr.L ? load(instr, prg, addr) : store(instr, prg, prg->registers[instr.rt], addr);
