@@ -21,7 +21,7 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
             // Error...
     }
     // todo condition flags
-    return -1;
+    return m;
 }
 
 typedef struct {
@@ -177,6 +177,16 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
             arith_exec(prg, instr, op2);
         }
         else if (!(instr.opr >> 3)) {
+            if (shift == 0b11) {
+                // do ror, as shift_val will not handle ror
+                int read_size = (instr.sf == 0) ? 31 : 63;
+                u64 op2_trunc = extract_bits(op2, 0, read_size);
+                u64 bits_shifted_to_top = extract_bits(m->x, read_size - instr.operand, read_size) << (read_size - instr.operand);
+                op2_trunc >>= instr.operand;
+                op2_trunc |= bits_shifted_to_top;
+                op2 = op2_trunc;
+            }
+
             logical_exec(prg, instr, op2);
         }
         else {
