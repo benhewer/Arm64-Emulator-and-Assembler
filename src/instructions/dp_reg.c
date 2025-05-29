@@ -100,8 +100,6 @@ void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     Register* n = &prg->registers[instr.rn];
-    printf("rn: %d\n", instr.rn);
-    /* Register* m = &prg->registers[instr.rm]; */
 
     i64 n_val = read_reg(n, instr.sf);
     u64 result;
@@ -119,12 +117,7 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
             result = n_val | op2;
             break;
         case 0b011:
-            printf("op2: %lx\n", op2);
-            printf("~op2: %lx\n", ~op2);
-            printf("n_val: %lx\n", ~n_val);
-
             result = n_val | ~op2;
-            printf("result: %lx\n", result);
             break;
         case 0b100:
             result = n_val ^ op2;
