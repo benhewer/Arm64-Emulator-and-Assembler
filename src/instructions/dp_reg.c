@@ -6,14 +6,15 @@
 #include "dp_reg.h"
 #include <stdbool.h>
 
-i64 shift_val(int shift, i64 m, i8 operand) {
+i64 shift_val(int shift, i64 m, i8 operand, int sf) {
+    u64 m_trunc = sf == 0 ? (u32) m : (u64) m;
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
     switch (shift) {
         case 0b00: // lsl
             return m << operand;
         case 0b01: // lsr
-            return ((u64) m) >> operand;
+            return m_trunc >> operand;
         case 0b10: // asr
             return m >> operand;
         default:
@@ -167,7 +168,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
     int shift = extract_shift(instr.opr);
-    u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand);
+    u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand, instr.sf);
     
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
