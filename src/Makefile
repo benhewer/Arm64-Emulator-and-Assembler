@@ -12,8 +12,8 @@ INSTRS_DIR := instructions
 all: assemble emulate
 
 assemble: assemble.o 
-emulate: emulate.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
+emulate: emulate.o fde_cycle.o utilities.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 
 clean:
-	$(RM) *.o assemble emulate
+	$(RM) *.o instructions/*.o assemble emulate
 	
