@@ -25,7 +25,7 @@ void decode(u32 fetched, Program_State *prg) {
     };
 
     exe_dp_imm_instr(instr, prg);
-  } else if ((op0 & 0b111) == DP_REG) {
+  } else if (extract_bits(op0, 0, 2) == DP_REG) {
     DP_Reg instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
       extract_bits(fetched, OPC_START, OPC_END),

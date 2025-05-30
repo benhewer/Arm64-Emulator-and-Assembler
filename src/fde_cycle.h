@@ -8,9 +8,9 @@
 // extract_bits : return bits[start..end] (inclusive)
 // #define extract_bits(bits, start, end) ((bits >> start) & ((1 << (end - start + 1) - 1))
 
-#define DP_IMM       0b100
-#define DP_REG       0b101
-#define BRANCHES    0b101
+#define DP_IMM       4
+#define DP_REG       5
+#define BRANCHES     5
 
 #define OP0_START                   25
 #define OP0_END                     28

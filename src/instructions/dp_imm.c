@@ -8,15 +8,11 @@
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
     switch (instr.opi) {
-        // arithmetic operation
-        case 0b010:
-            Arithmetic_Op arithmetic_op = get_arithmetic_op(instr.operand);
-            exe_arithmetic_instr(instr, arithmetic_op, prg);
+        case DP_IMM_ARITHMETIC:
+            exe_arithmetic_instr(instr, get_arithmetic_op(instr.operand), prg);
             break;
-        // wide move
-        case 0b101:
-            Wide_Move_Op wide_move_op = get_wide_move_op(instr.operand);
-            exe_wide_move_instr(instr, wide_move_op, prg);
+        case DP_IMM_WIDE_MOVE:
+            exe_wide_move_instr(instr, get_wide_move_op(instr.operand), prg);
             break;
         default:
             // invalid instruction
@@ -37,25 +33,26 @@ Wide_Move_Op get_wide_move_op(i32 operand) {
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     u32 operand = op.imm12;
+
     if (op.sh == 1) {
         operand <<= 12;
     }
 
     switch (instr.opc) {
         // add
-        case 0b00:
+        case OPC_ADD:
             add(instr, op, operand, false, prg);
             break;
         // adds (add and set flags)
-        case 0b01:
+        case OPC_ADDS:
             add(instr, op, operand, true, prg);
             break;
         // sub
-        case 0b10:
+        case OPC_SUB:
             add(instr, op, -operand, false, prg);
             break;
         // subs (sub and set flags)
-        case 0b11:
+        case OPC_SUBS:
             add(instr, op, -operand, true, prg);
             break;
         default:
@@ -103,14 +100,13 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     u8 sf = instr.sf;
 
     switch (instr.opc) {
-        case 0b00:
+        case OPC_MOVN:
             mov(instr, ~operand, sf, prg);
             break;
-        case 0b10:
+        case OPC_MOVZ:
             mov(instr, operand, sf, prg);
             break;
-        case 0b11:
-            // movk
+        case OPC_MOVK:
             mov(instr, ((read_reg(rdest, sf)) & mask) | operand, sf, prg);
             break;
         default:

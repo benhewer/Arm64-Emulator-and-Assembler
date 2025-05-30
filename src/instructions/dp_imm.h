@@ -5,6 +5,18 @@
 #include "../emulate.h"
 #include <stdbool.h>
 
+#define DP_IMM_ARITHMETIC 0x2
+#define DP_IMM_WIDE_MOVE 0x5
+
+#define OPC_ADD 0x0
+#define OPC_ADDS 0x1
+#define OPC_SUB 0x2
+#define OPC_SUBS 0x3
+
+#define OPC_MOVN 0x0
+#define OPC_MOVZ 0x2
+#define OPC_MOVK 0x3
+
 typedef struct {
     u8 sh     : 1;
     u16 imm12 : 12;
