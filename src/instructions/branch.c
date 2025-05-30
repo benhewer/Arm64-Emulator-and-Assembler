@@ -4,31 +4,9 @@
 #include "../utilities.h"
 #include "branch.h"
 
-
-i32 sign_extend_19(u32 number)
-{
-    i32 ans = number;
-    if (number >> 18) {
-        ans = ans | 0xfff80000;
-    }
-
-    return ans;
-}
-
-i32 sign_extend_26(u32 number)
-{
-    i32 ans = number;
-    if (number >> 25) {
-        ans = ans | 0xfc000000;
-    }
-
-    return ans;
-}
-
-
 void decode_branch(Program_State* prg, Branch branch)
 {
-    i32 operand = sign_extend_26(branch.operand);
+    i32 operand = sign_extend(branch.operand, 26, 32);
 
     i64 offset;
     u8 xn;
@@ -55,7 +33,7 @@ void decode_branch(Program_State* prg, Branch branch)
     // conditional
     case BRANCH_CONDITIONAL:
         //extracting simm19 and cond
-        simm19 = sign_extend_19(extract_bits(operand,5,23));
+        simm19 = sign_extend(extract_bits(operand,5,23), 19, 32);
         u8 cond = extract_bits(operand,0,3);
 
         offset = (i64) (simm19 - 1) * WORD_SIZE;
