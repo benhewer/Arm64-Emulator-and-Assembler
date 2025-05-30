@@ -28,7 +28,7 @@ i16 sign_extend_9(u16 number)
 {
     i16 ans = number;
     if (number >> 8) {
-        ans = ans | 0b1111111000000000;
+        ans = ans | 0xFE00;
     }
 
     return ans;
@@ -36,36 +36,35 @@ i16 sign_extend_9(u16 number)
 
 void exe_single_dt_instr(Program_State* prg, Single_DT instr)
 {
+    int xm;
     // Register *target = &prg->registers[instr.rt];
     Register *xn = &prg->registers[instr.xn];
 
     i64 addr = read_reg(&prg->registers[instr.xn], instr.sf);
-    u8 offset_check = instr.offset & 0b11;
+    u8 offset_check = extract_bits(instr.offset, 0, 1);
 
     i16 simm9 = sign_extend_9(extract_bits(instr.offset, 2, 10));
 
     switch(offset_check)
     {
-        // post indexed
-        case 0b01:
+        case ADDR_MODE_POST_INDEX:
             // write-back
             write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf)+simm9, instr.sf);
             break;
 
-        // register offset
-        case 0b10:
-            int xm = extract_bits(instr.offset, 6, 10);
+        case ADDR_MODE_REG:
+            xm = extract_bits(instr.offset, 6, 10);
             addr += read_reg(&prg->registers[xm], instr.sf);
             break;
 
-        // pre indexed
-        case 0b11:
+        case ADDR_MODE_PRE_INDEX:
             addr += simm9;
 
             // write-back
             write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf) + simm9, instr.sf);
             break;
         default:
+            break;
             // Error ..
     }
 
