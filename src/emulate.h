@@ -4,6 +4,8 @@
 #define MEM_SIZE 2 << 20
 #define U8_BITS 8
 
+#define TERMINATE_INSTR 0x8a000000
+
 typedef union {
   i32 w; // lower 32 bit of reg
   i64 x; // all 64 bits of reg

@@ -44,9 +44,6 @@ int main(int argc, char **argv) {
     return EXIT_FAILURE;
   }
 
-  /* char c; */
-  /* int i = 0; */
-
   fseek(bin_file, 0, SEEK_END);
   long filesize = ftell(bin_file);
   rewind(bin_file);
@@ -62,7 +59,8 @@ int main(int argc, char **argv) {
 
   while (1) {
     u32 fetched = fetch_word(&cpu, cpu.program_counter);
-    if (fetched == 0x8a000000) {
+  
+    if (fetched == TERMINATE_INSTR) {
       break;
     }
 
