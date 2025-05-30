@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#define ZERO_REG_ENC 0b11111
+#define ZERO_REG_ENC 0x1F
 #define WORD_SIZE 4
 
 typedef int8_t i8;

@@ -7,10 +7,10 @@
 #include "single_dt.h"
 
 void load(Single_DT instr, Program_State *prg, int addr) {
-    i64 val = fetch_word(prg, addr);
+    u64 val = fetch_word(prg, addr);
 
     if (instr.sf) {
-        val |= (((i64) fetch_word(prg, addr + 4)) << 32);
+        val |= (((u64) fetch_word(prg, addr + WORD_SIZE)) << 32);
     }
 
     write_reg(prg->registers, instr.rt, val, instr.sf);
@@ -20,52 +20,37 @@ void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
     write_word(prg, addr, rt.w);
 
     if (instr.sf) {
-        write_word(prg, addr + 4, rt.x >> 32);
+        write_word(prg, addr + WORD_SIZE, rt.x >> 32);
     }
 }
  
-i16 sign_extend_9(u16 number)
-{
-    i16 ans = number;
-    if (number >> 8) {
-        ans = ans | 0b1111111000000000;
-    }
-
-    return ans;
-}
-
-void exe_single_dt_instr(Program_State* prg, Single_DT instr)
-{
-    // Register *target = &prg->registers[instr.rt];
+void exe_single_dt_instr(Program_State *prg, Single_DT instr) {
+    int xm;
     Register *xn = &prg->registers[instr.xn];
 
-    i64 addr = read_reg(&prg->registers[instr.xn], instr.sf);
-    u8 offset_check = instr.offset & 0b11;
+    i64 addr = read_reg(xn, instr.sf);
+    u8 offset_check = extract_bits(instr.offset, 0, 1);
 
-    i16 simm9 = sign_extend_9(extract_bits(instr.offset, 2, 10));
+    i16 simm9 = sign_extend(extract_bits(instr.offset, 2, 10), 9, 16);
 
-    switch(offset_check)
-    {
-        // post indexed
-        case 0b01:
+    switch (offset_check) {
+        case ADDR_MODE_POST_INDEX:
             // write-back
-            write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf)+simm9, instr.sf);
+            write_reg(prg->registers, instr.xn, addr + simm9, instr.sf);
             break;
 
-        // register offset
-        case 0b10:
-            int xm = extract_bits(instr.offset, 6, 10);
+        case ADDR_MODE_REG:
+            xm = extract_bits(instr.offset, 6, 10);
             addr += read_reg(&prg->registers[xm], instr.sf);
             break;
 
-        // pre indexed
-        case 0b11:
-            addr += simm9;
-
+        case ADDR_MODE_PRE_INDEX:
             // write-back
-            write_reg(prg->registers,instr.xn, read_reg(xn, instr.sf) + simm9, instr.sf);
+            write_reg(prg->registers, instr.xn, addr + simm9, instr.sf);
+            addr += simm9;
             break;
         default:
+            break;
             // Error ..
     }
 
