@@ -11,13 +11,14 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
     switch (shift) {
-        case 0b00: // lsl
+        case SHIFT_LSL:
             return m << operand;
-        case 0b01: // lsr
+        case SHIFT_LSR:
             return m_trunc >> operand;
-        case 0b10: // asr
+        case SHIFT_ASR:
             return m >> operand;
         default:
+            break;
             // Error...
     }
     // todo condition flags
@@ -96,20 +97,19 @@ void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State
 
 void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
     switch (instr.opc) {
-        // add
-        case 0b00:
+        case OPC_ADD:
             add_reg(instr, op2, false, false, prg);
             break;
         // adds (add and set flags)
-        case 0b01:
+        case OPC_ADDS:
             add_reg(instr, op2, false, true, prg);
             break;
         // sub
-        case 0b10:
+        case OPC_SUB:
             add_reg(instr, op2, true, false, prg);
             break;
         // subs (sub and set flags)
-        case 0b11:
+        case OPC_SUBS:
             add_reg(instr, op2, true, true, prg);
             break;
         default:
@@ -127,37 +127,38 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
 
     switch (concat) {
-        case 0b000:
+        case LOGIC_AND:
             result = n_val & op2;
             break;
-        case 0b001:
+        case LOGIC_BIC:
             result = n_val & ~op2;
             break;
-        case 0b010:
+        case LOGIC_ORR:
             result = n_val | op2;
             break;
-        case 0b011:
+        case LOGIC_ORN:
             result = n_val | ~op2;
             break;
-        case 0b100:
+        case LOGIC_EOR:
             result = n_val ^ op2;
             break;
-        case 0b101:
+        case LOGIC_EON:
             result = n_val ^ ~op2;
             break;
-        case 0b110:
+        case LOGIC_ANDS:
             result = n_val & op2;
             break;
-        case 0b111:
+        case LOGIC_BICS:
             result = n_val & ~op2;
             break;
         default:
+            break;
             // Error...
     }
 
     write_reg(prg->registers, instr.rd, result, instr.sf);
 
-    if (concat == 0b110 || concat == 0b111) {
+    if (concat == LOGIC_ANDS || concat == LOGIC_BICS) {
         prg->pstate.neg_cond = (result >> (instr.sf ? 63 : 31)) & 1;
         prg->pstate.carry_cond = 0;
         prg->pstate.overflow_cond = 0;
@@ -167,7 +168,7 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
 
 void multiply_exec(Program_State* prg, DP_Reg instr) {
     u8 x = instr.operand >> 5;
-    u8 ra = instr.operand & 0b11111;
+    u8 ra = extract_bits(instr.operand, 0, 4);
 
     i64 product = read_reg(&prg->registers[instr.rn], instr.sf) * read_reg(&prg->registers[instr.rm], instr.sf);
 
@@ -191,11 +192,10 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
-            /* prg->pstate.carry_cond = get_carry_arith_exec(m->x, shift, instr.operand, instr.sf); */
             arith_exec(prg, instr, op2);
         }
         else if (!(instr.opr >> 3)) {
-            if (shift == 0b11) {
+            if (shift == 3) {
                 // do ror, as shift_val will not handle ror
                 int read_size = (instr.sf == 0) ? 31 : 63;
                 u64 op2_trunc = extract_bits(op2, 0, read_size);
@@ -211,29 +211,10 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
             // Error...
         }
     } else {
-        if (instr.opr == 0b1000) {
-            // Multiply
+        if (instr.opr == OPR_MULTIPLY) {
             multiply_exec(prg, instr);
         } else {
             // Error...
         }
     }
-}
-
-int get_carry_arith_exec(i64 m, int shift, int shift_size, u8 sf) {
-    int carry_result;
-    int size = (sf == 0) ? 31 : 63;
-    switch (shift) {
-        case 0b00: //lsl
-            carry_result = extract_bits(m, size - shift_size, size - shift_size);
-            break;
-        case 0b01: //lsr 
-            // intemtional fall-through
-        case 0b10: //asr
-            carry_result = extract_bits(m, shift_size - 1, shift_size - 1);
-        case 0b11:
-            // Errors...
-            return 0;
-    }
-    return carry_result;
 }
