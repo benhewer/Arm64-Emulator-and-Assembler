@@ -237,4 +237,3 @@ int get_carry_arith_exec(i64 m, int shift, int shift_size, u8 sf) {
     }
     return carry_result;
 }
-
