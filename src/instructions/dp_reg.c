@@ -25,25 +25,11 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     return m;
 }
 
-bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
-    if (sf == 0) {
-        source &= 0xFFFFFFFF;
-        operand &= 0xFFFFFFFF;
-        result &= 0xFFFFFFFF;
-    }
-    return sign ? source >= operand : result < source;
-}
-
-void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State* prg) {
-    bool signed_OF_UF;
-
+void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State *prg) {
     Register rsrc = prg->registers[instr.rn];
-
     Register *registers = prg->registers;
-    u8 sf = instr.sf;
 
-    i64 source = read_reg(&rsrc, sf);
-
+    i64 source = read_reg(&rsrc, instr.sf);
     i64 result;
 
     if (sign) {
@@ -52,28 +38,21 @@ void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State
         result = source + operand;
     }
 
-    i64 s_source = (sf == 0) ? (int32_t)source : (int64_t)source;
-    i64 s_operand = (sf == 0) ? (int32_t)operand : (int64_t)operand;
-    i64 s_result = (sf == 0) ? (int32_t)result : (int64_t)result;
+    i64 s_operand = operand;
 
     if (sign) {
         s_operand = -s_operand;
     }
-    
-    signed_OF_UF = ((s_source > 0 && s_operand > 0 && s_result < 0) ||
-                    (s_source < 0 && s_operand < 0 && s_result > 0));
 
-    write_reg(registers, instr.rd, result, sf);
-    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64)result, sign, sf);
-
-    signed_OF_UF = false;
+    write_reg(registers, instr.rd, result, instr.sf);
+    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, instr.sf);
+    bool overflow_cond = ((source > 0 && s_operand > 0 && result < 0) ||
+                        (source < 0 && s_operand < 0 && result > 0));
 
     if (set_flags) {
-        PSTATE_Reg* pstate = &prg->pstate;
-
-        set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry_cond;
-        pstate->overflow_cond = signed_OF_UF;
+        set_nz_flags(prg, result, instr.sf);
+        prg->pstate.carry_cond = carry_cond;
+        prg->pstate.overflow_cond = overflow_cond;
     }
 }
 
@@ -171,7 +150,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
 
     int shift = extract_shift(instr.opr);
     u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand, instr.sf);
-    
+
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             arith_exec(prg, instr, op2);

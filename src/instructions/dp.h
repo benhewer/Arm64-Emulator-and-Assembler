@@ -6,6 +6,7 @@
 #include "../instruction_groups.h"
 #include "../utilities.h"
 #include "dp.h"
+#include <stdbool.h>
 
 #define OPC_ADD 0x0
 #define OPC_ADDS 0x1
@@ -19,3 +20,4 @@ typedef struct {
 } Arithmetic_Op;
 
 Arithmetic_Op get_arithmetic_op(i32 operand);
+bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf);

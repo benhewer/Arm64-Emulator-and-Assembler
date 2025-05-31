@@ -17,3 +17,13 @@ Arithmetic_Op get_arithmetic_op(i32 operand) {
     arithmetic_op.rn = extract_bits(operand, 0, 4);
     return arithmetic_op;
 }
+
+bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
+    if (sf == 0) {
+        source &= 0xFFFFFFFF;
+        operand &= 0xFFFFFFFF;
+        result &= 0xFFFFFFFF;
+    }
+
+    return sign ? source >= operand : result < source;
+}

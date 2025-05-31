@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <limits.h>
 
+
 Wide_Move_Op get_wide_move_op(i32 operand) {
     Wide_Move_Op wide_move_op;
     // operand is 18 bits long
@@ -33,7 +34,7 @@ void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
 }
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
-    u32 operand = op.imm12;
+    u64 operand = op.imm12;
 
     if (op.sh == 1) {
         operand <<= 12;
@@ -42,19 +43,19 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     switch (instr.opc) {
         // add
         case OPC_ADD:
-            add(instr, op, operand, false, prg);
+            add(instr, op, operand, false, false, prg);
             break;
         // adds (add and set flags)
         case OPC_ADDS:
-            add(instr, op, operand, true, prg);
+            add(instr, op, operand, false, true, prg);
             break;
         // sub
         case OPC_SUB:
-            add(instr, op, -operand, false, prg);
+            add(instr, op, operand, true, false, prg);
             break;
         // subs (sub and set flags)
         case OPC_SUBS:
-            add(instr, op, -operand, true, prg);
+            add(instr, op, operand, true, true, prg);
             break;
         default:
             // should never be reached
@@ -62,35 +63,34 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     }
 }
 
-void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_State* prg) {
-    bool carry_cond;
-    bool signed_OF_UF;
-
+void add(DP_Imm instr, Arithmetic_Op op, i64 operand, bool sign, bool set_flags, Program_State* prg) {
     Register rsrc = prg->registers[op.rn];
-
     Register *registers = prg->registers;
-    u8 sf = instr.sf;
 
-    // rdest <- rsrc + operand
-    u64 source = read_reg(&rsrc, sf);
-    i64 result = source + operand;
-    write_reg(registers, instr.rd, result, sf);
+    i64 source = read_reg(&rsrc, instr.sf);
+    i64 result;
 
-    u64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    /* i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source; */
-    carry_cond = (operand > 0 && operand >= threshold)
-              || (operand < 0 && source >= -operand)
-              || (operand == 0);
+    if (sign) {
+        result = source - operand;
+    } else {
+        result = source + operand;
+    }
 
-    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
-                || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
+    i64 s_operand = operand;
+
+    if (sign) {
+        s_operand = -s_operand;
+    }
+
+    write_reg(registers, instr.rd, result, instr.sf);
+    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, instr.sf);
+    bool overflow_cond = ((source > 0 && s_operand > 0 && result < 0) ||
+                        (source < 0 && s_operand < 0 && result > 0));
 
     if (set_flags) {
-        PSTATE_Reg* pstate = &prg->pstate;
-
-        set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry_cond;
-        pstate->overflow_cond = signed_OF_UF;
+        set_nz_flags(prg, result, instr.sf);
+        prg->pstate.carry_cond = carry_cond;
+        prg->pstate.overflow_cond = overflow_cond;
     }
 }
 
