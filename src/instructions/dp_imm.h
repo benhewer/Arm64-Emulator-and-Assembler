@@ -3,6 +3,7 @@
 #include "../instruction_groups.h"
 #include "../utilities.h"
 #include "../emulate.h"
+#include "dp.h"
 #include <stdbool.h>
 
 #define DP_IMM_ARITHMETIC 0x2
@@ -17,20 +18,13 @@
 #define OPC_MOVZ 0x2
 #define OPC_MOVK 0x3
 
-typedef struct {
-    u8 sh     : 1;
-    u16 imm12 : 12;
-    u16 rn    : 5;
-} Arithmetic_Op;
+void exe_dp_imm_instr(DP_Imm instr, Program_State *prg);
 
 typedef struct {
     u8 hw     : 2;
     u16 imm16 : 16;
 } Wide_Move_Op;
 
-void exe_dp_imm_instr(DP_Imm instr, Program_State *prg);
-
-Arithmetic_Op get_arithmetic_op(i32 operand);
 Wide_Move_Op get_wide_move_op(i32 operand);
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg);

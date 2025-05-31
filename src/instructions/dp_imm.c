@@ -2,8 +2,19 @@
 #include "../utilities.h"
 #include "../emulate.h"
 #include "dp_imm.h"
+#include "dp.h"
 #include <stdbool.h>
 #include <limits.h>
+
+Wide_Move_Op get_wide_move_op(i32 operand) {
+    Wide_Move_Op wide_move_op;
+    // operand is 18 bits long
+    // hw is bits 17-16
+    wide_move_op.hw = extract_bits(operand, 16, 17);
+    // imm16 is bits 15-0
+    wide_move_op.imm16 = extract_bits(operand, 0, 15);
+    return wide_move_op;
+}
 
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
@@ -19,16 +30,6 @@ void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
             // TODO: throw error
             break;
     }
-}
-
-Wide_Move_Op get_wide_move_op(i32 operand) {
-    Wide_Move_Op wide_move_op;
-    // operand is 18 bits long
-    // hw is bits 17-16
-    wide_move_op.hw = extract_bits(operand, 16, 17);
-    // imm16 is bits 15-0
-    wide_move_op.imm16 = extract_bits(operand, 0, 15);
-    return wide_move_op;
 }
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
