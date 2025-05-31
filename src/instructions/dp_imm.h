@@ -28,7 +28,7 @@ typedef struct {
 Wide_Move_Op get_wide_move_op(i32 operand);
 
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg);
-void add(DP_Imm instr, Arithmetic_Op op, i64 operand, bool sign, bool set_flags, Program_State* prg);
+void add(DP_Imm instr, Arithmetic_Op op, i64 operand, u8 opc, Program_State* prg);
 
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg);
 void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg);

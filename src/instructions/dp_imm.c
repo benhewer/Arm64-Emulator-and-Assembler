@@ -39,33 +39,14 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     if (op.sh == 1) {
         operand <<= 12;
     }
-
-    switch (instr.opc) {
-        // add
-        case OPC_ADD:
-            add(instr, op, operand, false, false, prg);
-            break;
-        // adds (add and set flags)
-        case OPC_ADDS:
-            add(instr, op, operand, false, true, prg);
-            break;
-        // sub
-        case OPC_SUB:
-            add(instr, op, operand, true, false, prg);
-            break;
-        // subs (sub and set flags)
-        case OPC_SUBS:
-            add(instr, op, operand, true, true, prg);
-            break;
-        default:
-            // should never be reached
-            break;
-    }
+    add(instr, op, operand, instr.opc, prg);
 }
 
-void add(DP_Imm instr, Arithmetic_Op op, i64 operand, bool sign, bool set_flags, Program_State* prg) {
+void add(DP_Imm instr, Arithmetic_Op op, i64 operand, u8 opc, Program_State* prg) {
+    bool sign = (opc >> 1) & 1;
+    bool set_flags = opc & 1;
+
     Register rsrc = prg->registers[op.rn];
-    Register *registers = prg->registers;
 
     i64 source = read_reg(&rsrc, instr.sf);
     i64 result;
@@ -82,7 +63,7 @@ void add(DP_Imm instr, Arithmetic_Op op, i64 operand, bool sign, bool set_flags,
         s_operand = -s_operand;
     }
 
-    write_reg(registers, instr.rd, result, instr.sf);
+    write_reg(prg->registers, instr.rd, result, instr.sf);
     bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, instr.sf);
     bool overflow_cond = ((source > 0 && s_operand > 0 && result < 0) ||
                         (source < 0 && s_operand < 0 && result > 0));

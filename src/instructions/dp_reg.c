@@ -25,9 +25,11 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     return m;
 }
 
-void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State *prg) {
+void add_reg(DP_Reg instr, i64 operand, u8 opc, Program_State *prg) {
+    bool sign = (opc >> 1) & 1;
+    bool set_flags = opc & 1;
+
     Register rsrc = prg->registers[instr.rn];
-    Register *registers = prg->registers;
 
     i64 source = read_reg(&rsrc, instr.sf);
     i64 result;
@@ -44,7 +46,7 @@ void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State
         s_operand = -s_operand;
     }
 
-    write_reg(registers, instr.rd, result, instr.sf);
+    write_reg(prg->registers, instr.rd, result, instr.sf);
     bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, instr.sf);
     bool overflow_cond = ((source > 0 && s_operand > 0 && result < 0) ||
                         (source < 0 && s_operand < 0 && result > 0));
@@ -57,26 +59,7 @@ void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State
 }
 
 void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
-    switch (instr.opc) {
-        case OPC_ADD:
-            add_reg(instr, op2, false, false, prg);
-            break;
-        // adds (add and set flags)
-        case OPC_ADDS:
-            add_reg(instr, op2, false, true, prg);
-            break;
-        // sub
-        case OPC_SUB:
-            add_reg(instr, op2, true, false, prg);
-            break;
-        // subs (sub and set flags)
-        case OPC_SUBS:
-            add_reg(instr, op2, true, true, prg);
-            break;
-        default:
-            // should never be reached
-            break;
-    }
+    add_reg(instr, op2, instr.opc, prg);
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
