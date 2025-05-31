@@ -27,3 +27,23 @@ bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
 
     return sign ? source >= operand : result < source;
 }
+
+void dp_add(i64 source, i64 operand, int rd, u8 sf, u8 opc, Program_State *prg) {
+    bool sign = (opc >> 1) & 1;
+    bool set_flags = opc & 1;
+
+    i64 s_operand = sign ? -operand : operand;
+    i64 result = source + s_operand;
+
+    write_reg(prg->registers, rd, result, sf);
+
+    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, sf);
+    bool overflow_cond = (source > 0 && s_operand > 0 && result < 0) ||
+                         (source < 0 && s_operand < 0 && result > 0);
+
+    if (set_flags) {
+        set_nz_flags(prg, result, sf);
+        prg->pstate.carry_cond = carry_cond;
+        prg->pstate.overflow_cond = overflow_cond;
+    }
+}

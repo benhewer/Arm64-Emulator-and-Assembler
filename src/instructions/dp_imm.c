@@ -39,37 +39,10 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     if (op.sh == 1) {
         operand <<= 12;
     }
-    add_imm(instr, read_reg(&prg->registers[op.rn], instr.sf), operand, instr.opc, prg);
-}
+    
 
-void add_imm(DP_Imm instr, i64 source, i64 operand, u8 opc, Program_State* prg) {
-    bool sign = (opc >> 1) & 1;
-    bool set_flags = opc & 1;
-
-    i64 result;
-
-    if (sign) {
-        result = source - operand;
-    } else {
-        result = source + operand;
-    }
-
-    i64 s_operand = operand;
-
-    if (sign) {
-        s_operand = -s_operand;
-    }
-
-    write_reg(prg->registers, instr.rd, result, instr.sf);
-    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, instr.sf);
-    bool overflow_cond = ((source > 0 && s_operand > 0 && result < 0) ||
-                        (source < 0 && s_operand < 0 && result > 0));
-
-    if (set_flags) {
-        set_nz_flags(prg, result, instr.sf);
-        prg->pstate.carry_cond = carry_cond;
-        prg->pstate.overflow_cond = overflow_cond;
-    }
+    i64 source = read_reg(&prg->registers[op.rn], instr.sf);
+    dp_add(source, operand, instr.rd, instr.sf, instr.opc, prg);
 }
 
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
