@@ -25,13 +25,10 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     return m;
 }
 
-void add_reg(DP_Reg instr, i64 operand, u8 opc, Program_State *prg) {
+void add_reg(DP_Reg instr, i64 source, i64 operand, u8 opc, Program_State *prg) {
     bool sign = (opc >> 1) & 1;
     bool set_flags = opc & 1;
 
-    Register rsrc = prg->registers[instr.rn];
-
-    i64 source = read_reg(&rsrc, instr.sf);
     i64 result;
 
     if (sign) {
@@ -59,7 +56,8 @@ void add_reg(DP_Reg instr, i64 operand, u8 opc, Program_State *prg) {
 }
 
 void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
-    add_reg(instr, op2, instr.opc, prg);
+    i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
+    add_reg(instr, source, op2, instr.opc, prg);
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {

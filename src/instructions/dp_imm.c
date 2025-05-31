@@ -39,16 +39,13 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     if (op.sh == 1) {
         operand <<= 12;
     }
-    add(instr, op, operand, instr.opc, prg);
+    add_imm(instr, read_reg(&prg->registers[op.rn], instr.sf), operand, instr.opc, prg);
 }
 
-void add(DP_Imm instr, Arithmetic_Op op, i64 operand, u8 opc, Program_State* prg) {
+void add_imm(DP_Imm instr, i64 source, i64 operand, u8 opc, Program_State* prg) {
     bool sign = (opc >> 1) & 1;
     bool set_flags = opc & 1;
 
-    Register rsrc = prg->registers[op.rn];
-
-    i64 source = read_reg(&rsrc, instr.sf);
     i64 result;
 
     if (sign) {
