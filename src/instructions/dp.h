@@ -8,11 +8,6 @@
 #include "dp.h"
 #include <stdbool.h>
 
-#define OPC_ADD 0x0
-#define OPC_ADDS 0x1
-#define OPC_SUB 0x2
-#define OPC_SUBS 0x3
-
 typedef struct {
     u8 sh     : 1;
     u16 imm12 : 12;

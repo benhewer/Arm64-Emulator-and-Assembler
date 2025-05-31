@@ -12,11 +12,6 @@
 #define SHIFT_LSR 0x1
 #define SHIFT_ASR 0x2
 
-#define OPC_ADD 0x0
-#define OPC_ADDS 0x1
-#define OPC_SUB 0x2
-#define OPC_SUBS 0x3
-
 #define LOGIC_AND 0x0
 #define LOGIC_BIC 0x1
 #define LOGIC_ORR 0x2

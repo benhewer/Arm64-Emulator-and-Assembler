@@ -29,6 +29,10 @@ bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
 }
 
 void dp_add(i64 source, i64 operand, int rd, u8 sf, u8 opc, Program_State *prg) {
+    // opc is a 2 bit value
+    // lsb determines if we add or subtract
+    // msb determines if we set flags or not
+
     bool sign = (opc >> 1) & 1;
     bool set_flags = opc & 1;
 
