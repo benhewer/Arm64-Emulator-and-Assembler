@@ -2,8 +2,20 @@
 #include "../utilities.h"
 #include "../emulate.h"
 #include "dp_imm.h"
+#include "dp.h"
 #include <stdbool.h>
 #include <limits.h>
+
+
+Wide_Move_Op get_wide_move_op(i32 operand) {
+    Wide_Move_Op wide_move_op;
+    // operand is 18 bits long
+    // hw is bits 17-16
+    wide_move_op.hw = extract_bits(operand, 16, 17);
+    // imm16 is bits 15-0
+    wide_move_op.imm16 = extract_bits(operand, 0, 15);
+    return wide_move_op;
+}
 
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
@@ -21,76 +33,16 @@ void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     }
 }
 
-Wide_Move_Op get_wide_move_op(i32 operand) {
-    Wide_Move_Op wide_move_op;
-    // operand is 18 bits long
-    // hw is bits 17-16
-    wide_move_op.hw = extract_bits(operand, 16, 17);
-    // imm16 is bits 15-0
-    wide_move_op.imm16 = extract_bits(operand, 0, 15);
-    return wide_move_op;
-}
-
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
-    u32 operand = op.imm12;
+    u64 operand = op.imm12;
 
     if (op.sh == 1) {
         operand <<= 12;
     }
+    
 
-    switch (instr.opc) {
-        // add
-        case OPC_ADD:
-            add(instr, op, operand, false, prg);
-            break;
-        // adds (add and set flags)
-        case OPC_ADDS:
-            add(instr, op, operand, true, prg);
-            break;
-        // sub
-        case OPC_SUB:
-            add(instr, op, -operand, false, prg);
-            break;
-        // subs (sub and set flags)
-        case OPC_SUBS:
-            add(instr, op, -operand, true, prg);
-            break;
-        default:
-            // should never be reached
-            break;
-    }
-}
-
-void add(DP_Imm instr, Arithmetic_Op op, int operand, bool set_flags, Program_State* prg) {
-    bool carry_cond;
-    bool signed_OF_UF;
-
-    Register rsrc = prg->registers[op.rn];
-
-    Register *registers = prg->registers;
-    u8 sf = instr.sf;
-
-    // rdest <- rsrc + operand
-    u64 source = read_reg(&rsrc, sf);
-    i64 result = source + operand;
-    write_reg(registers, instr.rd, result, sf);
-
-    u64 threshold = (sf ? INT64_MAX : INT32_MAX) - source;
-    /* i64 threshold = (sf ? INT64_MAX : INT32_MAX) - source; */
-    carry_cond = (operand > 0 && operand >= threshold)
-              || (operand < 0 && source >= -operand)
-              || (operand == 0);
-
-    signed_OF_UF = (read_reg(&rsrc, sf) > 0 && operand > 0 && result < 0)
-                || (read_reg(&rsrc, sf) < 0 && operand < 0 && result > 0);
-
-    if (set_flags) {
-        PSTATE_Reg* pstate = &prg->pstate;
-
-        set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry_cond;
-        pstate->overflow_cond = signed_OF_UF;
-    }
+    i64 source = read_reg(&prg->registers[op.rn], instr.sf);
+    dp_add(source, operand, instr.rd, instr.sf, instr.opc, prg);
 }
 
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {

@@ -1,9 +1,9 @@
-#include <stdio.h>
 #include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
 #include "../utilities.h"
 #include "dp_reg.h"
+#include "dp.h"
 #include <stdbool.h>
 
 i64 shift_val(int shift, i64 m, i8 operand, int sf) {
@@ -25,97 +25,9 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     return m;
 }
 
-typedef struct {
-    u8 sh     : 1;
-    u16 imm12 : 12;
-    u16 rn    : 5;
-} Arithmetic_Op;
-
-Arithmetic_Op get_arithmetic_op(i32 operand) {
-    Arithmetic_Op arithmetic_op;
-    // operand is 18 bits long
-    // sh is bit 17
-    arithmetic_op.sh = extract_bits(operand, 17, 17);
-    // imm12 is bits 16-5
-    arithmetic_op.imm12 = extract_bits(operand, 5, 16);
-    // rn is bits 4-0
-    arithmetic_op.rn = extract_bits(operand, 0, 4);
-    return arithmetic_op;
-}
-
-bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
-    if (sf == 0) {
-        source &= 0xFFFFFFFF;
-        operand &= 0xFFFFFFFF;
-        result &= 0xFFFFFFFF;
-    }
-    return sign ? source >= operand : result < source;
-}
-
-void add_reg(DP_Reg instr, i64 operand, bool sign, bool set_flags, Program_State* prg) {
-    bool signed_OF_UF;
-
-    Register rsrc = prg->registers[instr.rn];
-
-    Register *registers = prg->registers;
-    u8 sf = instr.sf;
-
-    i64 source = read_reg(&rsrc, sf);
-
-    i64 result;
-
-    if (sign) {
-        result = source - operand;
-    } else {
-        result = source + operand;
-    }
-
-    i64 s_source = (sf == 0) ? (int32_t)source : (int64_t)source;
-    i64 s_operand = (sf == 0) ? (int32_t)operand : (int64_t)operand;
-    i64 s_result = (sf == 0) ? (int32_t)result : (int64_t)result;
-
-    if (sign) {
-        s_operand = -s_operand;
-    }
-    
-    signed_OF_UF = ((s_source > 0 && s_operand > 0 && s_result < 0) ||
-                    (s_source < 0 && s_operand < 0 && s_result > 0));
-
-    write_reg(registers, instr.rd, result, sf);
-    bool carry_cond = calc_carry((u64) source, (u64) operand, (u64)result, sign, sf);
-
-    signed_OF_UF = false;
-
-    if (set_flags) {
-        PSTATE_Reg* pstate = &prg->pstate;
-
-        set_nz_flags(prg, result, sf);
-        pstate->carry_cond = carry_cond;
-        pstate->overflow_cond = signed_OF_UF;
-    }
-}
-
 void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
-    switch (instr.opc) {
-        case OPC_ADD:
-            add_reg(instr, op2, false, false, prg);
-            break;
-        // adds (add and set flags)
-        case OPC_ADDS:
-            add_reg(instr, op2, false, true, prg);
-            break;
-        // sub
-        case OPC_SUB:
-            add_reg(instr, op2, true, false, prg);
-            break;
-        // subs (sub and set flags)
-        case OPC_SUBS:
-            add_reg(instr, op2, true, true, prg);
-            break;
-        default:
-            // should never be reached
-            break;
-    }
+    i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
+    dp_add(source, op2, instr.rd, instr.sf, instr.opc, prg);
 }
 
 void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
@@ -189,7 +101,7 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
 
     int shift = extract_shift(instr.opr);
     u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand, instr.sf);
-    
+
     if (!(instr.M)) {
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
             arith_exec(prg, instr, op2);
