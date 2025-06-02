@@ -5,14 +5,13 @@
 // usage: strmap_makenode( key, val )
 // pre: key is not NULL
 static strmap *strmap_makenode(char *key, int val) {
+    strmap *newnode = NEW( Strmap );
     assert(key != NULL);
     key = strdup(key);
-    strmap *newnode = strmap {
-        key,
-        val,
-        left = NULL,
-        right = NULL
-    };
+    newnode->key = key;
+    newnode->val = val;
+    newnode->left = NULL;
+    newnode->right = NULL;
 
     return *newnode
 }
@@ -20,7 +19,7 @@ static strmap *strmap_makenode(char *key, int val) {
 // Traverses a Strmap, returns a pointer the memory location for reading/writing
 // usage: strmap_traverse ( tree, key )
 // pre: key is not NULL
- static Strmap *strmap_traverse(Strmap *tree, char *key) {
+ static Strmap *strmap_traverse_to(Strmap *tree, char *key) {
     assert( key != NULL );
 
     if (tree == NULL) {
@@ -39,4 +38,17 @@ static strmap *strmap_makenode(char *key, int val) {
         // `key` is right
         return t->right;
     }
+ }
+
+ Strmap *strmap_add(Strmap *tree, char *key, int val) {
+    Strmap *place_to_add = strmap_traverse_to( tree, key );
+    if (place_to_add == NULL) {
+        place_to_add = strmap_makenode(key, val);
+    } else if (place_to_add->val == NULL) {
+        place_to_add->val = val;
+    } else {
+        //Ignore, already in list
+    }
+
+    return tree;
  }
