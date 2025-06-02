@@ -2,6 +2,8 @@
 
 #include "defs.h"
 
+u32 place(i32 n, int start, int end);
+
 typedef struct {
     u8 sf       : 1;
     u8 opc      : 2;
@@ -40,3 +42,9 @@ typedef struct {
     u8 flag : 2;
     i32 operand : 26;
 } Branch;
+
+u32 assemble_branch(Branch instr);
+u32 assemble_load_lit(Load_Lit instr);
+u32 assemble_single_dt(Single_DT instr);
+u32 assemble_dp_reg(DP_Reg instr);
+u32 assemble_dp_imm(DP_Imm instr);

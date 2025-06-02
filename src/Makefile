@@ -12,7 +12,7 @@ INSTRS_DIR := instructions
 all: assemble emulate
 
 assemble: assemble.o 
-emulate: emulate.o fde_cycle.o utilities.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
+emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 
 clean:
 	$(RM) *.o instructions/*.o assemble emulate
