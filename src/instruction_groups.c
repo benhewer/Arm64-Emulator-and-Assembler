@@ -4,7 +4,6 @@
 #include "fde_cycle.h"
 
 u32 place(i32 n, int start, int end) {
-    printf("place(n = %d, start = %d, end = %d)\n", n, start, end);
     return extract_bits(n << start, 0, end);
 }
 
