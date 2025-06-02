@@ -9,7 +9,6 @@
 #define str_eq(a, b) strcmp(a, b) == 0
 
 u32 parse_branch(char opcode[1000], char operands[MAX_LINE_LEN]) {
-    printf("opcode is [%s], %d\n", opcode, strcmp(opcode, "br"));
     if (str_eq(opcode, "br")) {
         int reg_idx;
         sscanf(operands, "X%d", &reg_idx);
@@ -29,7 +28,6 @@ u32 parse(char line[MAX_LINE_LEN]) {
         // we have a directive
     } else if (line_end == ':') {
         memcpy(label_name, line, len - 1); // Remove colon
-        printf("ts a label: [%s]\n", label_name);
     } else {
         // we have an instruction
 
@@ -37,7 +35,6 @@ u32 parse(char line[MAX_LINE_LEN]) {
 
         char *operands;        
         char *opcode = strtok_r(line, delim, &operands);
-        printf("opcode: [%s], saved: [%s]\n", opcode, operands);
 
         /* while (token != NULL) { */
             /* printf("[%s]\n", token); */
