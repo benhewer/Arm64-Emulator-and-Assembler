@@ -33,3 +33,24 @@ u32 assemble_single_dt(Single_DT instr) {
          | place(instr.xn, XN_START, XN_END)
          | place(instr.rt, RT_START, RT_END);
 }
+
+u32 assemble_dp_reg(DP_Reg instr) {
+    return place(instr.sf, DP_SF_START, DP_SF_END)
+         | place(instr.opc, OPC_START, OPC_END)
+         | place(instr.M, M_START, M_END)
+         | place(0x5, 25, 27)
+         | place(instr.opr, OPR_START, OPR_END)
+         | place(instr.rm, RM_START, RM_END)
+         | place(instr.operand, DP_REG_OPERAND_START, DP_REG_OPERAND_END)
+         | place(instr.rn, RN_START, RN_END)
+         | place(instr.rd, RD_START, RD_END);
+}
+
+u32 assemble_dp_imm(DP_Imm instr) {
+    return place(instr.sf, DP_SF_START, DP_SF_END)
+         | place(instr.opc, OPC_START, OPC_END)
+         | place(0x4, 26, 28)
+         | place(instr.opi, OPI_START, OPI_END)
+         | place(instr.operand, DP_IMM_OPERAND_START, DP_IMM_OPERAND_END)
+         | place(instr.rd, RD_START, RD_END);
+}

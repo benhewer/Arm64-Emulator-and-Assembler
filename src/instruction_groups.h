@@ -46,3 +46,5 @@ typedef struct {
 u32 assemble_branch(Branch instr);
 u32 assemble_load_lit(Load_Lit instr);
 u32 assemble_single_dt(Single_DT instr);
+u32 assemble_dp_reg(DP_Reg instr);
+u32 assemble_dp_imm(DP_Imm instr);
