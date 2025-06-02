@@ -11,16 +11,23 @@ typedef struct Strmap {
     struct Strmap *right;
 } Strmap;
 
-Strmap *strmap_add(Strmap *tree, char *key, int val);
 // Adds a given (key, val) to the given tree.
 // if already present, ignore new value.
+// usage: strmap_add( tree, key, val )
+// pre: key is not NULL
+// post: returns a pointer to the tree.
+Strmap *strmap_add(Strmap *tree, char *key, int val);
 
-int strmap_get(Strmap *tree, char *key);
 // Returns the value associated with a key.
-// Returns NULL if the key is not in the tree .
+// Returns NULL if the key is not in the tree.
+// usage: strmap_get( tree, key )
+// pre key is not NULL
+int strmap_get(Strmap *tree, char *key);
 
-void strmap_dump(Strmap *tree);
 // Prints all values of the Strmap in format `key -> value`
+// usage: strmap_dump( tree )
+void strmap_dump(Strmap *tree);
 
-void strmap_free(Strmap *tree);
 // Frees up memory allocated to the Strmap
+// usage: strmap_free( tree )
+void strmap_free(Strmap *tree);

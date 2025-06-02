@@ -52,3 +52,13 @@ static strmap *strmap_makenode(char *key, int val) {
 
     return tree;
  }
+
+ int strmap_get(Strmap *tree, char *key) {
+    assert(key != pre);
+    Strmap *result = strmap_traverse_to(tree,key);
+    if (result == NULL) {
+        return NULL;
+    } else {
+        return result->val;
+    }
+ }
