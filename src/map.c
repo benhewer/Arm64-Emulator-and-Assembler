@@ -1,11 +1,16 @@
-#include map.h
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+#include "map.h"
+#include "utilities.h"
 
 // creates a new Strmap node, initialising left and right to be null
 // allocates heap memory
 // usage: strmap_makenode( key, val )
 // pre: key is not NULL
-static strmap *strmap_makenode(char *key, int val) {
-    strmap *newnode = NEW( Strmap );
+static Strmap *strmap_makenode(char *key, int val) {
+    Strmap *newnode = NEW( Strmap );
     assert(key != NULL);
     key = strdup(key);
     newnode->key = key;
@@ -13,53 +18,39 @@ static strmap *strmap_makenode(char *key, int val) {
     newnode->left = NULL;
     newnode->right = NULL;
 
-    return *newnode
+    return newnode;
 }
 
-// Traverses a Strmap, returns a pointer the memory location for reading/writing
-// usage: strmap_traverse ( tree, key )
-// pre: key is not NULL
- static Strmap *strmap_traverse_to(Strmap *tree, char *key) {
-    assert( key != NULL );
-
-    if (tree == NULL) {
-        return tree;
-    }
-
-    int cmp = strcmp(key, tree->key);
-    
-    if (cmp == 0) {
-        // found `key` at `tree`
-        return tree;
-    } else if (cmp < 0) {
-        // `key` is left
-        return t->left;
-    } else {
-        // `key` is right
-        return t->right;
-    }
- }
-
  Strmap *strmap_add(Strmap *tree, char *key, int val) {
-    Strmap *place_to_add = strmap_traverse_to( tree, key );
-    if (place_to_add == NULL) {
-        place_to_add = strmap_makenode(key, val);
-    } else if (place_to_add->val == NULL) {
-        place_to_add->val = val;
-    } else {
-        //Ignore, already in list
+    if (tree == NULL) {
+        return strmap_makenode(key, val);
     }
-
+    
+    int cmp = strcmp(key, tree->key);
+    if (cmp == 0) {
+        tree->val = val;
+    } else if ( cmp < 0 ) {
+        tree->left = strmap_add(tree->left, key, val); 
+    } else {
+        tree->right = strmap_add(tree->right, key, val);
+    }
     return tree;
  }
 
  int strmap_get(Strmap *tree, char *key) {
-    assert(key != pre);
-    Strmap *result = strmap_traverse_to(tree,key);
-    if (result == NULL) {
-        return NULL;
+    assert(key != NULL);
+    if (tree == NULL) {
+        return -1;
+    }
+
+    int cmp = strcmp(key, tree->key);
+
+    if (cmp == 0) {
+        return tree->val;
+    } else if (cmp < 0) {
+        return strmap_get(tree->left, key);
     } else {
-        return result->val;
+        return strmap_get(tree->right, key);
     }
  }
 
