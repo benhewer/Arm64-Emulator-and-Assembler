@@ -8,7 +8,6 @@ typedef struct Strmap {
 } Strmap;
 
 // Adds a given (key, val) to the given tree.
-// if already present, ignore new value.
 // usage: strmap_add( tree, key, val )
 // pre: key is not NULL
 // post: returns a pointer to the tree.
