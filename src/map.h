@@ -25,6 +25,7 @@ Strmap *strmap_add(Strmap *tree, char *key, int val);
 int strmap_get(Strmap *tree, char *key);
 
 // Prints all values of the Strmap in format `key -> value`
+// in-order
 // usage: strmap_dump( tree )
 void strmap_dump(Strmap *tree);
 

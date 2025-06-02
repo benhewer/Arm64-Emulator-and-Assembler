@@ -62,3 +62,21 @@ static strmap *strmap_makenode(char *key, int val) {
         return result->val;
     }
  }
+
+void strmap_dump(Strmap *tree) {
+    // case where the head is NULL
+    if (tree == NULL) {
+        return;
+    }
+
+    if (tree->left != NULL) strmap_dump(tree->left);
+    printf("%s -> %d\n", tree->key, tree->val);
+    if (tree->right != NULL) strmap_dump(tree->right);
+}
+
+void strmap_free(Strmap *tree) {
+    if (tree->left != NULL) strmap_free(tree->left);
+    if (tree->right != NULL) strmap_free(tree->right);
+    free(tree->key);
+    free(tree);
+}
