@@ -42,5 +42,7 @@ int main(int argc, char **argv) {
   puts("File contents:");
   printf("%s\n", asm_contents);
 
+  free(asm_contents);
+
   return EXIT_SUCCESS;
 }
