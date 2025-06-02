@@ -52,7 +52,6 @@ void decode(u32 fetched, Program_State *prg) {
         extract_bits(fetched, XN_START, XN_END),
         extract_bits(fetched, RT_START, RT_END)
       };
-      printf("fetched: %x, dumped: %x\n", fetched, assemble_single_dt(instr));
       assert(fetched == assemble_single_dt(instr));
 
       exe_single_dt_instr(prg, instr);
