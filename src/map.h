@@ -1,28 +1,26 @@
 #include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
 
 #define make_empty_strmap() NULL
 
-typedef struct {
+typedef struct Strmap {
     char *key;
     int val;
-    strmap *left, *right;
-} strmap;
+    struct Strmap *left;
+    struct Strmap *right;
+} Strmap;
 
-
-static strmap strmap_makenode(char *key, int val);
-// Creates a new strmap node, initialising left and right to be null
-// allocates heap memory
-
-static strmap *strmap_traverse(strmap *tree, char *key);
-// traverses a strmap, returns a pointer the memory location for reading/writing
-
-strmap *strmap_add(strmap *tree, char *key, int val);
+Strmap *strmap_add(Strmap *tree, char *key, int val);
 // Adds a given (key, val) to the given tree.
 // if already present, ignore new value.
 
-int strmap_get(strmap *tree, char *key);
+int strmap_get(Strmap *tree, char *key);
 // Returns the value associated with a key.
 // Returns NULL if the key is not in the tree .
 
-void strmap_dump(strmap *tree);
-// Prints all values of the strmap in format `key -> value`
+void strmap_dump(Strmap *tree);
+// Prints all values of the Strmap in format `key -> value`
+
+void strmap_free(Strmap *tree);
+// Frees up memory allocated to the Strmap
