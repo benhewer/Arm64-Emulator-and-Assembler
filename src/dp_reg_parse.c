@@ -43,6 +43,13 @@ static int get_shift_type(Node *tokens) {
     return -1;
 }
 
+// pre: *tokens points to the token BEFORE a possible shift
+static void set_opc_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
+    int shift_type = get_shift_type(tokens);
+    instr->opc = (bit_24 << 4) + ((shift_type == -1) ? 0 : shift_type) << 1 + N;
+    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+}
+
 // sets the common DP_Reg attributes for all multiply type instructions
 static void set_mul_properties(DP_Reg *instr, Node *tokens) {
     set_reg1to3(instr, tokens);
@@ -50,7 +57,7 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
     instr->M = 1;
     instr->opr = 0x8;
 }
-
+// handles setting all required properties for mvn and mov instructions
 static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     instr->opc = 0x1;
 
@@ -60,23 +67,12 @@ static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     tok = linkedlist_advance(tok);
     instr->rm = read_reg_num(tok->value.reg);
 
-    // should always be a shift type of -1, as the list is guaranteed to end after rm.
-    int shift_type = get_shift_type(tok);
-    instr->opc = 0 + ((shift_type == -1) ? 0 : shift_type) << 1 + N;
-    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+    set_opc_operand(instr, tok, 0, N);
 }
 
 static void set_logical_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
-    int shift_type = get_shift_type(linkedlist_get(tokens, 3));
-    // bit24 + shift + N
-    instr.opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
-    // checks if a shift was defined in the assembly
-    if (shift_type != -1) {
-        instr.operand = linkedlist_get(tokens, 5).token.int_literal;
-    } else {
-        instr.operand = 0;
-    }
+    set_opc_operand(instr, linkedlist_get(tokens, 3), bit_24, N);
 }
 
 // parses a given DP_Reg type instruction
@@ -155,9 +151,7 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             dp_reg_instr.rm = read_reg_num(tok->token.value.reg);
 
             // set opc and operand
-            int shift_type = get_shift_type(tok);
-            dp_reg_instr.opc = 0 + ((shift_type == -1) ? 0 : shift_type) << 1 + 0;
-            dp_reg_instr.operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+            set_opc_operand(&dp_reg_instr, tok, 0, 0);
             break;
 
         case MVN: // orn alias
