@@ -10,12 +10,12 @@ PARSE_DIR := parse
 
 .PHONY: all clean
 
-all: assemble emulate parser
+all: assemble emulate parser test
 
 assemble: assemble.o instruction_groups.o utilities.o
-parser: parser.o token.o utilities.o instruction_groups.o map.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c)) $(patsubst %.c,%.o,$(wildcard $(PARSE_DIR)/*.c))
+parser: parser.o token.o utilities.o instruction_groups.o map.o linked_list.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c)) $(patsubst %.c,%.o,$(wildcard $(PARSE_DIR)/*.c))
 emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 
 clean:
-	$(RM) *.o instructions/*.o assemble emulate
+	$(RM) *.o instructions/*.o assemble emulate parser test
 	
