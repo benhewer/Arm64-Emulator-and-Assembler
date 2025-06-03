@@ -164,19 +164,20 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
         case MOV: // orr alias
             mvn_mov_propeties(&dp_reg_instr, tokens, 0);
             break;
-
+    
+    // ARITHMETIC
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
         case ADD:
-            instr->opc = 0x0;
-            set_logicarith_properties(&instr, tokens, 1, 0);
+            dp_reg_instr->opc = 0x0;
+            set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case ADDS:
-            instr->opc = 0x1;
-            set_logicarith_properties(&instr, tokens, 1, 0);
+            dp_reg_instr->opc = 0x1;
+            set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case SUB:
-            instr->opc = 0x2;
+            dp_reg_instr->opc = 0x2;
             set_logicarith_properties(&instr, tokens, 1, 0);
             break;
         case SUBS:
@@ -184,7 +185,7 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             set_logicarith_properties(&instr, tokens, 1, 0);
             break;
         case CMP:
-            // TODO
+            
         case CMN:
             // TODO
         case NEG:
