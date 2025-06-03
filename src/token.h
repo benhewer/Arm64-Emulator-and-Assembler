@@ -1,3 +1,5 @@
+#pragma once
+
 // A variant record for Token
 
 typedef enum { 
