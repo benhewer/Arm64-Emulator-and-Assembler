@@ -1,5 +1,7 @@
 #pragma once
 
+// A variant record for Token
+
 typedef enum { 
     token_is_reg,
     token_is_mnemonic,
@@ -12,8 +14,7 @@ typedef enum {
 
 typedef union {
     char* reg;
-    // TODO: make this an enum with all instructions
-    char* mnemonic;
+    int mnemonic;
     char* directive;
     char* label;
     int int_literal;
@@ -24,10 +25,10 @@ typedef struct {
     Tokenvalue value;
 } Token;
 
-Token make_mnemonic(char* mnemonic);
+Token make_reg(char* reg);
+Token make_mnemonic(int mnemonic);
 Token make_directive(char* directive);
 Token make_label(char* label);
 Token make_int_literal(int literal);
 Token make_lbrace();
 Token make_rbrace();
-Token make_reg();
