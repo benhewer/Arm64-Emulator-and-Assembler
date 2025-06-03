@@ -10,6 +10,6 @@ typedef struct Node {
 
 #define create_linked_list() NULL
 
-Node *linked_list_add(Node *node, Token new);
+Node *linkedlist_add(Node *node, Token new);
 Token linkedlist_get(Node *node, int index);
 Node *linkedlist_advance(Node *node);

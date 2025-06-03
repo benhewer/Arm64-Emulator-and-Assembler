@@ -16,7 +16,7 @@ static Node *linkedlist_makenode(Token token) {
     return newnode;
 }
 
-Node *linked_list_add(Node *node, Token new) {
+Node *linkedlist_add(Node *node, Token new) {
     if (node == NULL) {
         return linkedlist_makenode(new);
     } else {
