@@ -1,0 +1,46 @@
+#include "token.h"
+#include "utilities.h"
+
+typedef struct Node {
+    Token token;
+    struct Node *next;
+} Node;
+
+#define create_linked_list() NULL
+
+static Node *linkedlist_makenode(Token token) {
+    Node *newnode = NEW ( Node );
+    newnode->token = token;
+    newnode->next = NULL;
+
+    return newnode;
+}
+
+Node *linked_list_add(Node *node, Token new) {
+    if (node == NULL) {
+        return linkedlist_makenode(new);
+    } else {
+        Node *end = node;
+
+        while (end->next != NULL) {
+            end = node->next;
+        }
+
+        end->next = linkedlist_makenode(new);
+        return node;
+    }
+}
+
+Token linkedlist_get(Node *node, int index) {
+    Node *cur = node;
+
+    for (int i = 0; i < index; i++) {
+        cur = node->next;
+    }
+
+    return cur->token;
+}
+
+Node *linkedlist_advance(Node *node) {
+    return node->next;
+}
