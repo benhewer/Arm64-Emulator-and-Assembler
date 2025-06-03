@@ -21,10 +21,11 @@ static void set_reg1to3(DP_Reg *instr, Node *tokens) {
     isntr->rm = read_reg_num(regarg.value.reg_name);
 }
 
+// pre: *tokens points to the token BEFORE a possible shift
 // returns the binary code for a shift
 // if a shift is not being performed return -1
 static int get_shift_type(Node *tokens) {
-    Node *shift_token = linkedlist_advance(linkedlist_get(tokens, 3));
+    Node *shift_token = linkedlist_advance(tokens);
     if (shift_token != NULL) {
         switch (shift_token.token.value.mnemonic) {
             case (LSL):
@@ -36,10 +37,10 @@ static int get_shift_type(Node *tokens) {
             case (ROR):
                 return 0x3;
             default:
-                return 0
+                return -1;
         }
     }
-    return 0;
+    return -1;
 }
 
 // sets the common DP_Reg attributes for all multiply type instructions
@@ -52,7 +53,7 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
 
 static void set_logical_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
-    int shift_type = get_shift_type(tokens);
+    int shift_type = get_shift_type(linkedlist_get(tokens, 3));
     // bit24 + shift + N
     instr.opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
     // checks if a shift was defined in the assembly
@@ -68,6 +69,7 @@ static void set_logical_properties(DP_Reg *instr, Node *tokens, int bit_24, int 
 // post: returns a valid DP_Reg struct
 DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     DP_Reg dp_reg_instr;
+    Node *tok;
     // Extract read type 32/64-bit
     dp_reg_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
 
@@ -128,13 +130,44 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             break;
         case TST: // ands alias
             instr.opc = 0x3;
+            instr.rd = ZERO_REG_ENC;
 
-        case mvn: // orn alias
-            instr.opc = 0x1;
-            // TODO FINISH 
-        case mov: // orr alias
+            // set register values
+            tok = linkedlist_get(tokens, 1);
+            instr.rn = read_reg_num(tok->token.value.reg);
+            tok = linkedlist_advance(tok);
+            instr.rm = read_reg_num(tok->token.value.reg);
+
+            // set opc and operand
+            int shift_type = get_shift_type(tok);
+            instr.opc = 0 + ((shift_type == -1) ? 0 : shift_type) << 1 + 0;
+            instr.operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+
+        case MVN: // orn alias
             instr.opc = 0x1;
             
+            tok = linkedlist_advance(tokens);
+            instr.rd = read_reg_num(tok->value.reg);
+            instr.rn = ZERO_REG_ENC;
+            tok = inkedlist_advance(tok);
+            instr.rm = read_reg_num(tok->value.reg);
+
+            int shift_type = get_shift_type(tok);
+            instr.opc = 0 + ((shift_type == -1) ? 0 : shift_type) << 1 + 1;
+            instr.operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+
+        case MOV: // orr alias
+            instr.opc = 0x1;
+            tok = linkedlist_advance(tok);
+            instr.rd = read_reg_num(tok->value.reg);
+            instr.rn = ZERO_REG_ENC;
+            tok = linkedlist_advance(tok);
+            instr.rm = read_reg_num(tok->value.reg);
+
+            // should always be a shift type of -1, as the list ends after rm.
+            int shift_type = get_shift_type(tok);
+            instr.opc = 0 + ((shift_type == -1) ? 0 : shift_type) << 1 + 0;
+            instr.operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
 
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
