@@ -9,9 +9,10 @@ INSTRS_DIR := instructions
 
 .PHONY: all clean
 
-all: assemble emulate
+all: assemble emulate parser
 
-assemble: assemble.o 
+assemble: assemble.o instruction_groups.o utilities.o
+parser: parser.o token.o utilities.o instruction_groups.o map.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 
 clean:
