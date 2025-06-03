@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "defs.h"
-#include "utilities.h"
+//#include "defs.h"
+//#include "utilities.h"
 
 int main(int argc, char **argv) {
   FILE *asm_file;
@@ -39,8 +39,34 @@ int main(int argc, char **argv) {
     puts("./assemble: Failed to read file");
     return EXIT_FAILURE;
   }
-  puts("File contents:");
-  printf("%s\n", asm_contents);
+  //puts("File contents:");
+  //printf("%s\n", asm_contents);
+
+  char *contents = asm_contents;
+  while (*contents != '\0') {
+    size_t line_length = 0;
+    while (contents[line_length] != '\n' && contents[line_length] != '\0') {
+      line_length++;
+    }
+    // make this newline or EOF the end of a string
+    contents[line_length] = '\0';
+    // sets line to be this new string
+    char *line = contents;
+    // offset contents to start of next line
+    contents += line_length + 1;
+    // remove indentation
+    size_t i = 0;
+    while (line[i] == ' ') {
+      i++;
+    }
+    char* trimmed = line + i;
+    // remove empty lines
+    if (trimmed[0] == '\0') {
+      continue;
+    }
+    // TODO: parse(line)
+    printf("%s\n", trimmed);
+  }
 
   free(asm_contents);
 
