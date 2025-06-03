@@ -48,3 +48,9 @@ Token make_rbrace() {
     t.type = token_is_rbrace;
     return t;
 }
+
+Token make_exclmark() {
+    Token t;
+    t.type = token_is_exclmark;
+    return t;
+}
