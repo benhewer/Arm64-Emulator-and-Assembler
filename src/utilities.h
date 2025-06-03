@@ -7,6 +7,8 @@
 // sign extend a x-bit value to a y-bit value
 #define sign_extend_mask(X, Y) (((1UL << (Y - X)) - 1) << X)
 #define sign_extend(N, X, Y)    N | ((N >> (X - 1)) & 1 ? sign_extend_mask(X, Y) : 0)
+// allocated heap memory for a struct
+#define NEW(s) malloc(sizeof(struct s))
 
 i64 read_reg(Register *r, u8 sf);
 void write_reg(Register registers[], int r_idx, i64 val, u8 sf);
