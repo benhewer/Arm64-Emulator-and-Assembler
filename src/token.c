@@ -48,10 +48,3 @@ Token make_rbrace() {
     t.type = token_is_rbrace;
     return t;
 }
-
-Token make_reg(char* reg) {
-    Token t;
-    t.type = token_is_reg;
-    t.value.reg = reg;
-    return t;
-}
