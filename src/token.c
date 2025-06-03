@@ -1,6 +1,15 @@
 #include "token.h"
 
-Token make_mnemonic(char* mnemonic) {
+// Functions for constructing different types of Token
+
+Token make_reg(char* reg) {
+    Token t;
+    t.type = token_is_reg;
+    t.value.reg = reg;
+    return t;
+}
+
+Token make_mnemonic(Mnemonic mnemonic) {
     Token t;
     t.type = token_is_mnemonic;
     t.value.mnemonic = mnemonic;

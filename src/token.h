@@ -1,3 +1,5 @@
+// A variant record for Token
+
 typedef enum { 
     token_is_reg,
     token_is_mnemonic,
@@ -10,8 +12,7 @@ typedef enum {
 
 typedef union {
     char* reg;
-    // TODO: make this an enum with all instructions
-    char* mnemonic;
+    Mnemonic mnemonic;
     char* directive;
     char* label;
     int int_literal;
@@ -29,9 +30,27 @@ Token make_reg(char* reg) {
     return t;
 }
 
-Token make_mnemonic(char* mnemonic);
+Token make_reg(char* reg);
+Token make_mnemonic(Mnemonic mnemonic);
 Token make_directive(char* directive);
 Token make_label(char* label);
 Token make_int_literal(int literal);
 Token make_lbrace();
 Token make_rbrace();
+
+typedef enum {
+    add, adds, sub, subs,
+    cmp, cmn,
+    neg, negs,
+    and_, ands, bic, bics, 
+    eor, orr, eon, orn,
+    tst,
+    movk, movn, movz,
+    mov,
+    mvn,
+    madd, msub,
+    mul, mneg,
+    b, bcond,
+    br,
+    str, ldr
+} Mnemonic;
