@@ -9,7 +9,7 @@ Token make_reg(char* reg) {
     return t;
 }
 
-Token make_mnemonic(Mnemonic mnemonic) {
+Token make_mnemonic(int mnemonic) {
     Token t;
     t.type = token_is_mnemonic;
     t.value.mnemonic = mnemonic;
