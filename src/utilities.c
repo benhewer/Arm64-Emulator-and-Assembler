@@ -92,3 +92,7 @@ void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
     
     prg->pstate.zero_cond = extract_bits(result, 0, bit_pos) == 0;
 }
+
+u32 place(i32 n, int start, int end) {
+  return extract_bits(n << start, 0, end);
+}
