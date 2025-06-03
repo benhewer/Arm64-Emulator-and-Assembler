@@ -65,7 +65,6 @@ int main(int argc, char **argv) {
       continue;
     }
     // TODO: parse(line)
-    printf("%s\n", trimmed);
   }
 
   free(asm_contents);
