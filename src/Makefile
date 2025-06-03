@@ -13,6 +13,7 @@ all: assemble emulate
 
 assemble: assemble.o 
 emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
+tokeniser: tokeniser.o mnemonics.o token.o map.o
 
 clean:
 	$(RM) *.o instructions/*.o assemble emulate

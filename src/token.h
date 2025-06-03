@@ -32,3 +32,4 @@ Token make_int_literal(int literal);
 Token make_lbrace();
 Token make_rbrace();
 Token make_exclmark();
+void print_token(Token t);

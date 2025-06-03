@@ -1,3 +1,5 @@
+#pragma once
+
 #define ADD     0
 #define ADDS    1
 #define SUB     2
@@ -29,3 +31,5 @@
 #define BR      28
 #define STR     29
 #define LDR     30
+
+Strmap *build_instruction_tree();
