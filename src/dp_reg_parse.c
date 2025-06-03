@@ -13,6 +13,7 @@ static int read_reg_num(char *reg_name) {
 
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
+    // linked list items 2,3,4 correspond to rd, rn, rm 
     Node *regarg = linkedlist_get(tokens, 1);
     instr->rd = read_reg_num(regarg.value.reg_name);
     regarg = linkedlist_advance(regarg);
@@ -84,6 +85,7 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     dp_reg_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
 
     switch (tokens[0].value.mnemonic) {
+    // MULTIPLY
     // madd/msub rd rn rm ra
     // ALIAS: mul/mneg
         case MADD:
@@ -104,6 +106,7 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             dp_reg_instr.operand = 0x20 + ZERO_REG_ENC;
             break;
 
+    // LOGICAL
     // and bic orr orn eor eon ands bics 
     // ALIASES: tst -> ands, mvn -> orn, mov -> orr 
         case AND:
@@ -162,10 +165,27 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             mvn_mov_propeties(&dp_reg_instr, tokens, 0);
             break;
 
-
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
-    
+        case ADD:
+            // intentional fall-through
+        case ADDS:
+            // intentional fall-through
+        case SUB:
+            // intentional fall-through
+        case SUBS:
+            set_logical_properties(&instr, tokens, 1, 0);
+        case CMP:
+            // TODO
+        case CMN:
+            // TODO
+        case NEG:
+            // TODO
+        case NEGS:
+            // TODO
+        default:
+            // Error..
+            // Assuming code is correct this should not occur
     }
 
     return dp_reg_instr;
