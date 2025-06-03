@@ -45,9 +45,9 @@ static int get_shift_type(Node *tokens) {
 }
 
 // pre: *tokens points to the token BEFORE a possible shift
-static void set_opc_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
+static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
-    instr->opc = (bit_24 << 4) + ((shift_type == -1) ? 0 : shift_type) << 1 + N;
+    instr->opr = (bit_24 << 4) + ((shift_type == -1) ? 0 : shift_type) << 1 + N;
     instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
 }
 
@@ -68,12 +68,12 @@ static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     tok = linkedlist_advance(tok);
     instr->rm = read_reg_num(tok->value.reg);
 
-    set_opc_operand(instr, tok, 0, N);
+    set_opr_operand(instr, tok, 0, N);
 }
 
-static void set_logical_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
+static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
-    set_opc_operand(instr, linkedlist_get(tokens, 3), bit_24, N);
+    set_opr_operand(instr, linkedlist_get(tokens, 3), bit_24, N);
 }
 
 // parses a given DP_Reg type instruction
@@ -111,35 +111,35 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     // ALIASES: tst -> ands, mvn -> orn, mov -> orr 
         case AND:
             instr.opc = 0x0;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 0);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case BIC:
             instr.opc = 0x0;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 1);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case ORR:
             instr.opc = 0x1;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 0);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case ORN:
             instr.opc = 0x1;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 1);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case EOR:
             instr.opc = 0x2;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 0);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case EON:
             instr.opc = 0x2;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 1);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case ANDS:
             instr.opc = 0x3;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 0);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case BICS:
             instr.opc = 0x3;
-            set_logical_properties(&dp_reg_instr, tokens, 0, 1);
+            set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case TST: // ands alias
             Node *tok
@@ -153,8 +153,8 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             tok = linkedlist_advance(tok);
             dp_reg_instr.rm = read_reg_num(tok->token.value.reg);
 
-            // set opc and operand
-            set_opc_operand(&dp_reg_instr, tok, 0, 0);
+            // set opr and operand
+            set_opr_operand(&dp_reg_instr, tok, 0, 0);
             break;
 
         case MVN: // orn alias
@@ -168,13 +168,21 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
         case ADD:
-            // intentional fall-through
+            instr->opc = 0x0;
+            set_logicarith_properties(&instr, tokens, 1, 0);
+            break;
         case ADDS:
-            // intentional fall-through
+            instr->opc = 0x1;
+            set_logicarith_properties(&instr, tokens, 1, 0);
+            break;
         case SUB:
-            // intentional fall-through
+            instr->opc = 0x2;
+            set_logicarith_properties(&instr, tokens, 1, 0);
+            break;
         case SUBS:
-            set_logical_properties(&instr, tokens, 1, 0);
+            instr->opc = 0x3;
+            set_logicarith_properties(&instr, tokens, 1, 0);
+            break;
         case CMP:
             // TODO
         case CMN:
