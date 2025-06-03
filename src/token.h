@@ -23,13 +23,6 @@ typedef struct {
     Tokenvalue value;
 } Token;
 
-Token make_reg(char* reg) {
-    Token t;
-    t.type = token_is_reg;
-    t.value.reg = reg;
-    return t;
-}
-
 Token make_reg(char* reg);
 Token make_mnemonic(Mnemonic mnemonic);
 Token make_directive(char* directive);
