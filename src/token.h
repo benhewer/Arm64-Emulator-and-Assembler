@@ -1,3 +1,5 @@
+#pragma once
+
 typedef enum { 
     token_is_reg,
     token_is_mnemonic,
@@ -22,16 +24,10 @@ typedef struct {
     Tokenvalue value;
 } Token;
 
-Token make_reg(char* reg) {
-    Token t;
-    t.type = token_is_reg;
-    t.value.reg = reg;
-    return t;
-}
-
 Token make_mnemonic(char* mnemonic);
 Token make_directive(char* directive);
 Token make_label(char* label);
 Token make_int_literal(int literal);
 Token make_lbrace();
 Token make_rbrace();
+Token make_reg();
