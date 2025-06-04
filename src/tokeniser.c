@@ -94,7 +94,7 @@ Token word_to_token(char* word) {
     // if word is int_literal (immediate)
     if (word[0] == '#') {
         char* number = word + 1;
-        int int_literal = atoi(number);
+        int int_literal = strtol(number, NULL, 0);
         return make_int_literal(int_literal);
     }
     // if word is register
@@ -137,7 +137,6 @@ char* concat(char* str, char ch) {
 }
 
 int main() {
-    // FIX HEX PROBLEMSSS!!!!!!!!!!!
     Token* tokens = tokenise("movk x6, #0x8000, lsl #32");
     for (int i = 0; i < 6; i++) {
         print_token(tokens[i]);
