@@ -48,8 +48,6 @@ int main(int argc, char **argv) {
     puts("./assemble: Failed to read file");
     return EXIT_FAILURE;
   }
-  //puts("File contents:");
-  //printf("%s\n", asm_contents);
 
   Strmap *mnemonic_tree = build_instruction_tree();
 
@@ -107,15 +105,23 @@ int main(int argc, char **argv) {
 
   base_addr = 0;
 
+  // Write to file
+  FILE *binary_file = fopen(argv[2], "wb");
+
+  // TODO handle binary_file == NULL
+
   for (int i = 0; i < no_tokens; i++) {
     Node *tokens = tokens_list[i];
     u32 instr = parse(tokens, symbol_table, base_addr, parse_map);
-    printf("instr -> %08X\n", instr);
 
     if (tokens->token.type != token_is_label) {
+      printf("instr -> %08X\n", instr);
+      fwrite(&instr, sizeof(u32), 1, binary_file);
       base_addr += WORD_SIZE;
     }
   }
+
+  fclose(binary_file);
 
   free(asm_contents);
   free(mnemonic_tree);
