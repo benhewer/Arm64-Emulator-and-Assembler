@@ -4,16 +4,18 @@ CFLAGS  ?= -std=c17 -g\
 	-Wall -Werror -pedantic
 
 INSTRS_DIR := instructions
+PARSE_DIR := parse
 
 .SUFFIXES: .c .o
 
 .PHONY: all clean
 
-all: assemble emulate
+all: assemble emulate parser test
 
-assemble: assemble.o 
+assemble: assemble.o instruction_groups.o utilities.o
+parser: parser.o token.o utilities.o instruction_groups.o map.o linked_list.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c)) $(patsubst %.c,%.o,$(wildcard $(PARSE_DIR)/*.c))
 emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 
 clean:
-	$(RM) *.o instructions/*.o assemble emulate
+	$(RM) *.o instructions/*.o assemble emulate parser test
 	

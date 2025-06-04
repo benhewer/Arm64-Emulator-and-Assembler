@@ -1,3 +1,5 @@
+#pragma once
+
 #define make_empty_strmap() NULL
 
 typedef struct Strmap {
@@ -12,6 +14,13 @@ typedef struct Strmap {
 // pre: key is not NULL
 // post: returns a pointer to the tree.
 Strmap *strmap_add(Strmap *tree, char *key, int val);
+
+
+// Creates a new tree from a list of keys and a list of values
+// usage: strmap_from_list(keys, vals, n)
+// pre: key_list and val_list are the same size
+// post: returns a pointer to the tree
+Strmap *strmap_from_list(char *keys[], int vals[], int n);
 
 // Returns the value associated with a key.
 // Returns NULL if the key is not in the tree.

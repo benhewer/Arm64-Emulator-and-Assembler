@@ -21,38 +21,46 @@ static Strmap *strmap_makenode(char *key, int val) {
     return newnode;
 }
 
- Strmap *strmap_add(Strmap *tree, char *key, int val) {
-    if (tree == NULL) {
-        return strmap_makenode(key, val);
-    }
-    
-    int cmp = strcmp(key, tree->key);
-    if (cmp == 0) {
-        tree->val = val;
-    } else if ( cmp < 0 ) {
-        tree->left = strmap_add(tree->left, key, val); 
-    } else {
-        tree->right = strmap_add(tree->right, key, val);
-    }
-    return tree;
- }
+Strmap *strmap_add(Strmap *tree, char *key, int val) {
+   if (tree == NULL) {
+       return strmap_makenode(key, val);
+   }
+   
+   int cmp = strcmp(key, tree->key);
+   if (cmp == 0) {
+       tree->val = val;
+   } else if ( cmp < 0 ) {
+       tree->left = strmap_add(tree->left, key, val); 
+   } else {
+       tree->right = strmap_add(tree->right, key, val);
+   }
+   return tree;
+}
 
- int strmap_get(Strmap *tree, char *key) {
-    assert(key != NULL);
-    if (tree == NULL) {
-        return -1;
+Strmap *strmap_from_list(char *keys[], int vals[], int n) {
+    Strmap *map = make_empty_strmap();
+
+    for (int i = 0; i < n; i++) {
+        map = strmap_add(map, keys[i], vals[i]);
     }
 
-    int cmp = strcmp(key, tree->key);
+    return map;
+}
 
-    if (cmp == 0) {
-        return tree->val;
-    } else if (cmp < 0) {
-        return strmap_get(tree->left, key);
-    } else {
-        return strmap_get(tree->right, key);
-    }
- }
+int strmap_get(Strmap *tree, char *key) {
+   assert(key != NULL);
+   if (tree == NULL) {
+       return -1;
+   }
+   int cmp = strcmp(key, tree->key);
+   if (cmp == 0) {
+       return tree->val;
+   } else if (cmp < 0) {
+       return strmap_get(tree->left, key);
+   } else {
+       return strmap_get(tree->right, key);
+   }
+}
 
 void strmap_dump(Strmap *tree) {
     // case where the head is NULL

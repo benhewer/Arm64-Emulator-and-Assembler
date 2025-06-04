@@ -1,8 +1,12 @@
 #pragma once
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include "defs.h"
 #include "emulate.h"
+
+#define str_eq(a, b) strcmp(a, b) == 0
 
 // sign extend a x-bit value to a y-bit value
 #define sign_extend_mask(X, Y) (((1UL << (Y - X)) - 1) << X)
