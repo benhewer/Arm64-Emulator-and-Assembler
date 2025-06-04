@@ -1,54 +1,24 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
-#include "defs.h"
+#include "token.h"
+#include "mnemonics.h"
+#include "map.h"
+#include "parse/branch.h"
+#include "linked_list.h"
 
 #define MAX_LABEL_LEN 64
 #define MAX_LINE_LEN 1024
 
-#define str_eq(a, b) strcmp(a, b) == 0
-
-u32 parse_branch(char opcode[1000], char operands[MAX_LINE_LEN]) {
-    if (str_eq(opcode, "br")) {
-        int reg_idx;
-        sscanf(operands, "X%d", &reg_idx);
-        assert(reg_idx >= 0 && reg_idx <= 31);
-    } 
-}
-
-u32 parse(char line[MAX_LINE_LEN]) {
-    // PRE: line is non-empty
-    char label_name[MAX_LABEL_LEN];
-    int len = strlen(line);
-    char line_end = line[len - 1];
-    const char *delim = " ";
-
-    if (line[0] == '.') {
-        puts("directive");
-        // we have a directive
-    } else if (line_end == ':') {
-        memcpy(label_name, line, len - 1); // Remove colon
-    } else {
-        // we have an instruction
-
-        // split by space
-
-        char *operands;        
-        char *opcode = strtok_r(line, delim, &operands);
-
-        /* while (token != NULL) { */
-            /* printf("[%s]\n", token); */
-            /* token = strtok(NULL, " "); */
-        /* } */
-
-        parse_branch(opcode, operands);
-    }
-
-    return 0;
-}
-
 int main(void) {
-    char line[MAX_LINE_LEN] = "br X16";
-    parse(line);
+    int base_addr = 0xc;
+    Strmap *symbol_table = make_empty_strmap();
+    
+    Node *tokens = create_linked_list();
+    tokens = linkedlist_add(tokens, make_mnemonic(BNE));
+    tokens = linkedlist_add(tokens, make_int_literal(0x14));
+
+    u32 instr = parse_branch(tokens, symbol_table, base_addr);
+    printf("instr: %x\n", instr);
     return 0;
 }

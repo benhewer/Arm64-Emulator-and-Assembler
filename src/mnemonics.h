@@ -27,9 +27,17 @@
 #define MUL     24
 #define MNEG    25
 #define B       26
-#define BCOND   27
+#define BEQ     27
 #define BR      28
 #define STR     29
 #define LDR     30
-
-Strmap *build_instruction_tree();
+#define LSR     31
+#define ASR     32
+#define ROR     33
+#define LSL     34
+#define BNE     35
+#define BGE     36
+#define BLT     37
+#define BGT     38
+#define BLE     39
+#define BAL     40

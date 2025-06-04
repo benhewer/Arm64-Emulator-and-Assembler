@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "map.h"
 #include "token.h"
-#include "mnemonics.h"
+#include "mnemonic_tree.h"
 
 
 #define STR_NULL(str) str[0] == '\0'
