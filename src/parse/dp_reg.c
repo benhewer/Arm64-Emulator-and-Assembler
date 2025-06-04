@@ -18,9 +18,9 @@ static void set_reg1to3(DP_Reg *instr, Node *tokens) {
     // linked list items 2,3,4 correspond to rd, rn, rm 
     Node *regarg = tokens->next;
     instr->rd = read_reg_num(regarg->token.value.reg);
-    regarg = tokens->next;
+    regarg = regarg->next;
     instr->rn = read_reg_num(regarg->token.value.reg);
-    regarg = tokens->next;
+    regarg = regarg->next;
     instr->rm = read_reg_num(regarg->token.value.reg);
 }
 
