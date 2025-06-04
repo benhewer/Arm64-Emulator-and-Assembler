@@ -99,7 +99,7 @@ static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, i
 // parses a given DP_Reg type instruction
 // pre: *tokens represents a valid list of tokens for a dp_reg instruction
 // post: returns a valid DP_Reg struct
-DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
+u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
     DP_Reg dp_reg_instr;
     // Extract read type 32/64-bit
     dp_reg_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
@@ -232,5 +232,5 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             break;
     }
 
-    return dp_reg_instr;
+    return assemble_dp_reg(dp_reg_instr);
 } 

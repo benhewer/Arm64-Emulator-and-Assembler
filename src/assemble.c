@@ -4,6 +4,7 @@
 //#include "utilities.h"
 #include "linked_list.h"
 #include "mnemonic_tree.h"
+#include "parse_map.h"
 #include "map.h"
 #include "tokeniser.h"
 #include "parse.h"
@@ -101,12 +102,14 @@ int main(int argc, char **argv) {
   strmap_dump(symbol_table);
 
   // Second pass
+  
+  ParseFunc *parse_map = build_parse_map();
 
   base_addr = 0;
 
   for (int i = 0; i < no_tokens; i++) {
     Node *tokens = tokens_list[i];
-    u32 instr = parse(tokens, symbol_table, base_addr);
+    u32 instr = parse(tokens, symbol_table, base_addr, parse_map);
     printf("instr -> %08X\n", instr);
 
     if (tokens->token.type != token_is_label) {

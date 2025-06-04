@@ -1,5 +1,7 @@
 #pragma once
 
+#define NO_OPCODES 41
+
 #define ADD     0
 #define ADDS    1
 #define SUB     2
