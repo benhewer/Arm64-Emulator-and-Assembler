@@ -7,7 +7,7 @@
 #include "tokeniser.h"
 #include "parse.h"
 
-#define MAX_LINES 1024
+#define MAX_LINES 100
 
 int main(int argc, char **argv) {
   FILE *asm_file;
@@ -124,7 +124,9 @@ int main(int argc, char **argv) {
   fclose(binary_file);
 
   free(asm_contents);
-  free(mnemonic_tree);
+  strmap_free(mnemonic_tree);
+  free(parse_map);
+  strmap_free(symbol_table);
   free(tokens_list);
 
   return EXIT_SUCCESS;
