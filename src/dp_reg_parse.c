@@ -62,13 +62,31 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
 static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     instr->opc = 0x1;
 
-    tok = linkedlist_advance(tok);
-    instr->rd = read_reg_num(tok->value.reg);
+    tok = linkedlist_advance(tokens);
+    instr->rd = read_reg_num(tok->token.reg);
     instr->rn = ZERO_REG_ENC;
     tok = linkedlist_advance(tok);
-    instr->rm = read_reg_num(tok->value.reg);
+    instr->rm = read_reg_num(tok->token.reg);
 
     set_opr_operand(instr, tok, 0, N);
+}
+
+static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
+    instr->rd = ZERO_REG_ENC;
+    Node *tok = linkedlist_get(tokens, 1);
+    instr->rn = read_reg_num(tok->token.value.reg);
+    tok = linkedlist_advance(tok);
+    instr->rm = read_reg_num(tok->token.value.reg);
+    set_opr_operand(instr, tok, 1, 0);
+}
+
+static void neg_negs_properties(DP_Reg *instr, Node *tokens) {
+    Node *tok = linkedlist_get(tokens,1);
+    dp_reg_instr->rd = read_reg_num(tok->token.value.reg);
+    dp_reg_instr->rn = ZERO_REG_ENC;
+    tok = linkedlist_advance(tok);
+    dp_reg_instr->rm = read_reg_num(tok->token.value.reg);
+    set_opr_operand(&dp_reg_instr, tok, 1, 0);
 }
 
 static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
@@ -84,7 +102,12 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     // Extract read type 32/64-bit
     dp_reg_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
 
-    switch (tokens[0].value.mnemonic) {
+    // easier to set to 0 here, then set to 1 if its a multiply type instr
+    dp_reg_instr.M = 0;
+
+    switch (tokens->token.value.mnemonic) {
+        Node *tok;
+
     // MULTIPLY
     // madd/msub rd rn rm ra
     // ALIAS: mul/mneg
@@ -142,12 +165,13 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case TST: // ands alias
-            Node *tok
+            // tst is mostly unique compared to other instructions
+            Node *tok;
 
             dp_reg_instr.opc = 0x3;
-            instr.rd = ZERO_REG_ENC;
 
             // set register values
+            instr.rd = ZERO_REG_ENC;
             tok = linkedlist_get(tokens, 1);
             dp_reg_instr.rn = read_reg_num(tok->token.value.reg);
             tok = linkedlist_advance(tok);
@@ -178,23 +202,35 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             break;
         case SUB:
             dp_reg_instr->opc = 0x2;
-            set_logicarith_properties(&instr, tokens, 1, 0);
+            set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case SUBS:
-            instr->opc = 0x3;
-            set_logicarith_properties(&instr, tokens, 1, 0);
+            dp_reg_instr->opc = 0x3;
+            set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
-        case CMP:
-            
-        case CMN:
-            // TODO
-        case NEG:
-            // TODO
-        case NEGS:
-            // TODO
-        default:
+        case CMP: // subs alias
+            dp_reg_instr->opc = 0x3;
+
+            cmp_cmn_properties(&dp_reg_instr, tokens);
+            break;
+        case CMN: // adds alias
+            dp_reg_instr->opc = 0x1;
+
+            cmp_cmn_properties(&dp_reg_instr, tokens);
+            break;
+        case NEG: // sub alias
+            dp_reg_instr->opc = 0x2;
+
+            neg_negs_properties(&dp_reg_instr, tokens);
+            break;
+        case NEGS: // subs alias
+            dp_reg_instr->opc = 0x3;
+
+            neg_negs_properties(&dp_reg_instr, tokens);
+            break;
             // Error..
-            // Assuming code is correct this should not occur
+            default:
+            // Assuming assembly is correct this should not occur
     }
 
     return dp_reg_instr;
