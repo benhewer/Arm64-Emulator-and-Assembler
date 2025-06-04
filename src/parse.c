@@ -30,7 +30,7 @@ u32 parse(Node *tokens, Strmap *symbol_table, int base_addr, ParseFunc *parse_ma
             ParseFunc parse_func = parse_map[tokens->token.value.mnemonic];
             return (*parse_func)(tokens, symbol_table, base_addr);
         case token_is_directive:
-            break;
+            return tokens->next->token.value.int_literal;
         case token_is_label:
             break;
         default: ;
