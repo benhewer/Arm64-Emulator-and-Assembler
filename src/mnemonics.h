@@ -1,3 +1,5 @@
+#pragma once
+
 #define ADD     0
 #define ADDS    1
 #define SUB     2

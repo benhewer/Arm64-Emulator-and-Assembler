@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "token.h"
 
 // Functions for constructing different types of Token
@@ -47,4 +48,40 @@ Token make_rbrace() {
     Token t;
     t.type = token_is_rbrace;
     return t;
+}
+
+Token make_exclmark() {
+    Token t;
+    t.type = token_is_exclmark;
+    return t;
+}
+
+
+void print_token(Token t) {
+    switch (t.type) {
+        case token_is_reg:
+        printf("%s", t.value.reg);
+        break;
+    case token_is_mnemonic:
+        printf("%x", t.value.mnemonic);
+        break;
+    case token_is_directive:
+        printf("%s", t.value.directive);
+        break;
+    case token_is_int_literal:
+        printf("%x", t.value.int_literal);
+        break;
+    case token_is_label:
+        printf("%s", t.value.label);
+        break;
+    case token_is_lbrace:
+        printf("[");
+        break;
+    case token_is_rbrace:
+        printf("]");
+        break;
+    default:
+        printf("No string for this");
+        break;
+    }
 }

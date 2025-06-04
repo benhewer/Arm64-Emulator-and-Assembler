@@ -23,7 +23,7 @@ Node *linkedlist_add(Node *node, Token new) {
         Node *end = node;
 
         while (end->next != NULL) {
-            end = node->next;
+            end = end->next;
         }
 
         end->next = linkedlist_makenode(new);
@@ -43,4 +43,15 @@ Token linkedlist_get(Node *node, int index) {
 
 Node *linkedlist_advance(Node *node) {
     return node->next;
+}
+
+void linkedlist_free(Node *node) {
+    Node *cur = node;
+    Node *next;
+
+    while (cur != NULL) {
+        next = cur->next;
+        free(cur);
+        cur = next;
+    }
 }

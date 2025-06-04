@@ -23,3 +23,4 @@ void write_word(Program_State *prg, int addr, u32 value);
 void printState(Program_State *program_state, FILE *output_stream);
 u64 extract_bits(u64 bits, int start, int end);
 void set_nz_flags(Program_State *prg, i64 result, u8 sf);
+u32 place(i32 n, int start, int end);

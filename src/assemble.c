@@ -2,6 +2,9 @@
 #include <stdlib.h>
 //#include "defs.h"
 //#include "utilities.h"
+#include "linked_list.h"
+#include "mnemonic_tree.h"
+#include "tokeniser.h"
 
 int main(int argc, char **argv) {
   FILE *asm_file;
@@ -42,6 +45,8 @@ int main(int argc, char **argv) {
   //puts("File contents:");
   //printf("%s\n", asm_contents);
 
+  Strmap mnemonic_tree = build_instruction_tree();
+
   char *contents = asm_contents;
   while (*contents != '\0') {
     size_t line_length = 0;
@@ -64,10 +69,13 @@ int main(int argc, char **argv) {
     if (trimmed[0] == '\0') {
       continue;
     }
-    // TODO: parse(line)
+    Node* tokens = tokenise(trimmed, mnemonic_tree);
+    //parse(tokens);
   }
 
   free(asm_contents);
+
+  free(mnemonic_tree);
 
   return EXIT_SUCCESS;
 }
