@@ -44,3 +44,14 @@ Token linkedlist_get(Node *node, int index) {
 Node *linkedlist_advance(Node *node) {
     return node->next;
 }
+
+void linkedlist_free(Node *node) {
+    Node *cur = node;
+    Node *next;
+
+    while (cur != NULL) {
+        next = cur->next;
+        free(cur);
+        cur = next;
+    }
+}
