@@ -23,7 +23,7 @@ Node *linkedlist_add(Node *node, Token new) {
         Node *end = node;
 
         while (end->next != NULL) {
-            end = node->next;
+            end = end->next;
         }
 
         end->next = linkedlist_makenode(new);

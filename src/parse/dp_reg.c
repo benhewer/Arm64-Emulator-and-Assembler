@@ -50,7 +50,7 @@ static int get_shift_type(Node *tokens) {
 static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
     instr->opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
-    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tokens)->token.value.int_literal;
+    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(linkedlist_advance(tokens))->token.value.int_literal;
 }
 
 // sets the common DP_Reg attributes for all multiply type instructions
