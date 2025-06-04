@@ -4,7 +4,9 @@
 //#include "utilities.h"
 #include "linked_list.h"
 #include "mnemonic_tree.h"
+#include "map.h"
 #include "tokeniser.h"
+#include "parse.h"
 
 int main(int argc, char **argv) {
   FILE *asm_file;
@@ -30,24 +32,29 @@ int main(int argc, char **argv) {
   }
 
   fseek(asm_file, 0, SEEK_END);
-  long filesize = ftell(asm_file);
+  long filesize = ftell(asm_file) + 1; // extra byte needed to store null byte
   rewind(asm_file);
 
-  char *asm_contents = (char *) malloc(filesize); // might need to +1 for '\0' idk
+  char *asm_contents = (char *) malloc(filesize);
   size_t bytes_read = fread(asm_contents, 1, filesize, asm_file);
+  asm_contents[filesize - 1] = '\0';
 
   fclose(asm_file);
 
-  if (bytes_read != filesize) {
+  if (bytes_read + 1 != filesize) {
     puts("./assemble: Failed to read file");
     return EXIT_FAILURE;
   }
   //puts("File contents:");
   //printf("%s\n", asm_contents);
 
-  Strmap mnemonic_tree = build_instruction_tree();
+  Strmap *mnemonic_tree = build_instruction_tree();
 
   char *contents = asm_contents;
+
+  Strmap *symbol_table = make_empty_strmap();
+  int base_addr = 0;
+
   while (*contents != '\0') {
     size_t line_length = 0;
     while (contents[line_length] != '\n' && contents[line_length] != '\0') {
@@ -69,12 +76,13 @@ int main(int argc, char **argv) {
     if (trimmed[0] == '\0') {
       continue;
     }
+
     Node* tokens = tokenise(trimmed, mnemonic_tree);
-    //parse(tokens);
+
+    parse(tokens, symbol_table, base_addr);
   }
 
   free(asm_contents);
-
   free(mnemonic_tree);
 
   return EXIT_SUCCESS;
