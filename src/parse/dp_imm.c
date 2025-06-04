@@ -78,7 +78,7 @@ static void set_cmp_cmn_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc) {
 
     int src_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
     // operand token is at index 2
-    Node* operand_token = tokens + 2;
+    Node* operand_token = tokens->next->next;
     dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
 }
 
@@ -91,7 +91,7 @@ static void set_neg_negs_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc) {
     // for neg, src reg is set to zero reg
     int src_reg_idx = ZERO_REG_ENC;
     // operand is at index 2 of tokens
-    Node* operand_token = tokens + 2;
+    Node* operand_token = tokens->next->next;
     dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
 }
 
@@ -123,7 +123,7 @@ static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_T
 // receives tokens starting at operand, and it may contain optional shift tokens
 static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx) {
     // This token is optional and may not exist
-    Node* shift_type_token = linkedlist_advance(tokens);
+    Node* shift_type_token = tokens->next;
 
     // by default (e.g. if no shift token) sh is 0
     u8 sh = 0;
@@ -134,7 +134,7 @@ static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx) {
 
     // if there is a shift
     if (shift_type_token != NULL) {
-        Token shift_value_token = linkedlist_advance(shift_type_token)->token;
+        Token shift_value_token = shift_type_token->next->token;
         int shift_value = shift_value_token.value.int_literal;
         sh = shift_value / 12;
     }
@@ -149,7 +149,7 @@ static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx) {
 
 // receives tokens starting at operand, and it may contain optional shift tokens
 static u32 get_wide_move_operand(Node* tokens) {
-    Node* shift_type_token = linkedlist_advance(tokens);
+    Node* shift_type_token = tokens->next;
 
     // by default, (e.g. if no shift token) hw is 0
     u8 hw = 0;
@@ -157,7 +157,7 @@ static u32 get_wide_move_operand(Node* tokens) {
     u8 imm16 = linkedlist_get(tokens, 0).value.int_literal;
 
     if (shift_type_token != NULL) {
-        Token shift_value_token = linkedlist_advance(shift_type_token)->token;
+        Token shift_value_token = shift_type_token->next->token;
         int shift_value = shift_value_token.value.int_literal;
         hw = shift_value / 16;
     }
