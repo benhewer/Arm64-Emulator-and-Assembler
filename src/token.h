@@ -9,7 +9,8 @@ typedef enum {
     token_is_label,
     token_is_int_literal,
     token_is_lbrace,
-    token_is_rbrace
+    token_is_rbrace,
+    token_is_exclmark
 } Tokentype;
 
 typedef union {
@@ -32,3 +33,5 @@ Token make_label(char* label);
 Token make_int_literal(int literal);
 Token make_lbrace();
 Token make_rbrace();
+Token make_exclmark();
+void print_token(Token t);
