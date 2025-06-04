@@ -40,12 +40,12 @@ Strmap *build_instruction_tree() {
     tree = strmap_add(tree, "asr", ASR);
     tree = strmap_add(tree, "ror", ROR);
     tree = strmap_add(tree, "lsl", LSL);
-    tree = strmap_add(tree, "bne", BNE);
-    tree = strmap_add(tree, "bge", BGE);
-    tree = strmap_add(tree, "blt", BLT);
-    tree = strmap_add(tree, "bgt", BGT);
-    tree = strmap_add(tree, "ble", BLE);
-    tree = strmap_add(tree, "bal", BAL);
+    tree = strmap_add(tree, "b.ne", BNE);
+    tree = strmap_add(tree, "b.ge", BGE);
+    tree = strmap_add(tree, "b.lt", BLT);
+    tree = strmap_add(tree, "b.gt", BGT);
+    tree = strmap_add(tree, "b.le", BLE);
+    tree = strmap_add(tree, "b.al", BAL);
     
     return tree;
 }

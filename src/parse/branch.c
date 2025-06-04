@@ -36,7 +36,8 @@ u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr) {
         instr.operand = operand;
     } else if (mnemonic == B) {
         instr.flag = BRANCH_UNCONDITIONAL;
-        instr.operand = parse_literal(linkedlist_advance(tokens)->token, symbol_table);
+        int lit = parse_literal(linkedlist_get(tokens, 1), symbol_table);
+        instr.operand = (lit - base_addr) / WORD_SIZE;
     } else {
         // b.cond
 

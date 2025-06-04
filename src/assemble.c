@@ -1,14 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
-//#include "defs.h"
-//#include "utilities.h"
 #include "linked_list.h"
 #include "mnemonic_tree.h"
+#include "parse_map.h"
+#include "map.h"
 #include "tokeniser.h"
+#include "parse.h"
+
+#define MAX_LINES 100
 
 int main(int argc, char **argv) {
   FILE *asm_file;
-  /* FILE *bin_file; */
 
   if (argc == 1) {
     puts("./assemble: no input files");
@@ -30,24 +32,27 @@ int main(int argc, char **argv) {
   }
 
   fseek(asm_file, 0, SEEK_END);
-  long filesize = ftell(asm_file);
+  long filesize = ftell(asm_file) + 1; // extra byte needed to store null byte
   rewind(asm_file);
 
-  char *asm_contents = (char *) malloc(filesize); // might need to +1 for '\0' idk
+  char *asm_contents = (char *) malloc(filesize);
   size_t bytes_read = fread(asm_contents, 1, filesize, asm_file);
+  asm_contents[filesize - 1] = '\0';
 
   fclose(asm_file);
 
-  if (bytes_read != filesize) {
+  if (bytes_read + 1 != filesize) {
     puts("./assemble: Failed to read file");
     return EXIT_FAILURE;
   }
-  //puts("File contents:");
-  //printf("%s\n", asm_contents);
 
-  Strmap mnemonic_tree = build_instruction_tree();
+  Strmap *mnemonic_tree = build_instruction_tree();
 
   char *contents = asm_contents;
+
+  Node **tokens_list = (Node **) malloc(sizeof(Node) * MAX_LINES);
+  int no_tokens = 0;
+
   while (*contents != '\0') {
     size_t line_length = 0;
     while (contents[line_length] != '\n' && contents[line_length] != '\0') {
@@ -69,13 +74,60 @@ int main(int argc, char **argv) {
     if (trimmed[0] == '\0') {
       continue;
     }
+
     Node* tokens = tokenise(trimmed, mnemonic_tree);
-    //parse(tokens);
+    tokens_list[no_tokens++] = tokens;
   }
 
-  free(asm_contents);
+  // First pass
 
-  free(mnemonic_tree);
+  Strmap *symbol_table = make_empty_strmap();
+  int base_addr = 0;
+
+  for (int i = 0; i < no_tokens; i++) {
+    Token token = tokens_list[i]->token;
+
+    if (token.type == token_is_label) {
+      symbol_table = strmap_add(symbol_table, token.value.label, base_addr);
+    } else {
+      base_addr += WORD_SIZE;
+    }
+  }
+
+  strmap_dump(symbol_table);
+
+  // Second pass
+  
+  ParseFunc *parse_map = build_parse_map();
+
+  base_addr = 0;
+
+  // Write to file
+  FILE *binary_file = fopen(argv[2], "wb");
+
+  if (binary_file == NULL) {
+    puts("./assemble: cannot open binary file");
+    return EXIT_FAILURE;
+  }
+
+  for (int i = 0; i < no_tokens; i++) {
+    Node *tokens = tokens_list[i];
+    u32 instr = parse(tokens, symbol_table, base_addr, parse_map);
+
+    if (tokens->token.type != token_is_label) {
+      printf("instr -> %08X\n", instr);
+      fwrite(&instr, sizeof(u32), 1, binary_file);
+      base_addr += WORD_SIZE;
+    }
+  }
+
+  fclose(binary_file);
+
+  free(asm_contents);
+  strmap_free(mnemonic_tree);
+  free(parse_map);
+  strmap_free(symbol_table);
+  free(tokens_list);
 
   return EXIT_SUCCESS;
 }
