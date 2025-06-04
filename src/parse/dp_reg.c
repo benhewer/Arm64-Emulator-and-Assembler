@@ -16,11 +16,11 @@ static int read_reg_num(char *reg_name) {
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
     // linked list items 2,3,4 correspond to rd, rn, rm 
-    Node *regarg = linkedlist_advance(tokens);
+    Node *regarg = tokens->next;
     instr->rd = read_reg_num(regarg->token.value.reg);
-    regarg = linkedlist_advance(regarg);
+    regarg = regarg->next;
     instr->rn = read_reg_num(regarg->token.value.reg);
-    regarg = linkedlist_advance(regarg);
+    regarg = regarg->next;
     instr->rm = read_reg_num(regarg->token.value.reg);
 }
 
@@ -28,7 +28,7 @@ static void set_reg1to3(DP_Reg *instr, Node *tokens) {
 // returns the binary code for a shift
 // if a shift is not being performed return -1
 static int get_shift_type(Node *tokens) {
-    Node *shift_token = linkedlist_advance(tokens);
+    Node *shift_token = tokens->next;
     if (shift_token != NULL) {
         switch (shift_token->token.value.mnemonic) {
             case (LSL):
@@ -50,7 +50,7 @@ static int get_shift_type(Node *tokens) {
 static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
     instr->opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
-    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(linkedlist_advance(tokens))->token.value.int_literal;
+    instr->operand = (shift_type == -1) ? 0 : tokens->next->next->token.value.int_literal;
 }
 
 // sets the common DP_Reg attributes for all multiply type instructions
@@ -64,10 +64,10 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
 static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     instr->opc = 0x1;
 
-    Node *tok = linkedlist_advance(tokens);
+    Node *tok = tokens->next;
     instr->rd = read_reg_num(tok->token.value.reg);
     instr->rn = ZERO_REG_ENC;
-    tok = linkedlist_advance(tok);
+    tok = tok->next;
     instr->rm = read_reg_num(tok->token.value.reg);
 
     set_opr_operand(instr, tok, 0, N);
@@ -75,25 +75,25 @@ static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
 
 static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
     instr->rd = ZERO_REG_ENC;
-    Node *tok = linkedlist_advance(tokens);
+    Node *tok = tokens->next;
     instr->rn = read_reg_num(tok->token.value.reg);
-    tok = linkedlist_advance(tok);
+    tok = tok->next;
     instr->rm = read_reg_num(tok->token.value.reg);
     set_opr_operand(instr, tok, 1, 0);
 }
 
 static void neg_negs_properties(DP_Reg *instr, Node *tokens) {
-    Node *tok = linkedlist_advance(tokens);
+    Node *tok = tokens->next;
     instr->rd = read_reg_num(tok->token.value.reg);
     instr->rn = ZERO_REG_ENC;
-    tok = linkedlist_advance(tok);
+    tok = tok->next;
     instr->rm = read_reg_num(tok->token.value.reg);
     set_opr_operand(instr, tok, 1, 0);
 }
 
 static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
-    set_opr_operand(instr, linkedlist_advance(linkedlist_advance(linkedlist_advance(tokens))), bit_24, N);
+    set_opr_operand(instr, tokens->next->next->next, bit_24, N);
 }
 
 // parses a given DP_Reg type instruction
@@ -174,9 +174,9 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             Node *tok;
 
             dp_reg_instr.rd = ZERO_REG_ENC;
-            tok = linkedlist_advance(tokens);
+            tok = tokens->next
             dp_reg_instr.rn = read_reg_num(tok->token.value.reg);
-            tok = linkedlist_advance(tok);
+            tok = tok->next;
             dp_reg_instr.rm = read_reg_num(tok->token.value.reg);
 
             // set opr and operand
