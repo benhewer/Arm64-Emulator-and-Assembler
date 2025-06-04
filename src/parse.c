@@ -16,7 +16,7 @@ u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
     if (reg_or_imm.type == token_is_reg) {
         return parse_dp_reg(tokens, symbol_table, 0);
     } else if (reg_or_imm.type == token_is_int_literal) {
-        return assemble_dp_imm(parse_dp_imm(tokens, symbol_table, 0));
+        return parse_dp_imm(tokens, symbol_table, 0);
     }
 
     return 0;

@@ -123,11 +123,11 @@ int main(int argc, char **argv) {
 
   fclose(binary_file);
 
-  free(asm_contents);
-  strmap_free(mnemonic_tree);
-  free(parse_map);
-  strmap_free(symbol_table);
-  free(tokens_list);
+  // free(asm_contents);
+  // strmap_free(mnemonic_tree);
+  // free(parse_map);
+  // strmap_free(symbol_table);
+  // free(tokens_list);
 
   return EXIT_SUCCESS;
 }
