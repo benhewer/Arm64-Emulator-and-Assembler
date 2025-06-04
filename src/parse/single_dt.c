@@ -12,11 +12,13 @@
 #include "../mnemonics.h"
 #include "../linked_list.h"
 #include "single_dt.h"
+#include "../mnemonic_tree.h"
 
 u8 extract_reg(char *reg)
 {
-    reg++;
-    return strtol(reg, NULL, 10);
+    // reg++;
+    // return strtol(reg, NULL, 10);
+    return (atoi(reg + 1));
 }
 
 
@@ -37,7 +39,7 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
             if(next == NULL)
             {
                 //zero unassigned offset
-                instr->offset = 0b0;
+                instr->offset = 0;
                 instr->U      = 1;
             }
 
@@ -46,7 +48,7 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
                 instr->U      = 0;
                 // post-indexed
                 i16 simm9  = next->token.value.int_literal;
-                u16 offset_calc = (simm9 << 2) || 0b000000000001;
+                u16 offset_calc = (simm9 << 2) | 0x1;
                 instr->offset = offset_calc;    
             }
         break;
@@ -67,18 +69,19 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
         {
             instr->U      = 0;
             i16 simm9  = next->token.value.int_literal;
-            u16 offset_calc = (simm9 << 2) || 0b000000000011;
+            u16 offset_calc = (simm9 << 2) | 0x3;
             instr->offset = offset_calc;   
         }
 
         break;
 
         // register offset
-        case token_is_reg:
-            // xm is the offset
-            u16 xm = extract_reg(check_token.value.reg);
-            u16 offset = (xm << 6) || 0b100000011010;
-            instr->offset = offset;
+        case token_is_reg:{
+                // xm is the offset
+                u16 xm = extract_reg(check_token.value.reg);
+                u16 offset = (xm << 6) | 0x81a;
+                instr->offset = offset;
+        }
         break;
 
         default:
@@ -87,17 +90,21 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
 }
 
 
-u32 parse_singledt(Node* tokens, Strmap *symbol_table)
+u32 parse_singledt(Node* tokens, Strmap *symbol_table, int base_addr)
 {
     Single_DT instr;
-    int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
-    Node* rt_node     = linkedlist_advance(tokens);
+    int mnemonic   = linkedlist_get(tokens, 0).value.mnemonic;
+    Node* rt_node  = linkedlist_advance(tokens);
+
     char* rt     = rt_node->token.value.reg;
-    char* xn     = linkedlist_get(tokens,3).value.reg;
-    
+
+    Node *xn_node     = linkedlist_advance(linkedlist_advance(rt_node));
+    char* xn     = xn_node->token.value.reg;
+
     // either a int or a ]
     Node* check    = 
-    linkedlist_advance(linkedlist_advance(linkedlist_advance(rt_node)));
+    linkedlist_advance(xn_node);
+    print_token(check->token);
 
 
     int rt_extract = extract_reg(rt);   
@@ -119,11 +126,9 @@ u32 parse_singledt(Node* tokens, Strmap *symbol_table)
 
     check_addrmode(tokens,&instr, check);
 
+
+    printf("%d", instr.L);
     return assemble_single_dt(instr);
 }
 
 
-void main()
-{
-
-}
