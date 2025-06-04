@@ -13,16 +13,7 @@
 #include "../linked_list.h"
 #include "single_dt.h"
 
-// typedef struct {
-//     u8 sf       : 1;
-//     u8 U        : 1;
-//     u8 L        : 1;
-//     i16 offset  : 12;
-//     u8 xn       : 5;
-//     u8 rt       : 5;
-// } Single_DT;
-
-int extract_reg(char *reg)
+u8 extract_reg(char *reg)
 {
     reg++;
     return strtol(reg, NULL, 10);
@@ -52,12 +43,11 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
 
             else
             {
-                // post-indexed
-                int simm9 = next->token.value.int_literal;
                 instr->U      = 0;
-                u8 I      = 0b0;
-                instr->offset = 0b0;
-            
+                // post-indexed
+                i16 simm9  = next->token.value.int_literal;
+                u16 offset_calc = (simm9 << 2) || 0b000000000001;
+                instr->offset = offset_calc;    
             }
         break;
 
@@ -67,6 +57,8 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
         {
             instr->U      = 1;
             int imm12 = check_token.value.int_literal;
+            // in 64 bit variant offset = imm12*8
+            imm12     = instr->sf ? imm12*8 : imm12 * 4;
             instr->offset = imm12;
         }
 
@@ -74,8 +66,9 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
         else 
         {
             instr->U      = 0;
-            int simm = check_token.value.int_literal;
-            u8 I =1;
+            i16 simm9  = next->token.value.int_literal;
+            u16 offset_calc = (simm9 << 2) || 0b000000000011;
+            instr->offset = offset_calc;   
         }
 
         break;
@@ -83,8 +76,9 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
         // register offset
         case token_is_reg:
             // xm is the offset
-            int xm = extract_reg(check_token.value.reg);
-
+            u16 xm = extract_reg(check_token.value.reg);
+            u16 offset = (xm << 6) || 0b100000011010;
+            instr->offset = offset;
         break;
 
         default:
@@ -126,4 +120,10 @@ u32 parse_singledt(Node* tokens, Strmap *symbol_table)
     check_addrmode(tokens,&instr, check);
 
     return assemble_single_dt(instr);
+}
+
+
+void main()
+{
+
 }

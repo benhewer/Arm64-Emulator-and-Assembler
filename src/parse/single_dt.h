@@ -11,6 +11,6 @@
 
 void check_addrmode(Node* tokens, Single_DT *instr, Node* check);
 
-int extract_reg(char *reg);
+u8 extract_reg(char *reg);
 
 u32 parse_singledt(Node* tokens, Strmap *symbol_table);
