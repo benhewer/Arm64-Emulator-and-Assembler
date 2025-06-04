@@ -8,6 +8,8 @@
 #include "tokeniser.h"
 #include "parse.h"
 
+#define MAX_LINES 1024
+
 int main(int argc, char **argv) {
   FILE *asm_file;
   /* FILE *bin_file; */
@@ -52,8 +54,8 @@ int main(int argc, char **argv) {
 
   char *contents = asm_contents;
 
-  Strmap *symbol_table = make_empty_strmap();
-  int base_addr = 0;
+  Node **tokens_list = (Node **) malloc(sizeof(Node) * MAX_LINES);
+  int no_tokens = 0;
 
   while (*contents != '\0') {
     size_t line_length = 0;
@@ -78,12 +80,29 @@ int main(int argc, char **argv) {
     }
 
     Node* tokens = tokenise(trimmed, mnemonic_tree);
-
-    parse(tokens, symbol_table, base_addr);
+    tokens_list[no_tokens++] = tokens;
   }
+
+  // First pass
+
+  Strmap *symbol_table = make_empty_strmap();
+  int base_addr = 0;
+
+  for (int i = 0; i < no_tokens; i++) {
+    Token token = tokens_list[i]->token;
+
+    if (token.type == token_is_label) {
+      symbol_table = strmap_add(symbol_table, token.value.label, base_addr);
+    } else {
+      base_addr += WORD_SIZE;
+    }
+  }
+
+  strmap_dump(symbol_table);
 
   free(asm_contents);
   free(mnemonic_tree);
+  free(tokens_list);
 
   return EXIT_SUCCESS;
 }
