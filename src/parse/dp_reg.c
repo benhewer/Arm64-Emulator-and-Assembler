@@ -1,25 +1,27 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "utilities.h"
-#include "instruction_groups.h"
-#include "mnemonics.h"
-#include "token.h"
-#include "defs.h"
+#include "../utilities.h"
+#include "../map.h"
+#include "../linked_list.h"
+#include "../instruction_groups.h"
+#include "../mnemonics.h"
+#include "../token.h"
+#include "../defs.h"
 
 static int read_reg_num(char *reg_name) {
-    return (atoi(reg_name + 1))
+    return (atoi(reg_name + 1));
 }
 
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
     // linked list items 2,3,4 correspond to rd, rn, rm 
-    Node *regarg = linkedlist_get(tokens, 1);
-    instr->rd = read_reg_num(regarg.value.reg_name);
+    Node *regarg = linkedlist_advance(tokens);
+    instr->rd = read_reg_num(regarg->token.value.reg);
     regarg = linkedlist_advance(regarg);
-    instr->rn = read_reg_num(regarg.value.reg_name);
+    instr->rn = read_reg_num(regarg->token.value.reg);
     regarg = linkedlist_advance(regarg);
-    isntr->rm = read_reg_num(regarg.value.reg_name);
+    instr->rm = read_reg_num(regarg->token.value.reg);
 }
 
 // pre: *tokens points to the token BEFORE a possible shift
@@ -28,7 +30,7 @@ static void set_reg1to3(DP_Reg *instr, Node *tokens) {
 static int get_shift_type(Node *tokens) {
     Node *shift_token = linkedlist_advance(tokens);
     if (shift_token != NULL) {
-        switch (shift_token.token.value.mnemonic) {
+        switch (shift_token->token.value.mnemonic) {
             case (LSL):
                 return 0x0;
             case (LSR):
@@ -47,8 +49,8 @@ static int get_shift_type(Node *tokens) {
 // pre: *tokens points to the token BEFORE a possible shift
 static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
-    instr->opr = (bit_24 << 4) + ((shift_type == -1) ? 0 : shift_type) << 1 + N;
-    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tok)->token.value.int_literal;
+    instr->opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
+    instr->operand = (shift_type == -1) ? 0 : linkedlist_advance(tokens)->token.value.int_literal;
 }
 
 // sets the common DP_Reg attributes for all multiply type instructions
@@ -62,18 +64,18 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
 static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     instr->opc = 0x1;
 
-    tok = linkedlist_advance(tokens);
-    instr->rd = read_reg_num(tok->token.reg);
+    Node *tok = linkedlist_advance(tokens);
+    instr->rd = read_reg_num(tok->token.value.reg);
     instr->rn = ZERO_REG_ENC;
     tok = linkedlist_advance(tok);
-    instr->rm = read_reg_num(tok->token.reg);
+    instr->rm = read_reg_num(tok->token.value.reg);
 
     set_opr_operand(instr, tok, 0, N);
 }
 
 static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
     instr->rd = ZERO_REG_ENC;
-    Node *tok = linkedlist_get(tokens, 1);
+    Node *tok = linkedlist_advance(tokens);
     instr->rn = read_reg_num(tok->token.value.reg);
     tok = linkedlist_advance(tok);
     instr->rm = read_reg_num(tok->token.value.reg);
@@ -81,17 +83,17 @@ static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
 }
 
 static void neg_negs_properties(DP_Reg *instr, Node *tokens) {
-    Node *tok = linkedlist_get(tokens,1);
-    dp_reg_instr->rd = read_reg_num(tok->token.value.reg);
-    dp_reg_instr->rn = ZERO_REG_ENC;
+    Node *tok = linkedlist_advance(tokens);
+    instr->rd = read_reg_num(tok->token.value.reg);
+    instr->rn = ZERO_REG_ENC;
     tok = linkedlist_advance(tok);
-    dp_reg_instr->rm = read_reg_num(tok->token.value.reg);
-    set_opr_operand(&dp_reg_instr, tok, 1, 0);
+    instr->rm = read_reg_num(tok->token.value.reg);
+    set_opr_operand(instr, tok, 1, 0);
 }
 
 static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
-    set_opr_operand(instr, linkedlist_get(tokens, 3), bit_24, N);
+    set_opr_operand(instr, linkedlist_advance(linkedlist_advance(linkedlist_advance(tokens))), bit_24, N);
 }
 
 // parses a given DP_Reg type instruction
@@ -106,7 +108,6 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     dp_reg_instr.M = 0;
 
     switch (tokens->token.value.mnemonic) {
-        Node *tok;
 
     // MULTIPLY
     // madd/msub rd rn rm ra
@@ -126,53 +127,54 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
             break;
         case MNEG:
             set_mul_properties(&dp_reg_instr, tokens);
-            dp_reg_instr.operand = 0x20 + ZERO_REG_ENC;
+            // 0b100000 | ZERO_REG_ENC equivalent 
+            dp_reg_instr.operand = -1;
             break;
 
     // LOGICAL
     // and bic orr orn eor eon ands bics 
     // ALIASES: tst -> ands, mvn -> orn, mov -> orr 
         case AND:
-            instr.opc = 0x0;
+            dp_reg_instr.opc = 0x0;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case BIC:
-            instr.opc = 0x0;
+            dp_reg_instr.opc = 0x0;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case ORR:
-            instr.opc = 0x1;
+            dp_reg_instr.opc = 0x1;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case ORN:
-            instr.opc = 0x1;
+            dp_reg_instr.opc = 0x1;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case EOR:
-            instr.opc = 0x2;
+            dp_reg_instr.opc = 0x2;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case EON:
-            instr.opc = 0x2;
+            dp_reg_instr.opc = 0x2;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case ANDS:
-            instr.opc = 0x3;
+            dp_reg_instr.opc = 0x3;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
             break;
         case BICS:
-            instr.opc = 0x3;
+            dp_reg_instr.opc = 0x3;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 1);
             break;
         case TST: // ands alias
             // tst is mostly unique compared to other instructions
-            Node *tok;
-
             dp_reg_instr.opc = 0x3;
 
             // set register values
-            instr.rd = ZERO_REG_ENC;
-            tok = linkedlist_get(tokens, 1);
+            Node *tok;
+
+            dp_reg_instr.rd = ZERO_REG_ENC;
+            tok = linkedlist_advance(tokens);
             dp_reg_instr.rn = read_reg_num(tok->token.value.reg);
             tok = linkedlist_advance(tok);
             dp_reg_instr.rm = read_reg_num(tok->token.value.reg);
@@ -193,44 +195,41 @@ DP_Reg parse_dp_reg(Node *tokens, Strmap *map) {
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
         case ADD:
-            dp_reg_instr->opc = 0x0;
+            dp_reg_instr.opc = 0x0;
             set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case ADDS:
-            dp_reg_instr->opc = 0x1;
+            dp_reg_instr.opc = 0x1;
             set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case SUB:
-            dp_reg_instr->opc = 0x2;
+            dp_reg_instr.opc = 0x2;
             set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case SUBS:
-            dp_reg_instr->opc = 0x3;
+            dp_reg_instr.opc = 0x3;
             set_logicarith_properties(&dp_reg_instr, tokens, 1, 0);
             break;
         case CMP: // subs alias
-            dp_reg_instr->opc = 0x3;
+            dp_reg_instr.opc = 0x3;
 
             cmp_cmn_properties(&dp_reg_instr, tokens);
             break;
         case CMN: // adds alias
-            dp_reg_instr->opc = 0x1;
+            dp_reg_instr.opc = 0x1;
 
             cmp_cmn_properties(&dp_reg_instr, tokens);
             break;
         case NEG: // sub alias
-            dp_reg_instr->opc = 0x2;
+            dp_reg_instr.opc = 0x2;
 
             neg_negs_properties(&dp_reg_instr, tokens);
             break;
         case NEGS: // subs alias
-            dp_reg_instr->opc = 0x3;
+            dp_reg_instr.opc  = 0x3;
 
             neg_negs_properties(&dp_reg_instr, tokens);
             break;
-            // Error..
-            default:
-            // Assuming assembly is correct this should not occur
     }
 
     return dp_reg_instr;
