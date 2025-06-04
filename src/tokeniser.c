@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include "map.h"
 #include "token.h"
-#include "mnemonic_tree.h" // wont be needed after testing
 #include "tokeniser.h"
 
 // PRE: line is correct assembly code
