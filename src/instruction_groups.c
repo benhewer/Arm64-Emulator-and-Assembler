@@ -2,10 +2,7 @@
 #include "instructions/branch.h"
 #include "defs.h"
 #include "fde_cycle.h"
-
-u32 place(i32 n, int start, int end) {
-    return extract_bits(n << start, 0, end);
-}
+#include "utilities.h"
 
 u32 assemble_branch(Branch instr) {
     return place(instr.flag, BRANCH_FLAG_START, BRANCH_FLAG_END)

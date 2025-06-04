@@ -2,8 +2,6 @@
 
 #include "defs.h"
 
-u32 place(i32 n, int start, int end);
-
 typedef struct {
     u8 sf       : 1;
     u8 opc      : 2;
