@@ -4,23 +4,12 @@
 #include <stdlib.h>
 #include "map.h"
 #include "token.h"
-#include "mnemonic_tree.h"
-
-
-#define STR_NULL(str) str[0] == '\0'
-#define STR_EQ(a, b) strcmp(a, b) == 0
-
-Token* tokenise(char* line);
-Token word_to_token(char* word);
-char check_char(char** str);
-char* concat(char* str, char ch);
+#include "mnemonic_tree.h" // wont be needed after testing
+#include "tokeniser.h"
 
 // PRE: line is correct assembly code
-Token* tokenise(char* line) {
-    int curr_token = 0;
-    // TODO: change this, 100 is arbitrary
-    Token* tokens = (Token*) malloc(100);
-    // might be unsafe to do this
+Node* tokenise(char* line, Strmap* mnemonic_tree) {
+    Node* tokens = create_linked_list();
     char* word = "";
     while (1) {
         char first = check_char(&line);
@@ -33,8 +22,7 @@ Token* tokenise(char* line) {
             case '\0':
                 if (!STR_NULL(word)) {
                     // if word is reg, mnem, literal, or dir
-                    tokens[curr_token] = word_to_token(word);
-                    curr_token++;
+                    tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
                     word = "";
                 }
                 // EXIT POINT OF FUNCTION
@@ -46,26 +34,23 @@ Token* tokenise(char* line) {
                 break;
             // word is a label
             case ':':
-                tokens[curr_token] = make_label(word);
-                curr_token++;
+                tokens = linkedlist_add(tokens, make_label(word));
                 word = "";
                 break;
             case '[':
-                tokens[curr_token] = make_lbrace();
-                curr_token++;
+                tokens = linkedlist_add(tokens, make_lbrace());
                 word = "";
                 break;
             case ']':
                 // to add word to tokens if there is one built up
-                tokens[curr_token] = word_to_token(word);
-                curr_token++;
-                tokens[curr_token] = make_rbrace();
-                curr_token++;
+                if (!STR_NULL(word)) {
+                    tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
+                }
+                tokens = linkedlist_add(tokens, make_rbrace());
                 word = "";
                 break;
             case '!':
-                tokens[curr_token] = make_exclmark();
-                curr_token++;
+                tokens = linkedlist_add(tokens, make_exclmark());
                 word = "";
                 break;
             // first is a letter or number to add
@@ -77,13 +62,10 @@ Token* tokenise(char* line) {
 }
 
 // convert word to token
-Token word_to_token(char* word) {
-    Strmap* mnemonic_tree = build_instruction_tree();
-
+Token word_to_token(char* word, Strmap* mnemonic_tree) {
     // if word is in the mnemonic_tree i.e. is a mnemonic
     if (strmap_get(mnemonic_tree, word) != -1) {
         int mnemonic = strmap_get(mnemonic_tree, word);
-        strmap_free(mnemonic_tree);
         return make_mnemonic(mnemonic);
     }
     // if word is directive
@@ -134,14 +116,4 @@ char* concat(char* str, char ch) {
     new[length] = ch;
     new[length + 1] = '\0';
     return new;
-}
-
-int main() {
-    Token* tokens = tokenise("movk x6, #0x8000, lsl #32");
-    for (int i = 0; i < 6; i++) {
-        print_token(tokens[i]);
-        printf(" ");
-    }
-    puts("");
-    return 0;
 }
