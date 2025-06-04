@@ -1,7 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-//#include "defs.h"
-//#include "utilities.h"
 #include "linked_list.h"
 #include "mnemonic_tree.h"
 #include "parse_map.h"
@@ -13,7 +11,6 @@
 
 int main(int argc, char **argv) {
   FILE *asm_file;
-  /* FILE *bin_file; */
 
   if (argc == 1) {
     puts("./assemble: no input files");
@@ -108,7 +105,10 @@ int main(int argc, char **argv) {
   // Write to file
   FILE *binary_file = fopen(argv[2], "wb");
 
-  // TODO handle binary_file == NULL
+  if (binary_file == NULL) {
+    puts("./assemble: cannot open binary file");
+    return EXIT_FAILURE;
+  }
 
   for (int i = 0; i < no_tokens; i++) {
     Node *tokens = tokens_list[i];

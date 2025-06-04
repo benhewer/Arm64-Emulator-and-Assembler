@@ -174,7 +174,7 @@ u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
             Node *tok;
 
             dp_reg_instr.rd = ZERO_REG_ENC;
-            tok = tokens->next
+            tok = tokens->next;
             dp_reg_instr.rn = read_reg_num(tok->token.value.reg);
             tok = tok->next;
             dp_reg_instr.rm = read_reg_num(tok->token.value.reg);
