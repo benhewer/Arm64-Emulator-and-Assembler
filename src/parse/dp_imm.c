@@ -1,15 +1,26 @@
-#include "linked_list.h"
-#include "instruction_groups.h"
-#include "map.h"
-#include "utilities.h"
+#include "../instruction_groups.h"
+#include "../utilities.h"
+#include "../mnemonics.h"
+#include "dp_imm.h"
+
+typedef enum { arithmetic, wide_move } Instr_Type;
+
+DP_Imm parse_dp_imm(Node* tokens, Strmap* map);
+static void set_cmp_cmn_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc);
+static void set_neg_negs_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc);
+static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type instr_type);
+static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx);
+static u32 get_wide_move_operand(Node* tokens);
+static int read_reg_num(char *reg_name);
+
 
 DP_Imm parse_dp_imm(Node* tokens, Strmap* map) {
     DP_Imm dp_imm_instr;
 
     // Extract read type 32/64-bit
-    dp_imm_instr.sf = (tokens[1].value.reg[0] == 'w') ? 0 : 1;
+    dp_imm_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
 
-    int mnemonic = token[0].value.mnemonic;
+    int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
 
     switch (mnemonic) {
         // Arithmetic
@@ -35,25 +46,73 @@ DP_Imm parse_dp_imm(Node* tokens, Strmap* map) {
         case MOVK:
             set_dp_imm_instr(&dp_imm_instr, tokens, 0x3, wide_move);
             break;
+        // Aliases
+        case CMP:
+            set_cmp_cmn_instr(&dp_imm_instr, tokens, 0x3);
+            break;
+        case CMN:
+            set_cmp_cmn_instr(&dp_imm_instr, tokens, 0x1);
+            break;
+        case NEG:
+            set_neg_negs_instr(&dp_imm_instr, tokens, 0x2);
+            break;
+        case NEGS:
+            set_neg_negs_instr(&dp_imm_instr, tokens, 0x3);
+            break;
+        default:
+            // error
+            break;
     }
 
     return dp_imm_instr;
 }
 
-void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type instr_type) {
-    int dest_reg_idx = read_reg_num(token[1].value.reg);
+static void set_cmp_cmn_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc) {
+    // for compare, dest reg is set to zero reg
+    int dest_reg_idx = ZERO_REG_ENC;
+
+    dp_imm_instr->opc = opc;
+    dp_imm_instr->rd = dest_reg_idx;
+
+    dp_imm_instr->opi = 0x2;
+
+    int src_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
+    // operand token is at index 2
+    Node* operand_token = tokens + 2;
+    dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
+}
+
+static void set_neg_negs_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc) {
+    int dest_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
+
+    dp_imm_instr->opc = opc;
+    dp_imm_instr->rd = dest_reg_idx;
+
+    // for neg, src reg is set to zero reg
+    int src_reg_idx = ZERO_REG_ENC;
+    // operand is at index 2 of tokens
+    Node* operand_token = tokens + 2;
+    dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
+}
+
+static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type instr_type) {
+    int dest_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
     
     dp_imm_instr->opc = opc;
     dp_imm_instr->rd = dest_reg_idx;
 
+    // the source reg will be stored in second index of tokens
+    int src_reg_idx = read_reg_num(linkedlist_get(tokens, 2).value.reg);
+    Node* operand_token = tokens + 3;
+
     switch (instr_type) {
         case arithmetic:
             dp_imm_instr->opi = 0x2;
-            dp_imm_instr->operand = get_arithmetic_operand(tokens);
+            dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
             break;
         case wide_move:
             dp_imm_instr->opi = 0x5;
-            dp_imm_instr->operand = get_wide_move_operand(tokens);
+            dp_imm_instr->operand = get_wide_move_operand(operand_token);
             break;
         default:
             // error
@@ -61,16 +120,17 @@ void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type ins
     }
 }
 
-u32 get_arithmetic_operand(Node* tokens) {
+// receives tokens starting at operand, and it may contain optional shift tokens
+static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx) {
     // This token is optional and may not exist
-    Node* shift_type_token = linkedlist_advance(tokens[3]);
+    Node* shift_type_token = linkedlist_advance(tokens);
 
     // by default (e.g. if no shift token) sh is 0
     u8 sh = 0;
     // imm12 will be stored in token 3 containing int literal
-    u16 imm12 = tokens[3].value.int_literal;
+    u16 imm12 = linkedlist_get(tokens, 0).value.int_literal;
     // rn will be stored in token 2 containing reg
-    u8 rn = read_reg_num(linkedlist_get(tokens, 2).value.reg);
+    u8 rn = src_reg_idx;
 
     // if there is a shift
     if (shift_type_token != NULL) {
@@ -86,27 +146,26 @@ u32 get_arithmetic_operand(Node* tokens) {
     return operand;
 }
 
-u32 get_wide_move_operand(Node* tokens) {
-    Node* shift_type_token = linkedlist_advance(tokens[2]);
+// receives tokens starting at operand, and it may contain optional shift tokens
+static u32 get_wide_move_operand(Node* tokens) {
+    Node* shift_type_token = linkedlist_advance(tokens);
 
     // by default, (e.g. if no shift token) hw is 0
     u8 hw = 0;
     // imm16 will be stored in token 2 containing int literal
-    u8 imm16 = tokens[2].value.int_literal;
+    u8 imm16 = linkedlist_get(tokens, 0).value.int_literal;
 
     if (shift_type_token != NULL) {
         Token shift_value_token = linkedlist_advance(shift_type_token)->token;
         int shift_value = shift_value_token.value.int_literal;
-        u8 hw = shift_value / 16;
+        hw = shift_value / 16;
     }
 
     u32 operand = place(hw, 16, 17)   |
-                  place(imm16, 0, 15)
+                  place(imm16, 0, 15);
 
     return operand;
 }
-
-typedef enum { arithmetic, wide_move } Instr_Type;
 
 static int read_reg_num(char *reg_name) {
     return (atoi(reg_name + 1));
