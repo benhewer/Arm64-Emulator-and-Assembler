@@ -18,12 +18,15 @@ static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
         case SHIFT_ASR:
             return m >> operand;
         default:
+            // ignores the 0b11 case 
+            // only valid for logical instructions
             break;
     }
     return m;
 }
 
 static void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
+    // get the n-value for aritmetic execution
     i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
     dp_add(source, op2, instr.rd, instr.sf, instr.opc, prg);
 }
@@ -32,12 +35,10 @@ static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     // acquire value in Rn register
     Register* n = &prg->registers[instr.rn];
     i64 n_val = read_reg(n, instr.sf);
-
-    u64 result;
-
     // bit concatenates opc to N
     int concat = (instr.opc << 1) | (instr.opr & 1);
 
+    u64 result;
     switch (concat) {
         case LOGIC_AND:
             result = n_val & op2;
@@ -79,15 +80,20 @@ static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
 }
 
 static void multiply_exec(Program_State* prg, DP_Reg instr) {
+    // extract value of x-bit
     u8 x = instr.operand >> 5;
+    // extract index of the Ra register
     u8 ra = extract_bits(instr.operand, 0, 4);
 
+    // calculate the product of Rn * Rm
     i64 product = read_reg(&prg->registers[instr.rn], instr.sf) * read_reg(&prg->registers[instr.rm], instr.sf);
 
+    // if this is an mneg instr, make the product negative
     if (x) {
         product *= -1;
     }
 
+    // write the result to Rd
     write_reg(
         prg->registers,
         instr.rd,
@@ -99,15 +105,21 @@ static void multiply_exec(Program_State* prg, DP_Reg instr) {
 void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
+    // get the code for the shift type
     int shift = extract_shift(instr.opr);
+    // calculate the value of Op2
     u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand, instr.sf);
 
+    // decode execution into the arithmetic, logical and multiplication type instructions
     if (!(instr.M)) {
+        // when not a multipy 
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
+            // match on the code for arithmetic instructions
             arith_exec(prg, instr, op2);
         }
         else if (!(instr.opr >> 3)) {
-            if (shift == 3) {
+            // match on the code for logical instructions
+            if (shift == SHIFT_ROR) {
                 // do ror, as shift_val will not handle ror
                 int read_size = (instr.sf == 0) ? 31 : 63;
                 u64 op2_trunc = extract_bits(op2, 0, read_size);
@@ -121,11 +133,14 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
         }
         else {
             // Error...
+            // Invalid opr code, instruction type does not exist 
         }
     } else {
         if (instr.opr == OPR_MULTIPLY) {
+            // the instruction is a multiple-type instruction
             multiply_exec(prg, instr);
         } else {
+            // Invalid opr code, instruction type does not exist 
             // Error...
         }
     }

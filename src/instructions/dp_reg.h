@@ -11,6 +11,7 @@
 #define SHIFT_LSL 0x0
 #define SHIFT_LSR 0x1
 #define SHIFT_ASR 0x2
+#define SHIFT_ROR 0x3
 
 #define LOGIC_AND 0x0
 #define LOGIC_BIC 0x1
