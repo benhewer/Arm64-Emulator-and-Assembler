@@ -5,7 +5,8 @@
 #include "dp_reg.h"
 #include "dp.h"
 
-i64 shift_val(int shift, i64 m, i8 operand, int sf) {
+static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
+    // safely truncates m if read mode is 32 bit, prevents an LSR sign-extending negative number
     u64 m_trunc = sf == 0 ? (u32) m : (u64) m;
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
@@ -16,27 +17,25 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
             return m_trunc >> operand;
         case SHIFT_ASR:
             return m >> operand;
-        default:
-            break;
-            // Error...
     }
-    // todo condition flags
+    // ignores the ROR (0b11) case, as this is only valid for logical instructions
     return m;
 }
 
-void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
+static void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
+    // get the n-value for aritmetic execution
     i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
     dp_add(source, op2, instr.rd, instr.sf, instr.opc, prg);
 }
 
-void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
+static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
+    // acquire value in Rn register
     Register* n = &prg->registers[instr.rn];
-
     i64 n_val = read_reg(n, instr.sf);
+    // bit concatenates opc to N
+    int concat = (instr.opc << 1) | (instr.opr & 1);
+
     u64 result;
-
-    int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
-
     switch (concat) {
         case LOGIC_AND:
             result = n_val & op2;
@@ -61,15 +60,15 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
             break;
         case LOGIC_BICS:
             result = n_val & ~op2;
-            break;
-        default:
-            break;
-            // Error...
+            break;                        
     }
 
+    // write the operation result to the rd register
     write_reg(prg->registers, instr.rd, result, instr.sf);
 
+    // check if a flag-setting instruction is being executed
     if (concat == LOGIC_ANDS || concat == LOGIC_BICS) {
+        // set PSTAtE flags
         prg->pstate.neg_cond = (result >> (instr.sf ? 63 : 31)) & 1;
         prg->pstate.carry_cond = 0;
         prg->pstate.overflow_cond = 0;
@@ -77,16 +76,21 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     }
 }
 
-void multiply_exec(Program_State* prg, DP_Reg instr) {
+static void multiply_exec(Program_State* prg, DP_Reg instr) {
+    // extract value of x-bit
     u8 x = instr.operand >> 5;
+    // extract index of the Ra register
     u8 ra = extract_bits(instr.operand, 0, 4);
 
+    // calculate the product of Rn * Rm
     i64 product = read_reg(&prg->registers[instr.rn], instr.sf) * read_reg(&prg->registers[instr.rm], instr.sf);
 
+    // if this is an mneg instr, make the product negative
     if (x) {
         product *= -1;
     }
 
+    // write the result to Rd
     write_reg(
         prg->registers,
         instr.rd,
@@ -95,18 +99,27 @@ void multiply_exec(Program_State* prg, DP_Reg instr) {
     );
 }
 
+
+// Modifies a program state by executing the given DP_Reg instr
+// Usage: exec_dp_reg( program_state, dp_reg_instruction )
 void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
+    // get the code for the shift type
     int shift = extract_shift(instr.opr);
+    // calculate the value of Op2
     u64 op2 = shift_val(shift, read_reg(m, instr.sf), instr.operand, instr.sf);
 
+    // decode execution into the arithmetic, logical and multiplication type instructions
     if (!(instr.M)) {
+        // when not a multipy 
         if (!(instr.opr & 1) && (instr.opr >> 3)) {
+            // match on the code for arithmetic instructions
             arith_exec(prg, instr, op2);
         }
         else if (!(instr.opr >> 3)) {
-            if (shift == 3) {
+            // match on the code for logical instructions
+            if (shift == SHIFT_ROR) {
                 // do ror, as shift_val will not handle ror
                 int read_size = (instr.sf == 0) ? 31 : 63;
                 u64 op2_trunc = extract_bits(op2, 0, read_size);
@@ -120,11 +133,14 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
         }
         else {
             // Error...
+            // Invalid opr code, instruction type does not exist 
         }
     } else {
         if (instr.opr == OPR_MULTIPLY) {
+            // the instruction is a multiple-type instruction
             multiply_exec(prg, instr);
         } else {
+            // Invalid opr code, instruction type does not exist 
             // Error...
         }
     }
