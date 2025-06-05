@@ -72,7 +72,8 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
         else 
         {
             instr->U      = 0;
-            i16 simm9  = next->token.value.int_literal;
+            i16 simm9  = check_token.value.int_literal;
+            printf("%d\n", simm9);
             u16 offset_calc = (simm9 << 2) | 0x3;
             instr->offset = offset_calc;   
         }
