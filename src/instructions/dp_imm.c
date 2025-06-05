@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <limits.h>
 
-
+// extracts the wide move operand from the DP_Imm operand
 Wide_Move_Op get_wide_move_op(i32 operand) {
     Wide_Move_Op wide_move_op;
     // operand is 18 bits long
@@ -17,6 +17,8 @@ Wide_Move_Op get_wide_move_op(i32 operand) {
     return wide_move_op;
 }
 
+// Determines the type of DP_Imm instruction, then
+// emulates its execution by updating the program state
 void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
     switch (instr.opi) {
@@ -33,6 +35,8 @@ void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
     }
 }
 
+// Emulates execution of arithmetic instruction, 
+// and updates program state accordingly by calling dp_add
 void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     u64 operand = op.imm12;
 
@@ -45,6 +49,9 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     dp_add(source, operand, instr.rd, instr.sf, instr.opc, prg);
 }
 
+// Emulates execution of wide move instruction,
+// and updates program state accordingly by calling the mov
+// function with parameters depending on the opcode
 void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     i64 operand = ((i64)op.imm16) << (op.hw * 16);
@@ -68,6 +75,9 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     }
 }
 
+// performs a mov operation by writing the operand to
+// the destination register, and setting the top bits to
+// 0 if 32 bit registers are used
 void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     // rdest <- operand;
