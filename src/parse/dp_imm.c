@@ -1,7 +1,7 @@
-#include "../instruction_groups.h"
-#include "../utilities.h"
-#include "../mnemonics.h"
-#include "dp_imm.h"
+#include "instruction_groups.h"
+#include "utilities.h"
+#include "mnemonics.h"
+#include "parse/dp_imm.h"
 
 typedef enum { arithmetic, wide_move } Instr_Type;
 

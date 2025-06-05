@@ -1,9 +1,9 @@
-#include "../defs.h"
-#include "../emulate.h"
-#include "../instruction_groups.h"
-#include "../utilities.h"
-#include "dp_reg.h"
-#include "dp.h"
+#include "defs.h"
+#include "emulate.h"
+#include "instruction_groups.h"
+#include "utilities.h"
+#include "instructions/dp_reg.h"
+#include "instructions/dp.h"
 
 static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     // safely truncates m if read mode is 32 bit, prevents an LSR sign-extending negative number

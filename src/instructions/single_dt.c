@@ -1,8 +1,8 @@
-#include "../defs.h"
-#include "../instruction_groups.h"
-#include "../emulate.h"
-#include "../utilities.h"
-#include "single_dt.h"
+#include "defs.h"
+#include "instruction_groups.h"
+#include "emulate.h"
+#include "utilities.h"
+#include "instructions/single_dt.h"
 
 static void load(Single_DT instr, Program_State *prg, int addr) {
     u64 val = fetch_word(prg, addr);

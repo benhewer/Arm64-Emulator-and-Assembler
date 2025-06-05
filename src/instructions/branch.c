@@ -1,7 +1,7 @@
-#include "../instruction_groups.h"
-#include "../defs.h"
-#include "../utilities.h"
-#include "branch.h"
+#include "instruction_groups.h"
+#include "defs.h"
+#include "utilities.h"
+#include "parse/branch.h"
 
 static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
     u8 z = prg->pstate.zero_cond; 

@@ -1,8 +1,8 @@
-#include "../instruction_groups.h"
-#include "../utilities.h"
-#include "../emulate.h"
-#include "dp_imm.h"
-#include "dp.h"
+#include "instruction_groups.h"
+#include "utilities.h"
+#include "emulate.h"
+#include "instructions/dp_imm.h"
+#include "instructions/dp.h"
 
 // performs a mov operation by writing the operand to
 // the destination register, and setting the top bits to

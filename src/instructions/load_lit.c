@@ -1,8 +1,8 @@
-#include "../defs.h"
-#include "../emulate.h"
-#include "../instruction_groups.h"
-#include "../utilities.h"
-#include "load_lit.h"
+#include "defs.h"
+#include "emulate.h"
+#include "instruction_groups.h"
+#include "utilities.h"
+#include "instructions/load_lit.h"
 
 void exec_load_lit(Program_State* prg, Load_Lit instr) {
     i64 index = (prg->program_counter - WORD_SIZE) + instr.simm19 * WORD_SIZE;
