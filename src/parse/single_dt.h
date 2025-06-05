@@ -14,4 +14,4 @@ void check_addrmode(Node* tokens, Single_DT *instr, Node* check);
 
 u8 extract_reg(char *reg);
 
-Single_DT parse_singledt(Node* tokens, Strmap *symbol_table, int base_addr);
+u32 parse_singledt(Node* tokens, Strmap *symbol_table, int base_addr);

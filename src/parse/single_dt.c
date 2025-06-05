@@ -14,104 +14,81 @@
 #include "single_dt.h"
 #include "../mnemonic_tree.h"
 
-u8 extract_reg(char *reg)
-{
-    // reg++;
-    // return strtol(reg, NULL, 10);
+u8 extract_reg(char *reg) {
     return (atoi(reg + 1));
 }
 
 
-void check_addrmode(Node* tokens, Single_DT *instr, Node* check)
-{
-
-
-    // next will be ] 
+void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
+    // `next` is possibly a ] node, or null
     Node* next = linkedlist_advance(check);
+    // check_token is the token immediately after the rt node, which determines the index type
     Token check_token = check->token;
 
     switch(check_token.type)
     {
-        
         case token_is_rbrace:
             // we have another immediate after ]
             
-            if(next == NULL)
-            {
+            if (next == NULL) {
                 //zero unassigned offset
                 instr->offset = 0;
                 instr->U      = 1;
             }
-
-            else
-            {
-                instr->U      = 0;
+            else {
                 // post-indexed
+                instr->U      = 0;
                 i16 simm9  = next->token.value.int_literal;
                 u16 offset_calc = (simm9 << 2) | 0x1;
                 instr->offset = offset_calc;    
             }
-        break;
+            break;
 
         case token_is_int_literal:
-        // unsigned offset
-        printf("bleh\n");
-        if( next->next == NULL)
-        {
-            printf("bleh2\n");
-            
-            instr->U      = 1;
-            int imm12 = check_token.value.int_literal;
-            printf("%d\n", imm12);
-            // in 64 bit variant offset = imm12*8
-            //imm12     = instr->sf ? imm12*8 : imm12 * 4;
-            instr->offset = imm12 / ((instr->sf==0) ? 4 : 8);
-        }
+            if (next->next == NULL) {
+                // unsigned offset
+                
+                instr->U = 1;
+                int imm12 = check_token.value.int_literal;
+                instr->offset = imm12 / ((instr->sf==0) ? 4 : 8);
+            }
+            else {
+                // pre indexed (! at the end)
+                instr->U = 0;
+                i16 simm9  = check_token.value.int_literal;
+                u16 offset_calc = (simm9 << 2) | 0x3;
+                instr->offset = offset_calc;   
+            }
+            break;
 
-        // pre indexed (! at the end)
-        else 
-        {
-            instr->U      = 0;
-            i16 simm9  = check_token.value.int_literal;
-            printf("%d\n", simm9);
-            u16 offset_calc = (simm9 << 2) | 0x3;
-            instr->offset = offset_calc;   
-        }
-
-        break;
-
-        // register offset
-        case token_is_reg:{
+        case token_is_reg:
+                // register offset
                 // xm is the offset
                 u16 xm = extract_reg(check_token.value.reg);
                 u16 offset = (xm << 6) | 0x81a;
                 instr->offset = offset;
-        }
-        break;
+                break;
 
         default:
-        break;
+            // Error: should not occur as provided token list should be well-formed.
+            // The assumptions about the type of a token in each position should be valid.
+            break;
     }
 }
 
 
-Single_DT parse_singledt(Node *tokens, Strmap *symbol_table, int base_addr)
-{
-    
+u32 parse_singledt(Node *tokens, Strmap *symbol_table, int base_addr) {
     Single_DT instr;
-    int mnemonic   = linkedlist_get(tokens, 0).value.mnemonic;
-
+    int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
     
-    Node* rt_node  = linkedlist_advance(tokens);
-    char* rt     = rt_node->token.value.reg;
+    Node* rt_node = linkedlist_advance(tokens);
+    char* rt = rt_node->token.value.reg;
 
-    Node *xn_node     = linkedlist_advance(linkedlist_advance(rt_node));
-    char* xn     = xn_node->token.value.reg;
-
+    Node *xn_node = linkedlist_advance(linkedlist_advance(rt_node));
+    char* xn = xn_node->token.value.reg;
 
     // either a int or a ]
-    Node* check    = 
-    linkedlist_advance(xn_node);
+    Node* check = linkedlist_advance(xn_node);
 
     int rt_extract = extract_reg(rt);   
     int xn_extract = extract_reg(xn);
@@ -122,82 +99,18 @@ Single_DT parse_singledt(Node *tokens, Strmap *symbol_table, int base_addr)
 
     // asserted that xn works
 
-    if(mnemonic == LDR)
-    {
+    if(mnemonic == LDR) {
         // L bit needs to be set 
         instr.L = 1;
     }
-    else if(mnemonic == STR)
-    {
+    else if(mnemonic == STR) {
         // L bit needs to be clear
         instr.L = 0;
     }
 
     check_addrmode(tokens,&instr, check);
-    Node* next = linkedlist_advance(check);
-    Token check_token = check->token;
 
-
-    // switch(check_token.type)
-    // {
-        
-    //     case token_is_rbrace:
-    //         // we have another immediate after ]
-            
-    //         if(next == NULL)
-    //         {
-    //             //zero unassigned offset
-    //             instr.offset = 0;
-    //             instr.U      = 1;
-    //         }
-
-    //         else
-    //         {
-    //             instr.U      = 0;
-    //             // post-indexed
-    //             i16 simm9  = next->token.value.int_literal;
-    //             u16 offset_calc = (simm9 << 2) | 0x1;
-    //             instr.offset = offset_calc;    
-    //         }
-    //     break;
-
-    //     case token_is_int_literal:
-    //     // unsigned offset
-    //     if( next->next == NULL)
-    //     {
-    //         instr.U      = 1;
-    //         int imm12 = check_token.value.int_literal;
-    //         // in 64 bit variant offset = imm12*8
-    //         imm12     = instr.sf ? imm12*8 : imm12 * 4;
-    //         instr.offset = imm12;
-    //     }
-
-    //     // pre indexed (! at the end)
-    //     else 
-    //     {
-    //         instr.U      = 0;
-    //         i16 simm9  = next->token.value.int_literal;
-    //         u16 offset_calc = (simm9 << 2) | 0x3;
-    //         instr.offset = offset_calc;   
-    //     }
-
-    //     break;
-
-    //     // register offset
-    //     case token_is_reg:{
-    //             // xm is the offset
-    //             u16 xm = extract_reg(check_token.value.reg);
-    //             u16 offset = (xm << 6) | 0x81a;
-    //             instr.offset = offset;
-    //     }
-    //     break;
-
-    //     default:
-    //     break;
-    // }
-
-
-    return instr;
+    return assemble_single_dt(instr);
 }
 
 
