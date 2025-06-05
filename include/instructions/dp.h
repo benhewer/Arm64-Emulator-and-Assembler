@@ -1,11 +1,8 @@
 #pragma once
 
-#include <stdio.h>
 #include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
-#include "../utilities.h"
-#include "dp.h"
 #include <stdbool.h>
 
 typedef struct {

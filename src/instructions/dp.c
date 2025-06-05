@@ -1,9 +1,8 @@
-#include "../defs.h"
-#include "../emulate.h"
-#include "../instruction_groups.h"
-#include "../utilities.h"
-#include "dp_reg.h"
-#include "dp.h"
+#include "defs.h"
+#include "emulate.h"
+#include "utilities.h"
+#include "instructions/dp_reg.h"
+#include "instructions/dp.h"
 #include <stdbool.h>
 
 Arithmetic_Op get_arithmetic_op(i32 operand) {

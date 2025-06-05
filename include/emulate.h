@@ -1,5 +1,7 @@
 #pragma once
 
+#include "defs.h"
+
 #define NUM_GEN_REGISTERS 32
 #define MEM_SIZE 2 << 20
 #define U8_BITS 8

@@ -1,12 +1,51 @@
 #pragma once
 
-#include <stdlib.h>
 #include "defs.h"
-#include "instruction_groups.h"
-#include "emulate.h"
 
-// extract_bits : return bits[start..end] (inclusive)
-// #define extract_bits(bits, start, end) ((bits >> start) & ((1 << (end - start + 1) - 1))
+typedef struct {
+    u8 sf       : 1;
+    u8 opc      : 2;
+    u8 opi      : 3;
+    i32 operand : 18;
+    u8 rd       : 5;
+} DP_Imm;
+
+typedef struct {
+    u8 sf       : 1;
+    u8 opc      : 2;
+    u8 M        : 1;
+    u8 opr      : 4;
+    u8 rm       : 5;
+    i8 operand  : 6;
+    u8 rn       : 5;
+    u8 rd       : 5;
+} DP_Reg;
+
+typedef struct {
+    u8 sf       : 1;
+    u8 U        : 1;
+    u8 L        : 1;
+    i16 offset  : 12;
+    u8 xn       : 5;
+    u8 rt       : 5;
+} Single_DT;
+
+typedef struct {
+    u8 sf       : 1;
+    i32 simm19  : 19;
+    u8 rt       : 5;
+} Load_Lit;
+
+typedef struct {
+    u8 flag : 2;
+    i32 operand : 26;
+} Branch;
+
+u32 assemble_branch(Branch instr);
+u32 assemble_load_lit(Load_Lit instr);
+u32 assemble_single_dt(Single_DT instr);
+u32 assemble_dp_reg(DP_Reg instr);
+u32 assemble_dp_imm(DP_Imm instr);
 
 #define DP_IMM       4
 #define DP_REG       5
@@ -60,5 +99,3 @@
 
 #define BRANCH_FLAG_START           30
 #define BRANCH_FLAG_END             31
-
-void decode(u32 instruction, Program_State* program_state);

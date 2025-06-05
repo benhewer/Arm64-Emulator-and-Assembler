@@ -1,7 +1,6 @@
 #include "instruction_groups.h"
 #include "instructions/branch.h"
 #include "defs.h"
-#include "fde_cycle.h"
 #include "utilities.h"
 
 u32 assemble_branch(Branch instr) {

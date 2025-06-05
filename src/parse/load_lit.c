@@ -1,17 +1,12 @@
-#include <stdio.h>
-#include <string.h>
 #include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../fde_cycle.h"
-#include "../instructions/load_lit.h"
-#include "load_lit.h"
-#include "../utilities.h"
-#include "../mnemonics.h"
-#include "../linked_list.h"
-#include "branch.h"
+#include "defs.h"
+#include "token.h"
+#include "map.h"
+#include "instruction_groups.h"
+#include "instructions/load_lit.h"
+#include "parse/load_lit.h"
+#include "linked_list.h"
+#include "parse/branch.h"
 
 u32 parse_load_lit(Node *tokens, Strmap *symbol_table, int base_addr) {
     Load_Lit instr;

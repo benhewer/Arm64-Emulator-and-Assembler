@@ -1,23 +1,18 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../fde_cycle.h"
-#include "../instructions/branch.h"
-#include "branch.h"
-#include "../utilities.h"
-#include "../mnemonics.h"
-#include "../linked_list.h"
-#include "single_dt.h"
-#include "../mnemonic_tree.h"
+#include "defs.h"
+#include "token.h"
+#include "map.h"
+#include "instruction_groups.h"
+#include "instructions/branch.h"
+#include "mnemonics.h"
+#include "linked_list.h"
+#include "parse/single_dt.h"
 
 u8 extract_reg(char *reg) {
     return (atoi(reg + 1));
 }
-
 
 static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     // `next` is possibly a ] node, or null

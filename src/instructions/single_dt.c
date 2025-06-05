@@ -1,12 +1,10 @@
-#include <stdlib.h>
-#include "../defs.h"
-#include "../instruction_groups.h"
-#include "../emulate.h"
-#include "../utilities.h"
-#include "../fde_cycle.h"
-#include "single_dt.h"
+#include "defs.h"
+#include "instruction_groups.h"
+#include "emulate.h"
+#include "utilities.h"
+#include "instructions/single_dt.h"
 
-void load(Single_DT instr, Program_State *prg, int addr) {
+static void load(Single_DT instr, Program_State *prg, int addr) {
     u64 val = fetch_word(prg, addr);
 
     if (instr.sf) {
@@ -16,7 +14,7 @@ void load(Single_DT instr, Program_State *prg, int addr) {
     write_reg(prg->registers, instr.rt, val, instr.sf);
 }
 
-void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
+static void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
     write_word(prg, addr, rt.w);
 
     if (instr.sf) {
@@ -24,7 +22,7 @@ void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
     }
 }
  
-void exe_single_dt_instr(Program_State *prg, Single_DT instr) {
+void exec_single_dt(Program_State *prg, Single_DT instr) {
     int xm;
     Register *xn = &prg->registers[instr.xn];
 

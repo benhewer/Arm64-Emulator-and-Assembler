@@ -7,10 +7,10 @@
 #include "../token.h"
 #include "../map.h"
 #include "../instruction_groups.h"
-#include "../fde_cycle.h"
-#include "../instructions/load_lit.h"
+#include "../instructions/branch.h"
 #include "../linked_list.h"
 
 #define str_eq(a, b) strcmp(a, b) == 0
 
-u32 parse_load_lit(Node *tokens, Strmap *symbol_table, int base_addr);
+u32 parse_literal(Token token, Strmap *symbol_table);
+u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr);

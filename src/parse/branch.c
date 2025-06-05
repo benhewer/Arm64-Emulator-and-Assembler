@@ -1,16 +1,13 @@
-#include <stdio.h>
-#include <string.h>
 #include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../fde_cycle.h"
-#include "../instructions/branch.h"
-#include "branch.h"
-#include "../utilities.h"
-#include "../mnemonics.h"
-#include "../linked_list.h"
+#include "defs.h"
+#include "token.h"
+#include "map.h"
+#include "instruction_groups.h"
+#include "instructions/branch.h"
+#include "parse/branch.h"
+#include "utilities.h"
+#include "mnemonics.h"
+#include "linked_list.h"
 
 
 u32 parse_literal(Token token, Strmap *symbol_table) {
