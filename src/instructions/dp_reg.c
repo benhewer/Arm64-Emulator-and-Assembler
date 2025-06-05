@@ -4,7 +4,6 @@
 #include "../utilities.h"
 #include "dp_reg.h"
 #include "dp.h"
-#include <stdbool.h>
 
 i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     u64 m_trunc = sf == 0 ? (u32) m : (u64) m;

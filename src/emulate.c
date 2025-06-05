@@ -13,7 +13,7 @@
 #include "instructions/load_lit.h"
 #include "instructions/branch.h"
 
-static void decode(u32 fetched, Program_State *prg) {
+static void decode_exec(u32 fetched, Program_State *prg) {
   u8 op0 = extract_bits(fetched, OP0_START, OP0_END);
   if ((op0 >> 1) == DP_IMM) {
 
@@ -25,7 +25,7 @@ static void decode(u32 fetched, Program_State *prg) {
       extract_bits(fetched, RD_START, RD_END)
     };
     assert(fetched == assemble_dp_imm(instr));
-    exe_dp_imm_instr(instr, prg);
+    exec_dp_imm(instr, prg);
   } else if (extract_bits(op0, 0, 2) == DP_REG) {
     DP_Reg instr = {
       extract_bits(fetched, DP_SF_START, DP_SF_END),
@@ -62,7 +62,7 @@ static void decode(u32 fetched, Program_State *prg) {
         extract_bits(fetched, RT_START, RT_END)
       };
       assert(fetched == assemble_load_lit(instr));
-      load_lit(prg, instr);
+      exec_load_lit(prg, instr);
     }
   } else if (op0 >> 1 == BRANCHES) {
     // branches
@@ -71,7 +71,7 @@ static void decode(u32 fetched, Program_State *prg) {
         extract_bits(fetched,  BRANCH_OPERAND_START, BRANCH_OPERAND_END)
       };
       assert(fetched == assemble_branch(instr));
-      decode_branch(prg, instr);
+      exec_branch(prg, instr);
   } else {
     // Error ...
   }
@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
     }
 
     cpu.program_counter += WORD_SIZE;
-    decode(fetched, &cpu);
+    decode_exec(fetched, &cpu);
   }
 
   printState(&cpu, output_stream);

@@ -3,11 +3,20 @@
 #include "../emulate.h"
 #include "dp_imm.h"
 #include "dp.h"
-#include <stdbool.h>
-#include <limits.h>
 
+static void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
+    Register* rdest = &prg->registers[instr.rd];
+    // rdest <- operand;
+    write_reg(prg->registers, instr.rd, operand, sf);
+    // if 64-bit
 
-Wide_Move_Op get_wide_move_op(i32 operand) {
+    if (sf == 0) {
+        // set upper 32 bits to 0
+        write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, 1);
+    }
+}
+
+static Wide_Move_Op get_wide_move_op(i32 operand) {
     Wide_Move_Op wide_move_op;
     // operand is 18 bits long
     // hw is bits 17-16
@@ -17,23 +26,7 @@ Wide_Move_Op get_wide_move_op(i32 operand) {
     return wide_move_op;
 }
 
-void exe_dp_imm_instr(DP_Imm instr, Program_State *prg) {
-    // OPTIONAL TODO: 11111 sometimes encodes stack pointer
-    switch (instr.opi) {
-        case DP_IMM_ARITHMETIC:
-            exe_arithmetic_instr(instr, get_arithmetic_op(instr.operand), prg);
-            break;
-        case DP_IMM_WIDE_MOVE:
-            exe_wide_move_instr(instr, get_wide_move_op(instr.operand), prg);
-            break;
-        default:
-            // invalid instruction
-            // TODO: throw error
-            break;
-    }
-}
-
-void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
+static void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     u64 operand = op.imm12;
 
     if (op.sh == 1) {
@@ -45,7 +38,7 @@ void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *prg) {
     dp_add(source, operand, instr.rd, instr.sf, instr.opc, prg);
 }
 
-void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
+static void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     Register* rdest = &prg->registers[instr.rd];
     i64 operand = ((i64)op.imm16) << (op.hw * 16);
     u64 mask = ~(0xFFFFL << (op.hw * 16));
@@ -68,14 +61,21 @@ void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
     }
 }
 
-void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
-    Register* rdest = &prg->registers[instr.rd];
-    // rdest <- operand;
-    write_reg(prg->registers, instr.rd, operand, sf);
-    // if 64-bit
 
-    if (sf == 0) {
-        // set upper 32 bits to 0
-        write_reg(prg->registers, instr.rd, read_reg(rdest, sf) & 0xFFFFFFFF, 1);
+
+
+void exec_dp_imm(DP_Imm instr, Program_State *prg) {
+    // OPTIONAL TODO: 11111 sometimes encodes stack pointer
+    switch (instr.opi) {
+        case DP_IMM_ARITHMETIC:
+            exe_arithmetic_instr(instr, get_arithmetic_op(instr.operand), prg);
+            break;
+        case DP_IMM_WIDE_MOVE:
+            exe_wide_move_instr(instr, get_wide_move_op(instr.operand), prg);
+            break;
+        default:
+            // invalid instruction
+            // TODO: throw error
+            break;
     }
 }
