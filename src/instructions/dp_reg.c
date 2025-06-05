@@ -7,6 +7,7 @@
 #include <stdbool.h>
 
 static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
+    // safely truncates m if read mode is 32 bit, prevents an LSR sign-extending negative number
     u64 m_trunc = sf == 0 ? (u32) m : (u64) m;
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
@@ -17,11 +18,8 @@ static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
             return m_trunc >> operand;
         case SHIFT_ASR:
             return m >> operand;
-        default:
-            // ignores the 0b11 case 
-            // only valid for logical instructions
-            break;
     }
+    // ignores the ROR (0b11) case, as this is only valid for logical instructions
     return m;
 }
 
@@ -102,6 +100,9 @@ static void multiply_exec(Program_State* prg, DP_Reg instr) {
     );
 }
 
+
+// Modifies a program state by executing the given DP_Reg instr
+// Usage: exec_dp_reg( program_state, dp_reg_instruction )
 void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 
