@@ -19,7 +19,7 @@ u8 extract_reg(char *reg) {
 }
 
 
-void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
+static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     // `next` is possibly a ] node, or null
     Node* next = linkedlist_advance(check);
     // check_token is the token immediately after the rt node, which determines the index type
