@@ -7,7 +7,6 @@
 #include "../token.h"
 #include "../map.h"
 #include "../instruction_groups.h"
-#include "../fde_cycle.h"
 #include "../instructions/load_lit.h"
 #include "../linked_list.h"
 

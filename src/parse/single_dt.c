@@ -5,14 +5,10 @@
 #include "../token.h"
 #include "../map.h"
 #include "../instruction_groups.h"
-#include "../fde_cycle.h"
 #include "../instructions/branch.h"
-#include "branch.h"
-#include "../utilities.h"
 #include "../mnemonics.h"
 #include "../linked_list.h"
 #include "single_dt.h"
-#include "../mnemonic_tree.h"
 
 u8 extract_reg(char *reg) {
     return (atoi(reg + 1));

@@ -1,15 +1,10 @@
-#include <stdio.h>
-#include <string.h>
 #include <assert.h>
 #include "../defs.h"
 #include "../token.h"
 #include "../map.h"
 #include "../instruction_groups.h"
-#include "../fde_cycle.h"
 #include "../instructions/load_lit.h"
 #include "load_lit.h"
-#include "../utilities.h"
-#include "../mnemonics.h"
 #include "../linked_list.h"
 #include "branch.h"
 

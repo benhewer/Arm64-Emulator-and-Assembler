@@ -14,7 +14,7 @@ all: assemble emulate parser test
 
 assemble: assemble.o instruction_groups.o utilities.o mnemonic_tree.o token.o tokeniser.o map.o linked_list.o parse.o parse_map.o $(patsubst %.c,%.o,$(wildcard $(PARSE_DIR)/*.c))
 parser: parser.o token.o utilities.o instruction_groups.o map.o linked_list.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c)) $(patsubst %.c,%.o,$(wildcard $(PARSE_DIR)/*.c))
-emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
+emulate: emulate.o utilities.o instruction_groups.o $(patsubst %.c,%.o,$(wildcard $(INSTRS_DIR)/*.c))
 tokeniser: tokeniser.o mnemonics.o token.o map.o
 
 clean:
