@@ -19,6 +19,7 @@ Arithmetic_Op get_arithmetic_op(i32 operand) {
 }
 
 bool calc_carry(u64 source, u64 operand, u64 result, bool sign, u8 sf) {
+    // when target reg is 32 bits
     if (sf == 0) {
         source &= 0xFFFFFFFF;
         operand &= 0xFFFFFFFF;
@@ -36,15 +37,18 @@ void dp_add(i64 source, i64 operand, int rd, u8 sf, u8 opc, Program_State *prg) 
     bool sign = (opc >> 1) & 1;
     bool set_flags = opc & 1;
 
+    // decides sign of operand and generates result
     i64 s_operand = sign ? -operand : operand;
     i64 result = source + s_operand;
 
+    // writes the result to destination register
     write_reg(prg->registers, rd, result, sf);
 
     bool carry_cond = calc_carry((u64) source, (u64) operand, (u64) result, sign, sf);
-    bool overflow_cond = (source > 0 && s_operand > 0 && result < 0) ||
-                         (source < 0 && s_operand < 0 && result > 0);
+    bool overflow_cond = (source > 0 && s_operand > 0 && result < 0) || // addition
+                         (source < 0 && s_operand < 0 && result > 0);   // subtraction
 
+    // sets flags for the instructions that need flag setting
     if (set_flags) {
         set_nz_flags(prg, result, sf);
         prg->pstate.carry_cond = carry_cond;
