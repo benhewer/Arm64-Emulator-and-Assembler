@@ -4,6 +4,7 @@
 #include "../instruction_groups.h"
 #include "../defs.h"
 #include "../utilities.h"
+#include "../linked_list.h"
 
 #define LOAD  1
 #define STORE 0
