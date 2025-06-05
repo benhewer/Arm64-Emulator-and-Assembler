@@ -67,6 +67,9 @@ Token word_to_token(char* word, Strmap* mnemonic_tree) {
         int mnemonic = strmap_get(mnemonic_tree, word);
         return make_mnemonic(mnemonic);
     }
+
+    u32 int_literal;
+
     // if word is directive
     if (word[0] == '.') {
         char* directive = word + 1;
@@ -75,7 +78,10 @@ Token word_to_token(char* word, Strmap* mnemonic_tree) {
     // if word is int_literal (immediate)
     if (word[0] == '#') {
         char* number = word + 1;
-        int int_literal = strtol(number, NULL, 0);
+        int_literal = strtol(number, NULL, 0);
+        return make_int_literal(int_literal);
+    // if word is a hexadecimal literal
+    } else if (sscanf(word, "0x%x", &int_literal) == 1) {
         return make_int_literal(int_literal);
     }
     // if word is register

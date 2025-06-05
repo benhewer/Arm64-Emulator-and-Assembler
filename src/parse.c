@@ -4,6 +4,7 @@
 #include "parse.h"
 #include "parse/dp_reg.h"
 #include "parse/dp_imm.h"
+#include "parse/load_lit.h"
 #include "parse_map.h"
 
 u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
@@ -16,7 +17,23 @@ u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
     if (reg_or_imm.type == token_is_reg) {
         return parse_dp_reg(tokens, symbol_table, 0);
     } else if (reg_or_imm.type == token_is_int_literal) {
-        return assemble_dp_imm(parse_dp_imm(tokens, symbol_table, 0));
+        return parse_dp_imm(tokens, symbol_table, 0);
+    }
+
+    return 0;
+}
+
+u32 parse_sdt_ll(Node *tokens, Strmap *symbol_table, int base_addr) {
+    // Single Data Transfer: <ldr/str> rt , <address>
+    // Load Literal: <ldr/str< rt, <literal>
+    // A literal is either #n or a label
+
+    int operand_type = tokens->next->next->token.type;
+
+    if (operand_type == token_is_label || operand_type == token_is_int_literal) {
+        return parse_load_lit(tokens, symbol_table, base_addr);
+    } else {
+        // return parse_single_dt(tokens, symbol_table, base_addr);
     }
 
     return 0;
@@ -30,7 +47,7 @@ u32 parse(Node *tokens, Strmap *symbol_table, int base_addr, ParseFunc *parse_ma
             ParseFunc parse_func = parse_map[tokens->token.value.mnemonic];
             return (*parse_func)(tokens, symbol_table, base_addr);
         case token_is_directive:
-            break;
+            return tokens->next->token.value.int_literal;
         case token_is_label:
             break;
         default: ;

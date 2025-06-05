@@ -18,5 +18,5 @@ emulate: emulate.o fde_cycle.o utilities.o instruction_groups.o $(patsubst %.c,%
 tokeniser: tokeniser.o mnemonics.o token.o map.o
 
 clean:
-	$(RM) *.o instructions/*.o assemble emulate parser test
+	$(RM) *.o instructions/*.o parse/*.o assemble emulate parser test
 	

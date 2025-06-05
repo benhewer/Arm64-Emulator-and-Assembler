@@ -5,7 +5,7 @@
 
 typedef enum { arithmetic, wide_move } Instr_Type;
 
-DP_Imm parse_dp_imm(Node* tokens, Strmap* map, int unused);
+u32 parse_dp_imm(Node* tokens, Strmap* map, int unused);
 static void set_cmp_cmn_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc);
 static void set_neg_negs_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc);
 static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type instr_type);
@@ -14,7 +14,7 @@ static u32 get_wide_move_operand(Node* tokens);
 static int read_reg_num(char *reg_name);
 
 
-DP_Imm parse_dp_imm(Node* tokens, Strmap* map, int unused) {
+u32 parse_dp_imm(Node* tokens, Strmap* map, int unused) {
     DP_Imm dp_imm_instr;
 
     // Extract read type 32/64-bit
@@ -64,7 +64,7 @@ DP_Imm parse_dp_imm(Node* tokens, Strmap* map, int unused) {
             break;
     }
 
-    return dp_imm_instr;
+    return assemble_dp_imm(dp_imm_instr);
 }
 
 static void set_cmp_cmn_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc) {
