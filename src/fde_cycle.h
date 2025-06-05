@@ -1,12 +1,8 @@
 #pragma once
 
-#include <stdlib.h>
 #include "defs.h"
 #include "instruction_groups.h"
 #include "emulate.h"
-
-// extract_bits : return bits[start..end] (inclusive)
-// #define extract_bits(bits, start, end) ((bits >> start) & ((1 << (end - start + 1) - 1))
 
 #define DP_IMM       4
 #define DP_REG       5

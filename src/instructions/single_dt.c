@@ -1,9 +1,7 @@
-#include <stdlib.h>
 #include "../defs.h"
 #include "../instruction_groups.h"
 #include "../emulate.h"
 #include "../utilities.h"
-#include "../fde_cycle.h"
 #include "single_dt.h"
 
 void load(Single_DT instr, Program_State *prg, int addr) {

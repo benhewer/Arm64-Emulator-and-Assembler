@@ -1,6 +1,3 @@
-#pragma once
-
-#include <stdio.h>
 #include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
