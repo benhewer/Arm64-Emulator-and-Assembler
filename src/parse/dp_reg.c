@@ -49,7 +49,8 @@ static int get_shift_type(Node *tokens) {
 // pre: *tokens points to the token BEFORE a possible shift
 static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
-    instr->opr = (bit_24 << 4) + (((shift_type == -1) ? 0 : shift_type) << 1) + N;
+    int shift = (shift_type == -1) ? 0 : shift_type;
+    instr->opr = place(bit_24, 3, 3) | place(shift, 1, 2) | place(N, 0, 0);
     instr->operand = (shift_type == -1) ? 0 : tokens->next->next->token.value.int_literal;
 }
 
