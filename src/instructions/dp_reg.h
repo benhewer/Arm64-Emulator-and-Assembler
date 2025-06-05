@@ -23,8 +23,4 @@
 
 #define OPR_MULTIPLY 0x8
 
-void arith_exec(Program_State *prg, DP_Reg instr, i64 op2);
-void logical_exec(Program_State *prg, DP_Reg instr, i64 op2);
-void multiply_exec(Program_State *prg, DP_Reg instr);
 void exec_dp_reg(Program_State *prg, DP_Reg instr);
-void add_reg(DP_Reg instr, i64 source, i64 operand, u8 opc, Program_State *prg);

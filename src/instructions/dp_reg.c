@@ -6,7 +6,7 @@
 #include "dp.h"
 #include <stdbool.h>
 
-i64 shift_val(int shift, i64 m, i8 operand, int sf) {
+static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     u64 m_trunc = sf == 0 ? (u32) m : (u64) m;
     // when shifting an unsigned value: logical
     // when shifting a signed value: arithmetic
@@ -19,24 +19,24 @@ i64 shift_val(int shift, i64 m, i8 operand, int sf) {
             return m >> operand;
         default:
             break;
-            // Error...
     }
-    // todo condition flags
     return m;
 }
 
-void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
+static void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
     i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
     dp_add(source, op2, instr.rd, instr.sf, instr.opc, prg);
 }
 
-void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
+static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
+    // acquire value in Rn register
     Register* n = &prg->registers[instr.rn];
-
     i64 n_val = read_reg(n, instr.sf);
+
     u64 result;
 
-    int concat = (instr.opc << 1) | (instr.opr & 1); // concat opc to N
+    // bit concatenates opc to N
+    int concat = (instr.opc << 1) | (instr.opr & 1);
 
     switch (concat) {
         case LOGIC_AND:
@@ -62,15 +62,15 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
             break;
         case LOGIC_BICS:
             result = n_val & ~op2;
-            break;
-        default:
-            break;
-            // Error...
+            break;                        
     }
 
+    // write the operation result to the rd register
     write_reg(prg->registers, instr.rd, result, instr.sf);
 
+    // check if a flag-setting instruction is being executed
     if (concat == LOGIC_ANDS || concat == LOGIC_BICS) {
+        // set PSTAtE flags
         prg->pstate.neg_cond = (result >> (instr.sf ? 63 : 31)) & 1;
         prg->pstate.carry_cond = 0;
         prg->pstate.overflow_cond = 0;
@@ -78,7 +78,7 @@ void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     }
 }
 
-void multiply_exec(Program_State* prg, DP_Reg instr) {
+static void multiply_exec(Program_State* prg, DP_Reg instr) {
     u8 x = instr.operand >> 5;
     u8 ra = extract_bits(instr.operand, 0, 4);
 
