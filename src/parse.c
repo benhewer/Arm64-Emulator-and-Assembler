@@ -31,7 +31,6 @@ u32 parse_sdt_ll(Node *tokens, Strmap *symbol_table, int base_addr) {
     int operand_type = tokens->next->next->token.type;
 
     if (operand_type == token_is_label || operand_type == token_is_int_literal) {
-        puts("yo");
         return parse_load_lit(tokens, symbol_table, base_addr);
     } else {
         // return parse_single_dt(tokens, symbol_table, base_addr);
