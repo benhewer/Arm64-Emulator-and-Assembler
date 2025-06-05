@@ -61,7 +61,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
             }
             break;
 
-        case token_is_reg:
+        case token_is_reg: ;
                 // register offset
                 // xm is the offset
                 u16 xm = extract_reg(check_token.value.reg);
@@ -77,7 +77,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
 }
 
 
-u32 parse_singledt(Node *tokens, Strmap *symbol_table, int base_addr) {
+u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     Single_DT instr;
     int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
     

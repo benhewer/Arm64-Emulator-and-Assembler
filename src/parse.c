@@ -5,6 +5,7 @@
 #include "parse/dp_reg.h"
 #include "parse/dp_imm.h"
 #include "parse/load_lit.h"
+#include "parse/single_dt.h"
 #include "parse_map.h"
 
 u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
@@ -33,7 +34,7 @@ u32 parse_sdt_ll(Node *tokens, Strmap *symbol_table, int base_addr) {
     if (operand_type == token_is_label || operand_type == token_is_int_literal) {
         return parse_load_lit(tokens, symbol_table, base_addr);
     } else {
-        // return parse_single_dt(tokens, symbol_table, base_addr);
+        return parse_single_dt(tokens, symbol_table, base_addr);
     }
 
     return 0;

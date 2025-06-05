@@ -10,4 +10,4 @@
 #define STORE 0
 
 u8 extract_reg(char *reg);
-u32 parse_singledt(Node* tokens, Strmap *symbol_table, int base_addr);
+u32 parse_single_dt(Node* tokens, Strmap *symbol_table, int base_addr);
