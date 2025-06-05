@@ -54,7 +54,7 @@ static void decode_exec(u32 fetched, Program_State *prg) {
       };
       assert(fetched == assemble_single_dt(instr));
 
-      exe_single_dt_instr(prg, instr);
+      exec_single_dt(prg, instr);
     } else {
       Load_Lit instr = {
         extract_bits(fetched, LL_SF_START, LL_SF_END),
