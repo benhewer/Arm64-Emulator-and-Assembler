@@ -101,16 +101,22 @@ static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_T
     dp_imm_instr->opc = opc;
     dp_imm_instr->rd = dest_reg_idx;
 
-    // the source reg will be stored in second index of tokens
-    int src_reg_idx = read_reg_num(linkedlist_get(tokens, 2).value.reg);
-    Node* operand_token = tokens->next->next->next;
+    int src_reg_idx;
+    Node* operand_token;
 
     switch (instr_type) {
         case arithmetic:
+            // the source reg will be stored in second index of tokens
+            src_reg_idx = read_reg_num(linkedlist_get(tokens, 2).value.reg);
+            operand_token = tokens->next->next->next;
+
             dp_imm_instr->opi = 0x2;
             dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
             break;
         case wide_move:
+            // the operand will be stored in tokens second index
+            operand_token = tokens->next->next;
+
             dp_imm_instr->opi = 0x5;
             dp_imm_instr->operand = get_wide_move_operand(operand_token);
             break;
