@@ -11,6 +11,7 @@
 #define SHIFT_LSL 0x0
 #define SHIFT_LSR 0x1
 #define SHIFT_ASR 0x2
+#define SHIFT_ROR 0x3
 
 #define LOGIC_AND 0x0
 #define LOGIC_BIC 0x1
@@ -23,8 +24,4 @@
 
 #define OPR_MULTIPLY 0x8
 
-void arith_exec(Program_State *prg, DP_Reg instr, i64 op2);
-void logical_exec(Program_State *prg, DP_Reg instr, i64 op2);
-void multiply_exec(Program_State *prg, DP_Reg instr);
 void exec_dp_reg(Program_State *prg, DP_Reg instr);
-void add_reg(DP_Reg instr, i64 source, i64 operand, u8 opc, Program_State *prg);
