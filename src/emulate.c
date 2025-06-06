@@ -13,17 +13,20 @@
 #include "instructions/load_lit.h"
 #include "instructions/branch.h"
 
+
+// Decodes the fetched instructions and executes it based on the operation type
 static void decode_exec(u32 fetched, Program_State *prg) {
   u8 op0 = extract_bits(fetched, OP0_START, OP0_END);
-  if ((op0 >> 1) == DP_IMM) {
 
+  if ((op0 >> 1) == DP_IMM) {
     DP_Imm instr = {
       .sf = extract_bits(fetched, DP_SF_START, DP_SF_END),
       .opc = extract_bits(fetched, OPC_START, OPC_END),
       .opi = extract_bits(fetched, OPI_START, OPI_END),
-      .operand = extract_bits(fetched, DP_IMM_OPERAND_START, DP_IMM_OPERAND_END),
+      .operand = (i32) extract_bits(fetched, DP_IMM_OPERAND_START, DP_IMM_OPERAND_END),
       .rd = extract_bits(fetched, RD_START, RD_END)
     };
+
     assert(fetched == assemble_dp_imm(instr));
     exec_dp_imm(instr, prg);
   } else if (extract_bits(op0, 0, 2) == DP_REG) {
@@ -33,17 +36,16 @@ static void decode_exec(u32 fetched, Program_State *prg) {
       .M = extract_bits(fetched, M_START, M_END),
       .opr = extract_bits(fetched, OPR_START, OPR_END),
       .rm = extract_bits(fetched, RM_START, RM_END),
-      .operand = extract_bits(fetched, DP_REG_OPERAND_START, DP_REG_OPERAND_END),
+      .operand = (i8) extract_bits(fetched, DP_REG_OPERAND_START, DP_REG_OPERAND_END),
       .rn = extract_bits(fetched, RN_START, RN_END),
       .rd = extract_bits(fetched, RD_START, RD_END)
     };
+
     assert(fetched == assemble_dp_reg(instr));
-
     exec_dp_reg(prg, instr);
-
   } else if (!extract_bits(op0, 0, 0) && extract_bits(op0, 2, 2)) {
     // single and load literal here
-    if (fetched >> 31) {
+    if (extract_bits(fetched, 31, 31)) {
       Single_DT instr = {
         .sf = extract_bits(fetched, SDT_SF_START, SDT_SF_END),
         .U = extract_bits(fetched, U_START, U_END),
@@ -52,8 +54,8 @@ static void decode_exec(u32 fetched, Program_State *prg) {
         .xn = extract_bits(fetched, XN_START, XN_END),
         .rt = extract_bits(fetched, RT_START, RT_END)
       };
-      assert(fetched == assemble_single_dt(instr));
 
+      assert(fetched == assemble_single_dt(instr));
       exec_single_dt(prg, instr);
     } else {
       Load_Lit instr = {
@@ -61,23 +63,24 @@ static void decode_exec(u32 fetched, Program_State *prg) {
         .simm19 = (i32) extract_bits(fetched, SIMM19_START, SIMM19_END),
         .rt = extract_bits(fetched, RT_START, RT_END)
       };
+
       assert(fetched == assemble_load_lit(instr));
       exec_load_lit(prg, instr);
     }
   } else if (op0 >> 1 == BRANCHES) {
     // branches
-      Branch instr = {
-        .flag = extract_bits(fetched, BRANCH_FLAG_START,BRANCH_FLAG_END),
-        .operand = (i32) extract_bits(fetched,  BRANCH_OPERAND_START, BRANCH_OPERAND_END)
-      };
-      assert(fetched == assemble_branch(instr));
-      exec_branch(prg, instr);
+    Branch instr = {
+      .flag = extract_bits(fetched, BRANCH_FLAG_START,BRANCH_FLAG_END),
+      .operand = (i32) extract_bits(fetched,  BRANCH_OPERAND_START, BRANCH_OPERAND_END)
+    };
+    assert(fetched == assemble_branch(instr));
+    exec_branch(prg, instr);
   } else {
     // Error ...
   }
 }
 
-
+// Initialises the program, loads the binary and executes it
 int main(int argc, char **argv) {
   FILE *output_stream;
 
