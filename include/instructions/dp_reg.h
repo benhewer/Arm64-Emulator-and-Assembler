@@ -1,5 +1,5 @@
-#include "../emulate.h"
-#include "../instruction_groups.h"
+#include "emulate.h"
+#include "instruction_groups.h"
 
 #define extract_shift(N) (N >> 1) & 3
 

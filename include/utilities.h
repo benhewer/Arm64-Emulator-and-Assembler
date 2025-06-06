@@ -1,5 +1,3 @@
-#pragma once
-
 #include <stdio.h>
 #include "defs.h"
 #include "emulate.h"

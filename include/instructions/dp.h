@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../defs.h"
-#include "../emulate.h"
+#include "defs.h"
+#include "emulate.h"
 #include <stdbool.h>
 
 typedef struct {

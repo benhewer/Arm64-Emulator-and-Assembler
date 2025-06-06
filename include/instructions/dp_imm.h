@@ -1,6 +1,6 @@
-#include "../instruction_groups.h"
-#include "../emulate.h"
-#include "dp.h"
+#include "instruction_groups.h"
+#include "emulate.h"
+#include "instructions/dp.h"
 
 #define DP_IMM_ARITHMETIC 0x2
 #define DP_IMM_WIDE_MOVE 0x5

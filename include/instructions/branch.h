@@ -1,5 +1,5 @@
-#include "../instruction_groups.h"
-#include "../utilities.h"
+#include "instruction_groups.h"
+#include "utilities.h"
 
 #define BRANCH_UNCONDITIONAL 0
 #define BRANCH_REGISTER 3

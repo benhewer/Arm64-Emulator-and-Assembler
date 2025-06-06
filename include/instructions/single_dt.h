@@ -1,5 +1,5 @@
-#include "../instruction_groups.h"
-#include "../emulate.h"
+#include "instruction_groups.h"
+#include "emulate.h"
 
 #define ADDR_MODE_POST_INDEX 0x1
 #define ADDR_MODE_REG 0x2

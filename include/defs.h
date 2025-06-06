@@ -1,5 +1,3 @@
-#pragma once
-
 #include <stdint.h>
 
 #define ZERO_REG_ENC 0x1F
