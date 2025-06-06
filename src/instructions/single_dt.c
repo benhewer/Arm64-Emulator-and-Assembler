@@ -4,6 +4,7 @@
 #include "utilities.h"
 #include "instructions/single_dt.h"
 
+// Loads data from memory into a register, handles 32-bit and 64-bit loads depending on the sf flag
 static void load(Single_DT instr, Program_State *prg, int addr) {
     u64 val = fetch_word(prg, addr);
 
@@ -14,6 +15,7 @@ static void load(Single_DT instr, Program_State *prg, int addr) {
     write_reg(prg->registers, instr.rt, val, instr.sf);
 }
 
+// Stores data from a register into memory, handles 32-bit and 64-bit stores depending on the sf flag
 static void store(Single_DT instr, Program_State *prg, Register rt, int addr) {
     write_word(prg, addr, rt.w);
 

@@ -41,10 +41,19 @@ typedef struct {
     i32 operand : 26;
 } Branch;
 
+// Assembles a branch instruction into a 32-bit binary value
 u32 assemble_branch(Branch instr);
+
+// Assembles a load-literal instruction into a 32-bit binary value
 u32 assemble_load_lit(Load_Lit instr);
+
+// Assembles a single data transfer instruction into a 32-bit binary value
 u32 assemble_single_dt(Single_DT instr);
+
+// Assembles a data processing (register) instruction into a 32-bit binary value
 u32 assemble_dp_reg(DP_Reg instr);
+
+// Assembles a data processing (immediate) instruction into a 32-bit binary value
 u32 assemble_dp_imm(DP_Imm instr);
 
 #define DP_IMM       4

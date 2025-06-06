@@ -3,6 +3,7 @@
 #include "utilities.h"
 #include "parse/branch.h"
 
+// This function handles conditional branching based on flags stored in the program state
 static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
     u8 z = prg->pstate.zero_cond; 
     u8 n = prg->pstate.neg_cond;
@@ -92,4 +93,3 @@ void exec_branch(Program_State* prg, Branch branch) {
             break;
     }
 }
-

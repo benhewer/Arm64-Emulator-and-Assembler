@@ -70,10 +70,6 @@ static void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* pr
     }
 }
 
-
-
-// Determines the type of DP_Imm instruction, then
-// emulates its execution by updating the program state
 void exec_dp_imm(DP_Imm instr, Program_State *prg) {
     // OPTIONAL TODO: 11111 sometimes encodes stack pointer
     switch (instr.opi) {

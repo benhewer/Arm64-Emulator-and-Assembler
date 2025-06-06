@@ -1,7 +1,5 @@
-#include "../defs.h"
 #include "../emulate.h"
 #include "../instruction_groups.h"
-#include "../utilities.h"
 
 #define extract_shift(N) (N >> 1) & 3
 
@@ -21,4 +19,5 @@
 
 #define OPR_MULTIPLY 0x8
 
+// Executes a data processing (register) instruction, updating the program state accordingly
 void exec_dp_reg(Program_State *prg, DP_Reg instr);

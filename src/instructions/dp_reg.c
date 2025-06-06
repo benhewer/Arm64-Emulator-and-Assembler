@@ -5,6 +5,7 @@
 #include "instructions/dp_reg.h"
 #include "instructions/dp.h"
 
+// Performs the shift operation on a value m based on the specified shift type and operand
 static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     // safely truncates m if read mode is 32 bit, prevents an LSR sign-extending negative number
     u64 m_trunc = sf == 0 ? (u32) m : (u64) m;
@@ -22,12 +23,14 @@ static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
     return m;
 }
 
+// Executes addition on two operands: one from a register (Rn) and op2, which is computed via the shift operation
 static void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
     // get the n-value for aritmetic execution
     i64 source = read_reg(&prg->registers[instr.rn], instr.sf);
     dp_add(source, op2, instr.rd, instr.sf, instr.opc, prg);
 }
 
+// Handles logical operations (AND, OR, XOR, etc.) based on the opcode and operand values
 static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     // acquire value in Rn register
     Register* n = &prg->registers[instr.rn];
@@ -76,6 +79,7 @@ static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     }
 }
 
+// Executes a multiply operation between two registers
 static void multiply_exec(Program_State* prg, DP_Reg instr) {
     // extract value of x-bit
     u8 x = instr.operand >> 5;
@@ -100,8 +104,6 @@ static void multiply_exec(Program_State* prg, DP_Reg instr) {
 }
 
 
-// Modifies a program state by executing the given DP_Reg instr
-// Usage: exec_dp_reg( program_state, dp_reg_instruction )
 void exec_dp_reg(Program_State* prg, DP_Reg instr) {
     Register* m = &prg->registers[instr.rm];
 

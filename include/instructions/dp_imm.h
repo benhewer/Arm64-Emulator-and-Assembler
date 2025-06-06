@@ -15,4 +15,5 @@ typedef struct {
     u16 imm16 : 16;
 } Wide_Move_Op;
 
+// Executes a data processing (immediate) instruction, updating the program state accordingly
 void exec_dp_imm(DP_Imm instr, Program_State *prg);
