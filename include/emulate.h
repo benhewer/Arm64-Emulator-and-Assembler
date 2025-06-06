@@ -1,4 +1,5 @@
-#pragma once
+#ifndef EMULATE_H
+#define EMULATE_H
 
 #include "defs.h"
 
@@ -26,3 +27,5 @@ typedef struct {
   PSTATE_Reg pstate;
   u8 memory[MEM_SIZE];
 } Program_State;
+
+#endif

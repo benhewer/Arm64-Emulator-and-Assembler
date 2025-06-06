@@ -1,4 +1,5 @@
-#pragma once
+#ifndef INSTRUCTION_GROUPS_H
+#define INSTRUCTION_GROUPS_H
 
 #include "defs.h"
 
@@ -108,3 +109,5 @@ u32 assemble_dp_imm(DP_Imm instr);
 
 #define BRANCH_FLAG_START           30
 #define BRANCH_FLAG_END             31
+
+#endif
