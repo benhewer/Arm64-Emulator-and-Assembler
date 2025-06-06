@@ -1,30 +1,58 @@
-\documentclass[11pt]{article}
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
 
-\usepackage{fullpage}
+\title{Interim Checkpoint}
+\author{Authors: Ashrith Agastyaraju, Ben Hewer, Finley Denton, Shoham Deb}
+\date{June 2025}
 
 \begin{document}
 
-\title{ARM Checkpoint... }
-\author{TODO}
-
 \maketitle
 
-\section{Group Organisation}
+\section{Splitting of tasks and team coordination}
+% \textbf{Statement on how you have split the work between group members and how you are coordinating
+% your work.}
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+\text{Our main method of coordination between tasks has been by working in separate branches. At the start, each of us had their own branch, where each branch worked on implementing a specific feature. Once a feature was fully implemented, we created a merge request to add the code from the branch to the master branch. To alleviate merge conflicts, we assigned an independent reviewer ito check the quality of code, so that faulty code was not merged. }
 
-\section{Implementation Strategies}
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+
+
+\text{This allowed for us to work on the task efficiently, whilst ensuring that our codebase did not get cluttered with faulty code. With the implementation of harder features, we effectively use pair programming to ensure that we did not miss out any points in the specification (for example in \texttt{branch.c}). We also used pair programming to debug our code more effectively. An example of this was to fix sign extension errors (in the \texttt{dp\_reg.c}) or casting to a \textit{i64} instead of a \textit{u64} (in \texttt{load\_lit.c}). }
+
+\text{The main way we ensured team coordination was by coming into Labs physically every single weekday. This ensured that our debugging was efficient as we were doing it in person. Almost all of our work was done in person, which meant that we could split our tasks much more effectively and communicate easily. }
+
+
+\section{Reflection on group dynamics}
+% \textbf{Discussion on how well you think the group is working and how you imagine it might need to change
+% for the later tasks.}
+\text{
+We would say our group worked effectively in working through the emulator task. We identified which pairs worked better within pair programming (Finley with Shoham and Ashrith with Ben) which enabled us to work on coding up the instructions much better. These group dynamics were how we managed to finish the emulator swiftly and efficiently. 
+}
+
+\text{The only changes we anticipate might happen is more independent working across branches, and less pair programming. Since we already have experience over the pitfalls with implementing the emulator, we are more aware of the individual mistakes that are likely to happen. Hence, we anticipate that pair programming will be used exclusively for debugging our code during the testing phase. 
+}
+\section{Structure of our emulator}
+% \textbf{How you have structured your emulator, and what bits you think you will be able to reuse for the
+% assembler.}
+
+
+\text{Our file structure for the emulator consisted of \texttt{emulate.c} which contained reading the binary file one instruction at a time (storing the program state) then calling the \texttt{decode\_exec} function, which identifies the instruction type, and dispatches it to corresponding executor function, which each had their own \texttt{.c} file. Auxillary functions that are used across the project are stored in the \texttt{utilities.c} file. We also had a folder \textit{instructions} for storing the different instruction handling files namely: \texttt{dp\_imm.c}, \texttt{dp\_reg.c}, \texttt{dp.c} (for storing the common parts of the previous two), \texttt{load\_lit.c} and \texttt{single\_dt.c}. 
+We also had the \texttt{instruction\_groups.h} that stored the structs for the various instructions, and the \texttt{defs.h} file for storing the common datatype typedefs from \texttt{i8} to \texttt{i64}. The instruction types were stored as \texttt{typedef struct} to ensure we could store the instructions as their own "type". We also had structs for important groups such as for the program state and the condition flags as well as a union for the \texttt{Register}. 
+
+\text{At first, we had our code as just \texttt{.c} files. Whilst merging, this led to duplication of \texttt{#include} whenever we ended up merging our branches. We realised this and added \texttt{.h} files for each \texttt{.c} file, in the \texttt{include} folder. We encountered problems with nested-inclusion so we used include guards, by using \texttt{\#ifndef \_\_UNIQUE\_SYMBOL\_\_}, \texttt{\#define \_\_UNIQUE\_SYMBOL\_\_} and \texttt{\#endif}, which prevents header files from being included more than once. This alleviated code duplication and avoided name clashes.}
+
+
+\text{We anticipate that we can reuse the file reading logic again with a slight tweak of reading assembly instead of binary. We also anticipate that we will use the utilities for instructions like \texttt{instruction\_groups.h} to be used again during the parsing process.
+}
+
+\section{Discussion on implementation}
+% \textbf{A discussion on implementation tasks that you think you will find difficult or challenging later on, and how you are working to mitigate these.}
+
+\text{
+One of the difficulties that we faced during the Emulator was the debugging phase. During the testing phase, we realised that our utility functions were untested and hence incorrect. Whilst we imagine we may face difficulty with our testing, we have also realised the importance of independently testing our utility functions. Through this, we have learnt that utility functions should be written by multiple people rather than just one person. By doing this, we increase the number of people that check each of the utility functions and hence make debugging easier. We anticipate that we will utilise this approach in building our assembler. When debugging the emulator, we ensured that we had no crashes before testing (timeouts), before checking for logical errors.}
+
+\text{Other implementation tasks we may find challenging include the implementation of the symbol table- which could be implemented as either a standard array, or as a binary search tree. However, we hope that our debugging phase will be shorter in the assembler from the lessons we have learnt.
+}
 
 \end{document}
