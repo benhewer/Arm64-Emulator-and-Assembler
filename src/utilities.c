@@ -75,7 +75,6 @@ void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
     }
 }
 
-
 uint64_t extract_bits(uint64_t bits, int start, int end) {
   int width = end - start + 1;
   uint64_t mask = (width == 64) ? ~0ULL : ((1ULL << width) - 1);

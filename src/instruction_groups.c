@@ -1,14 +1,15 @@
 #include "instruction_groups.h"
-#include "instructions/branch.h"
 #include "defs.h"
 #include "utilities.h"
 
+// Assembles a branch instruction into a 32-bit binary value
 u32 assemble_branch(Branch instr) {
     return place(instr.flag, BRANCH_FLAG_START, BRANCH_FLAG_END)
          | place(0x5, 26, 29)
          | place(instr.operand, 0, 26);
 }
 
+// Assembles a load-literal instruction into a 32-bit binary value
 u32 assemble_load_lit(Load_Lit instr) {
     return place(0, 31, 31)
          | place(instr.sf, LL_SF_START, LL_SF_END)
@@ -17,6 +18,7 @@ u32 assemble_load_lit(Load_Lit instr) {
          | place(instr.rt, RT_START, RT_END);
 }
 
+// Assembles a single data transfer instruction into a 32-bit binary value
 u32 assemble_single_dt(Single_DT instr) {
     return place(1, 31, 31)
          | place(instr.sf, SDT_SF_START, SDT_SF_END)
@@ -29,6 +31,7 @@ u32 assemble_single_dt(Single_DT instr) {
          | place(instr.rt, RT_START, RT_END);
 }
 
+// Assembles a data processing (register) instruction into a 32-bit binary value
 u32 assemble_dp_reg(DP_Reg instr) {
     return place(instr.sf, DP_SF_START, DP_SF_END)
          | place(instr.opc, OPC_START, OPC_END)
@@ -41,6 +44,7 @@ u32 assemble_dp_reg(DP_Reg instr) {
          | place(instr.rd, RD_START, RD_END);
 }
 
+// Assembles a data processing (immediate) instruction into a 32-bit binary value
 u32 assemble_dp_imm(DP_Imm instr) {
     return place(instr.sf, DP_SF_START, DP_SF_END)
          | place(instr.opc, OPC_START, OPC_END)
