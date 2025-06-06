@@ -1,5 +1,4 @@
 #include "../instruction_groups.h"
-#include "../utilities.h"
 #include "../emulate.h"
 #include "dp.h"
 
@@ -11,8 +10,8 @@
 #define OPC_MOVK 0x3
 
 typedef struct {
-    u8 hw     : 2;
-    u16 imm16 : 16;
+  u8 hw     : 2;
+  u16 imm16 : 16;
 } Wide_Move_Op;
 
 // Executes a data processing (immediate) instruction, updating the program state accordingly

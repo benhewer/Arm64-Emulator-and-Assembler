@@ -13,7 +13,6 @@
 #include "instructions/load_lit.h"
 #include "instructions/branch.h"
 
-
 // Decodes the fetched instructions and executes it based on the operation type
 static void decode_exec(u32 fetched, Program_State *prg) {
   u8 op0 = extract_bits(fetched, OP0_START, OP0_END);

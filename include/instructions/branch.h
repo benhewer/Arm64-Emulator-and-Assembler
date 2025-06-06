@@ -1,5 +1,4 @@
 #include "../instruction_groups.h"
-#include "../defs.h"
 #include "../utilities.h"
 
 #define BRANCH_UNCONDITIONAL 0

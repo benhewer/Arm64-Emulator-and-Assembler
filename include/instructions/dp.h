@@ -2,13 +2,12 @@
 
 #include "../defs.h"
 #include "../emulate.h"
-#include "../instruction_groups.h"
 #include <stdbool.h>
 
 typedef struct {
-    u8 sh     : 1;
-    u16 imm12 : 12;
-    u16 rn    : 5;
+  u8 sh     : 1;
+  u16 imm12 : 12;
+  u16 rn    : 5;
 } Arithmetic_Op;
 
 // Parses the operand and returns an Arithmetic Operation structure
