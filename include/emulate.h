@@ -22,7 +22,7 @@ typedef struct {
 
 typedef struct {
   Register registers[NUM_GEN_REGISTERS];
-  u64 program_counter;
+  int program_counter;
   PSTATE_Reg pstate;
   u8 memory[MEM_SIZE];
 } Program_State;

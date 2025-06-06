@@ -31,7 +31,7 @@ void printState(Program_State *program_state, FILE *output_stream) {
     fprintf(output_stream, "X%02d\t=\t%016lx\n", i, program_state->registers[i].x);
   }
 
-  fprintf(output_stream, "PC\t=\t%016lx\n", program_state->program_counter);
+  fprintf(output_stream, "PC\t=\t%016x\n", program_state->program_counter);
 
   fprintf(output_stream, "PSTATE\t:\t");
   fprintf(output_stream, program_state->pstate.neg_cond ? "N" : "-");
@@ -42,7 +42,7 @@ void printState(Program_State *program_state, FILE *output_stream) {
   fprintf(output_stream, "\nNon-zero memory:\n");
 
   for (int addr = 0; addr < MEM_SIZE; addr += WORD_SIZE) {
-    int value = fetch_word(program_state, addr);
+    u32 value = fetch_word(program_state, addr);
 
     if (value) {
       fprintf(output_stream, "0x%08x: %08x\n", addr, value);

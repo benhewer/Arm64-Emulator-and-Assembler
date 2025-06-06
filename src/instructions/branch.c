@@ -7,7 +7,7 @@ static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
     u8 z = prg->pstate.zero_cond; 
     u8 n = prg->pstate.neg_cond;
     u8 v = prg->pstate.overflow_cond;
-    u64 *pc = &prg->program_counter;
+    int *pc = &prg->program_counter;
 
     switch (cond) {
         case BRANCH_EQ:

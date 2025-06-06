@@ -1,4 +1,3 @@
-#include <assert.h>
 #include "defs.h"
 #include "token.h"
 #include "map.h"
