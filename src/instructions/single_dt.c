@@ -50,8 +50,8 @@ void exec_single_dt(Program_State *prg, Single_DT instr) {
       addr += simm9;
       break;
     default:
+      printerr("Unknown addressing mode");
       break;
-      // Error ..
   }
 
   // unsigned offset
@@ -59,8 +59,6 @@ void exec_single_dt(Program_State *prg, Single_DT instr) {
   if (instr.U) {
     u16 uoffset = instr.offset * (instr.sf ? 8 : 4);
     addr += uoffset;
-  } else {
-    // Error ...
   }
 
   if (instr.L) {

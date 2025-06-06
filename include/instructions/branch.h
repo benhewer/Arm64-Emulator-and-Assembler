@@ -14,4 +14,4 @@
 #define BRANCH_AL 0xE
 
 // Executes a branch instruction, updating the program state accordingly
-void exec_branch(Program_State* prg, Branch branch);
+void exec_branch(Program_State *prg, Branch branch);

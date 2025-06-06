@@ -7,7 +7,7 @@
 // performs a mov operation by writing the operand to
 // the destination register, and setting the top bits to
 // 0 if 32 bit registers are used
-static void mov(DP_Imm instr, i64 operand, u8 sf, Program_State* prg) {
+static void mov(DP_Imm instr, i64 operand, u8 sf, Program_State *prg) {
   Register *rdest = &prg->registers[instr.rd];
   // rdest <- operand;
   write_reg(prg->registers, instr.rd, operand, sf);
@@ -46,7 +46,7 @@ static void exe_arithmetic_instr(DP_Imm instr, Arithmetic_Op op, Program_State *
 // Emulates execution of wide move instruction,
 // and updates program state accordingly by calling the mov
 // function with parameters depending on the opcode
-static void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* prg) {
+static void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State *prg) {
   Register *rdest = &prg->registers[instr.rd];
   i64 operand = ((i64) op.imm16) << (op.hw * 16);
   u64 mask = ~(0xFFFFL << (op.hw * 16));
@@ -63,8 +63,7 @@ static void exe_wide_move_instr(DP_Imm instr, Wide_Move_Op op, Program_State* pr
       mov(instr, ((read_reg(rdest, sf)) & mask) | operand, sf, prg);
       break;
     default:
-      // invalid instruction
-      // TODO: throw error
+      printerr("Unknown wide move instruction");
       break;
   }
 }
@@ -80,6 +79,7 @@ void exec_dp_imm(DP_Imm instr, Program_State *prg) {
       break;
     default:
       // invalid instruction
+      printerr("Unknown DP_IMM instruction");
       // TODO: throw error
       break;
   }

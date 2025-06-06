@@ -18,6 +18,8 @@ static i64 shift_val(int shift, i64 m, i8 operand, int sf) {
       return m_trunc >> operand;
     case SHIFT_ASR:
       return m >> operand;
+    default:
+      printerr("Unknown shift type");
   }
   // ignores the ROR (0b11) case, as this is only valid for logical instructions
   return m;
@@ -31,7 +33,7 @@ static void arith_exec(Program_State *prg, DP_Reg instr, i64 op2) {
 }
 
 // Handles logical operations (AND, OR, XOR, etc.) based on the opcode and operand values
-static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
+static void logical_exec(Program_State *prg, DP_Reg instr, i64 op2) {
   // acquire value in Rn register
   Register *n = &prg->registers[instr.rn];
   i64 n_val = read_reg(n, instr.sf);
@@ -65,6 +67,8 @@ static void logical_exec(Program_State* prg, DP_Reg instr, i64 op2) {
     case LOGIC_BICS:
       result = n_val & ~op2;
       break;
+    default:
+      printerr("Unknown logical operation");
   }
 
   // write the operation result to the rd register
@@ -99,7 +103,7 @@ static void multiply_exec(Program_State* prg, DP_Reg instr) {
   write_reg(prg->registers, instr.rd, read_reg(&prg->registers[ra], instr.sf) + product, instr.sf);
 }
 
-void exec_dp_reg(Program_State* prg, DP_Reg instr) {
+void exec_dp_reg(Program_State *prg, DP_Reg instr) {
   Register *m = &prg->registers[instr.rm];
 
   // get the code for the shift type
@@ -127,16 +131,14 @@ void exec_dp_reg(Program_State* prg, DP_Reg instr) {
 
       logical_exec(prg, instr, op2);
     } else {
-      // Error...
       // Invalid opr code, instruction type does not exist
+      printerr("Unknown instruction, opr code is not valid");
     }
   } else {
     if (instr.opr == OPR_MULTIPLY) {
-      // the instruction is a multiple-type instruction
       multiply_exec(prg, instr);
     } else {
-      // Invalid opr code, instruction type does not exist
-      // Error...
+      printerr("Unknown instruction, opr code is not valid");
     }
   }
 }

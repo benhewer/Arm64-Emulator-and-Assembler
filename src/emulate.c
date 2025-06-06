@@ -75,7 +75,7 @@ static void decode_exec(u32 fetched, Program_State *prg) {
     assert(fetched == assemble_branch(instr));
     exec_branch(prg, instr);
   } else {
-    // Error ...
+    printerr("Unknown instruction group");
   }
 }
 

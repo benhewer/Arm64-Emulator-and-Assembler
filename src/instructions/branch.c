@@ -52,7 +52,7 @@ static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
       break;
 
     default:
-      // Error ...
+      printerr("Unrecognised branch condition");
       break;
   }
 }
@@ -89,7 +89,7 @@ void exec_branch(Program_State *prg, Branch branch) {
       break;
 
     default:
-        //error
+        printerr("Unrecognised branch flag");
         break;
   }
 }

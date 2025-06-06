@@ -88,7 +88,6 @@ void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
   int sign = extract_bits(result, bit_pos, bit_pos);
   // set N and Z flags
   prg->pstate.neg_cond = sign;
-
   prg->pstate.zero_cond = extract_bits(result, 0, bit_pos) == 0;
 }
 
