@@ -59,6 +59,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
         case token_is_reg: ;
                 // register offset
                 // xm is the offset
+                instr->U = 0;
                 u16 xm = extract_reg(check_token.value.reg);
                 u16 offset = (xm << 6) | 0x81a;
                 instr->offset = offset;
