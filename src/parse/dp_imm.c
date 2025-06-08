@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "instruction_groups.h"
 #include "utilities.h"
 #include "mnemonics.h"
