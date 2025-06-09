@@ -32,7 +32,6 @@ Strmap *build_instruction_tree() {
     tree = strmap_add(tree, "mul", MUL);
     tree = strmap_add(tree, "mneg", MNEG);
     tree = strmap_add(tree, "b", B);
-    tree = strmap_add(tree, "beq", BEQ);
     tree = strmap_add(tree, "br", BR);
     tree = strmap_add(tree, "str", STR);
     tree = strmap_add(tree, "ldr", LDR);
@@ -40,6 +39,7 @@ Strmap *build_instruction_tree() {
     tree = strmap_add(tree, "asr", ASR);
     tree = strmap_add(tree, "ror", ROR);
     tree = strmap_add(tree, "lsl", LSL);
+    tree = strmap_add(tree, "b.eq", BEQ);
     tree = strmap_add(tree, "b.ne", BNE);
     tree = strmap_add(tree, "b.ge", BGE);
     tree = strmap_add(tree, "b.lt", BLT);
