@@ -75,6 +75,11 @@ Token word_to_token(char* word, Strmap* mnemonic_tree) {
         char* directive = word + 1;
         return make_directive(directive);
     }
+    // if word is int_literal (directive number)
+    if (isdigit(word[0])) {
+        int_literal = strtol(word, NULL, 0);
+        return make_int_literal(int_literal);
+    }
     // if word is int_literal (immediate)
     if (word[0] == '#') {
         char* number = word + 1;
