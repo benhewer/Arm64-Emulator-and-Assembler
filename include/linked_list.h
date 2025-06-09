@@ -13,4 +13,5 @@ typedef struct Node {
 Node *linkedlist_add(Node *node, Token new);
 Token linkedlist_get(Node *node, int index);
 Node *linkedlist_advance(Node *node);
+size_t linkedlist_len(Node *node);
 void linkedlist_free(Node *node);

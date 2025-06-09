@@ -46,6 +46,17 @@ Node *linkedlist_advance(Node *node) {
     return node->next;
 }
 
+size_t linkedlist_len(Node *node) {
+    size_t len = 0;
+
+    while (node != NULL) {
+        len++;
+        node = node->next;
+    }
+
+    return len;
+}
+
 void linkedlist_free(Node *node) {
     Node *cur = node;
     Node *next;
