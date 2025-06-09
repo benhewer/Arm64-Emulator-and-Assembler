@@ -161,7 +161,7 @@ static u32 get_wide_move_operand(Node* tokens) {
     // by default, (e.g. if no shift token) hw is 0
     u8 hw = 0;
     // imm16 will be stored in token 2 containing int literal
-    u8 imm16 = linkedlist_get(tokens, 0).value.int_literal;
+    u16 imm16 = linkedlist_get(tokens, 0).value.int_literal;
 
     if (shift_type_token != NULL) {
         Token shift_value_token = shift_type_token->next->token;
