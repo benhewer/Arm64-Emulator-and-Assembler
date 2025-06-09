@@ -10,6 +10,9 @@
 #include "defs.h"
 
 static int read_reg_num(char *reg_name) {
+    if (strcmp(reg_name, "xzr") == 0) {
+        return ZERO_REG_ENC;
+    }
     return (atoi(reg_name + 1));
 }
 
@@ -107,7 +110,7 @@ u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
 
     // easier to set to 0 here, then set to 1 if its a multiply type instr
     dp_reg_instr.M = 0;
-
+    printf("%d\n", tokens->token.value.mnemonic);
     switch (tokens->token.value.mnemonic) {
 
     // MULTIPLY
