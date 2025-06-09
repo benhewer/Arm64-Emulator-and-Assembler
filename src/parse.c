@@ -13,12 +13,24 @@ u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
 
     // just deals with [add|sub][s]
 
-    Token reg_or_imm = linkedlist_get(tokens, linkedlist_len(tokens) - 1);
+    Token reg_or_imm;
+
+    switch (linkedlist_len(tokens)) {
+        case 3:
+        case 5:
+            reg_or_imm = linkedlist_get(tokens, 2);
+            break;
+        default:
+            reg_or_imm = linkedlist_get(tokens, 3);
+    }
+
 
     if (reg_or_imm.type == token_is_reg) {
         return parse_dp_reg(tokens, symbol_table, 0);
     } else if (reg_or_imm.type == token_is_int_literal) {
         return parse_dp_imm(tokens, symbol_table, 0);
+    } else {
+
     }
 
     return 0;
