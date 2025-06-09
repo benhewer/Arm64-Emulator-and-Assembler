@@ -32,10 +32,11 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
             }
             else {
                 // post-indexed
+                
                 instr->U      = 0;
                 i16 simm9  = next->token.value.int_literal;
                 u16 offset_calc = (simm9 << 2) | 0x1;
-                instr->offset = offset_calc;    
+                instr->offset = offset_calc & 0x7FF;    
             }
             break;
 
@@ -47,12 +48,13 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 int imm12 = check_token.value.int_literal;
                 instr->offset = imm12 / ((instr->sf==0) ? 4 : 8);
             }
+
             else {
                 // pre indexed (! at the end)
                 instr->U = 0;
                 i16 simm9  = check_token.value.int_literal;
                 u16 offset_calc = (simm9 << 2) | 0x3;
-                instr->offset = offset_calc;   
+                instr->offset = offset_calc & 0x7FF;   
             }
             break;
 
