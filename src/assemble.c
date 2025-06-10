@@ -94,8 +94,6 @@ int main(int argc, char **argv) {
     }
   }
 
-  strmap_dump(symbol_table);
-
   // Second pass
   
   ParseFunc *parse_map = build_parse_map();
@@ -115,7 +113,6 @@ int main(int argc, char **argv) {
     u32 instr = parse(tokens, symbol_table, base_addr, parse_map);
 
     if (tokens->token.type != token_is_label) {
-      printf("instr -> %08X\n", instr);
       fwrite(&instr, sizeof(u32), 1, binary_file);
       base_addr += WORD_SIZE;
     }

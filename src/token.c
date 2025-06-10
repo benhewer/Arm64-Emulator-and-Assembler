@@ -38,19 +38,19 @@ Token make_int_literal(int literal) {
     return t;
 }
 
-Token make_lbrace() {
+Token make_lbrace(void) {
     Token t;
     t.type = token_is_lbrace;
     return t;
 }
 
-Token make_rbrace() {
+Token make_rbrace(void) {
     Token t;
     t.type = token_is_rbrace;
     return t;
 }
 
-Token make_exclmark() {
+Token make_exclmark(void) {
     Token t;
     t.type = token_is_exclmark;
     return t;
