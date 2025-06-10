@@ -1,7 +1,5 @@
 #pragma once
 
-#include <stdio.h>
-#include <string.h>
 #include <assert.h>
 #include "../defs.h"
 #include "../token.h"
