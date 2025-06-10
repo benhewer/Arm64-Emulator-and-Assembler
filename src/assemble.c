@@ -119,15 +119,17 @@ int main(int argc, char **argv) {
       fwrite(&instr, sizeof(u32), 1, binary_file);
       base_addr += WORD_SIZE;
     }
+
+    linkedlist_free(tokens);
   }
 
   fclose(binary_file);
 
-  // free(asm_contents);
-  // strmap_free(mnemonic_tree);
-  // free(parse_map);
-  // strmap_free(symbol_table);
-  // free(tokens_list);
+  free(asm_contents);
+  strmap_free(mnemonic_tree);
+  free(parse_map);
+  strmap_free(symbol_table);
+  free(tokens_list);
 
   return EXIT_SUCCESS;
 }
