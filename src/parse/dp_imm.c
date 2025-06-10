@@ -12,8 +12,6 @@ static void set_neg_negs_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc);
 static void set_dp_imm_instr(DP_Imm* dp_imm_instr, Node* tokens, u8 opc, Instr_Type instr_type);
 static u32 get_arithmetic_operand(Node* tokens, int src_reg_idx);
 static u32 get_wide_move_operand(Node* tokens);
-static int read_reg_num(char *reg_name);
-
 
 u32 parse_dp_imm(Node* tokens, Strmap* map, int unused) {
     DP_Imm dp_imm_instr;
@@ -173,8 +171,4 @@ static u32 get_wide_move_operand(Node* tokens) {
                   place(imm16, 0, 15);
 
     return operand;
-}
-
-static int read_reg_num(char *reg_name) {
-    return (atoi(reg_name + 1));
 }

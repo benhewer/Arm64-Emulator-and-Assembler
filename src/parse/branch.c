@@ -27,7 +27,7 @@ u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr) {
     int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
 
     if (mnemonic == BR) {
-        int reg_index = atoi(linkedlist_advance(tokens)->token.value.reg + 1);
+        int reg_index = read_reg_num(linkedlist_advance(tokens)->token.value.reg);
         u32 operand = place(0x87C0, 10, 25) | place(reg_index, XN_START, XN_END);
         instr.flag = BRANCH_REGISTER;
         instr.operand = operand;
