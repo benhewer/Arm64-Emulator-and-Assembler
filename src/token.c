@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "token.h"
 
 // Functions for constructing different types of Token
@@ -6,7 +7,7 @@
 Token make_reg(char* reg) {
     Token t;
     t.type = token_is_reg;
-    t.value.reg = reg;
+    t.value.reg = strdup(reg);
     return t;
 }
 
@@ -20,14 +21,14 @@ Token make_mnemonic(int mnemonic) {
 Token make_directive(char* directive) {
     Token t;
     t.type = token_is_directive;
-    t.value.directive = directive;
+    t.value.directive = strdup(directive);
     return t;
 }
 
 Token make_label(char* label) {
     Token t;
     t.type = token_is_label;
-    t.value.label = label;
+    t.value.label = strdup(label);
     return t;
 }
 

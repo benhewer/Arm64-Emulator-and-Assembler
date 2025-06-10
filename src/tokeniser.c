@@ -9,7 +9,8 @@
 // PRE: line is correct assembly code
 Node* tokenise(char* line, Strmap* mnemonic_tree) {
     Node* tokens = create_linked_list();
-    char* word = "";
+    char* word = calloc(128, sizeof(char));
+
     while (1) {
         char first = check_char(&line);
         switch(first) {
@@ -22,23 +23,24 @@ Node* tokenise(char* line, Strmap* mnemonic_tree) {
                 if (!STR_NULL(word)) {
                     // if word is reg, mnem, literal, or dir
                     tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
-                    word = "";
+                    strncpy(word, "", 128);
                 }
                 // EXIT POINT OF FUNCTION
                 // when line is empty and the final token
                 // has been added
                 if (first == '\0') {
+                    free(word);
                     return tokens;
                 }
                 break;
             // word is a label
             case ':':
                 tokens = linkedlist_add(tokens, make_label(word));
-                word = "";
+                strncpy(word, "", 128);
                 break;
             case '[':
                 tokens = linkedlist_add(tokens, make_lbrace());
-                word = "";
+                strncpy(word, "", 128);
                 break;
             case ']':
                 // to add word to tokens if there is one built up
@@ -46,15 +48,15 @@ Node* tokenise(char* line, Strmap* mnemonic_tree) {
                     tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
                 }
                 tokens = linkedlist_add(tokens, make_rbrace());
-                word = "";
+                strncpy(word, "", 128);
                 break;
             case '!':
                 tokens = linkedlist_add(tokens, make_exclmark());
-                word = "";
+                strncpy(word, "", 128);
                 break;
             // first is a letter or number to add
             default:
-                word = concat(word, first);
+                concat(word, first);
                 break;
         }
     }
@@ -115,15 +117,11 @@ char check_char(char** str) {
     return to_return;
 }
 
-char* concat(char* str, char ch) {
+void concat(char* str, char ch) {
     size_t length = strlen(str);
     // +1 for 'ch', +1 for '\0'
-    char* new = malloc(length + 2);
     // malloc error
-    if (!new) return NULL;
 
-    strcpy(new, str);
-    new[length] = ch;
-    new[length + 1] = '\0';
-    return new;
+    str[length] = ch;
+    str[length + 1] = '\0';
 }

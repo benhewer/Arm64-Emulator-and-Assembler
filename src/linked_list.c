@@ -63,6 +63,14 @@ void linkedlist_free(Node *node) {
 
     while (cur != NULL) {
         next = cur->next;
+
+        switch(cur->token.type) {
+            case token_is_reg:          free(cur->token.value.reg); break;
+            case token_is_directive:    free(cur->token.value.directive); break;
+            case token_is_label:        free(cur->token.value.label); break;
+            default: ;
+        }
+
         free(cur);
         cur = next;
     }

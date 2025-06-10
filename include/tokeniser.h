@@ -7,4 +7,4 @@
 Node *tokenise(char *line, Strmap *mnemonic_tree);
 Token word_to_token(char *word, Strmap *mnemonic_tree);
 char check_char(char **str);
-char *concat(char *str, char ch);
+void concat(char *str, char ch);
