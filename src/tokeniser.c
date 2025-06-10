@@ -5,6 +5,75 @@
 #include "map.h"
 #include "token.h"
 #include "tokeniser.h"
+#include "utilities.h"
+
+// convert word to token
+static Token word_to_token(char* word, Strmap* mnemonic_tree) {
+    // if word is in the mnemonic_tree i.e. is a mnemonic
+    if (strmap_get(mnemonic_tree, word) != -1) {
+        int mnemonic = strmap_get(mnemonic_tree, word);
+        return make_mnemonic(mnemonic);
+    }
+
+    u32 int_literal;
+
+    // if word is directive
+    if (word[0] == '.') {
+        char* directive = word + 1;
+        return make_directive(directive);
+    }
+    // if word is int_literal (directive number)
+    if (isdigit(word[0])) {
+        int_literal = strtol(word, NULL, 0);
+        return make_int_literal(int_literal);
+    }
+    // if word is int_literal (immediate)
+    if (word[0] == '#') {
+        char* number = word + 1;
+        int_literal = strtol(number, NULL, 0);
+        return make_int_literal(int_literal);
+    // if word is a hexadecimal literal
+    } else if (sscanf(word, "0x%x", &int_literal) == 1) {
+        return make_int_literal(int_literal);
+    }
+    // if word is register
+    if (word[0] == 'w' || word[0] == 'x') {
+        // represents the number of register or letters for
+        // special register like zr or sp
+        char* identifier = word + 1;
+        // if reg is x0..x9, w0..w9
+        if ((strlen(identifier) == 1 && isdigit(identifier[0])) ||
+        (strlen(identifier) == 2 && 
+        // if reg is x10..x99, w10, w99
+            ((isdigit(identifier[0]) && isdigit(identifier[1])) ||
+        // if reg is xsp, xzr, wsp, wzr
+            str_eq(identifier, "sp") || str_eq(identifier, "zr")))) {
+                return make_reg(word);
+            }
+    }
+    // otherwise, must be non-int literal (i.e. label)
+    return make_label(word);
+}
+
+// checks first char and removes from string
+static char check_char(char** str) {
+    char to_return = **str;
+    (*str)++;
+    return to_return;
+}
+
+static char* concat(char* str, char ch) {
+    size_t length = strlen(str);
+    // +1 for 'ch', +1 for '\0'
+    char* new = malloc(length + 2);
+    // malloc error
+    if (!new) return NULL;
+
+    strcpy(new, str);
+    new[length] = ch;
+    new[length + 1] = '\0';
+    return new;
+}
 
 // PRE: line is correct assembly code
 Node* tokenise(char* line, Strmap* mnemonic_tree) {
@@ -58,72 +127,4 @@ Node* tokenise(char* line, Strmap* mnemonic_tree) {
                 break;
         }
     }
-}
-
-// convert word to token
-Token word_to_token(char* word, Strmap* mnemonic_tree) {
-    // if word is in the mnemonic_tree i.e. is a mnemonic
-    if (strmap_get(mnemonic_tree, word) != -1) {
-        int mnemonic = strmap_get(mnemonic_tree, word);
-        return make_mnemonic(mnemonic);
-    }
-
-    u32 int_literal;
-
-    // if word is directive
-    if (word[0] == '.') {
-        char* directive = word + 1;
-        return make_directive(directive);
-    }
-    // if word is int_literal (directive number)
-    if (isdigit(word[0])) {
-        int_literal = strtol(word, NULL, 0);
-        return make_int_literal(int_literal);
-    }
-    // if word is int_literal (immediate)
-    if (word[0] == '#') {
-        char* number = word + 1;
-        int_literal = strtol(number, NULL, 0);
-        return make_int_literal(int_literal);
-    // if word is a hexadecimal literal
-    } else if (sscanf(word, "0x%x", &int_literal) == 1) {
-        return make_int_literal(int_literal);
-    }
-    // if word is register
-    if (word[0] == 'w' || word[0] == 'x') {
-        // represents the number of register or letters for
-        // special register like zr or sp
-        char* identifier = word + 1;
-        // if reg is x0..x9, w0..w9
-        if ((strlen(identifier) == 1 && isdigit(identifier[0])) ||
-        (strlen(identifier) == 2 && 
-        // if reg is x10..x99, w10, w99
-            ((isdigit(identifier[0]) && isdigit(identifier[1])) ||
-        // if reg is xsp, xzr, wsp, wzr
-            STR_EQ(identifier, "sp") || STR_EQ(identifier, "zr")))) {
-                return make_reg(word);
-            }
-    }
-    // otherwise, must be non-int literal (i.e. label)
-    return make_label(word);
-}
-
-// checks first char and removes from string
-char check_char(char** str) {
-    char to_return = **str;
-    (*str)++;
-    return to_return;
-}
-
-char* concat(char* str, char ch) {
-    size_t length = strlen(str);
-    // +1 for 'ch', +1 for '\0'
-    char* new = malloc(length + 2);
-    // malloc error
-    if (!new) return NULL;
-
-    strcpy(new, str);
-    new[length] = ch;
-    new[length + 1] = '\0';
-    return new;
 }
