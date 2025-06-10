@@ -99,7 +99,7 @@ u32 place(i32 n, int start, int end) {
 
 int read_reg_num(char *reg_name) {
     // instances where the zero register is explicitly used must be hard-coded
-    if (strcmp(reg_name, "xzr") == 0 || strcmp(reg_name, "wzr") == 0) {
+    if (str_eq(reg_name, "xzr") || str_eq (reg_name, "wzr")) {
         return ZERO_REG_ENC;
     }
     return (atoi(reg_name + 1));

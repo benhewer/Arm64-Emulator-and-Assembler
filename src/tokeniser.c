@@ -5,6 +5,7 @@
 #include "map.h"
 #include "token.h"
 #include "tokeniser.h"
+#include "utilities.h"
 
 // PRE: line is correct assembly code
 Node* tokenise(char* line, Strmap* mnemonic_tree) {
@@ -100,7 +101,7 @@ Token word_to_token(char* word, Strmap* mnemonic_tree) {
         // if reg is x10..x99, w10, w99
             ((isdigit(identifier[0]) && isdigit(identifier[1])) ||
         // if reg is xsp, xzr, wsp, wzr
-            STR_EQ(identifier, "sp") || STR_EQ(identifier, "zr")))) {
+            str_eq(identifier, "sp") || str_eq(identifier, "zr")))) {
                 return make_reg(word);
             }
     }
