@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include "utilities.h"
 #include "emulate.h"
 #include "defs.h"
@@ -93,4 +95,12 @@ void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
 
 u32 place(i32 n, int start, int end) {
   return extract_bits(n << start, 0, end);
+}
+
+int read_reg_num(char *reg_name) {
+    // instances where the zero register is explicitly used must be hard-coded
+    if (str_eq(reg_name, "xzr") || str_eq (reg_name, "wzr")) {
+        return ZERO_REG_ENC;
+    }
+    return (atoi(reg_name + 1));
 }

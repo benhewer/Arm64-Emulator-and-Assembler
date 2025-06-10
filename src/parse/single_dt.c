@@ -10,10 +10,6 @@
 #include "linked_list.h"
 #include "parse/single_dt.h"
 
-u8 extract_reg(char *reg) {
-    return (atoi(reg + 1));
-}
-
 static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     // `next` is possibly a ] node, or null
     Node* next = linkedlist_advance(check);
@@ -88,8 +84,8 @@ u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     // either a int or a ]
     Node* check = linkedlist_advance(xn_node);
 
-    int rt_extract = extract_reg(rt);   
-    int xn_extract = extract_reg(xn);
+    int rt_extract = read_reg_num(rt);   
+    int xn_extract = read_reg_num(xn);
 
     instr.rt       = rt_extract;
     instr.sf       = (rt[0] == 'x');
