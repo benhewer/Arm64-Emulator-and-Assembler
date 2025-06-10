@@ -10,10 +10,6 @@
 #include "linked_list.h"
 #include "parse/single_dt.h"
 
-u8 extract_reg(char *reg) {
-    return (atoi(reg + 1));
-}
-
 static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     // `next` is possibly a ] node, or null
     Node* next = linkedlist_advance(check);
@@ -23,7 +19,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     switch(check_token.type)
     {
         case token_is_rbrace:
-            // we have another immediate after ]
+            //pre: we have another immediate after ]
             
             if (next == NULL) {
                 //zero unassigned offset
@@ -35,8 +31,8 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 
                 instr->U      = 0;
                 i16 simm9  = next->token.value.int_literal;
-                u16 offset_calc = (simm9 << 2) | 0x1;
-                instr->offset = offset_calc & 0x7FF;    
+                u16 offset_calc = (simm9 << P_OFFSET) | POST_OFFSET_FLAG;
+                instr->offset = offset_calc & OFFSET_FLAG;    
             }
             break;
 
@@ -46,15 +42,15 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 
                 instr->U = 1;
                 int imm12 = check_token.value.int_literal;
-                instr->offset = imm12 / ((instr->sf==0) ? 4 : 8);
+                instr->offset = imm12 / ((instr->sf==0) ? WORD_SIZE:  2*WORD_SIZE);
             }
 
             else {
                 // pre indexed (! at the end)
                 instr->U = 0;
                 i16 simm9  = check_token.value.int_literal;
-                u16 offset_calc = (simm9 << 2) | 0x3;
-                instr->offset = offset_calc & 0x7FF;   
+                u16 offset_calc = (simm9 << P_OFFSET) | PRE_OFFSET_FLAG;
+                instr->offset = offset_calc & OFFSET_FLAG;   
             }
             break;
 
@@ -62,8 +58,8 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 // register offset
                 // xm is the offset
                 instr->U = 0;
-                u16 xm = extract_reg(check_token.value.reg);
-                u16 offset = (xm << 6) | 0x81a;
+                u16 xm = read_reg_num(check_token.value.reg);
+                u16 offset = (xm << REG_OFFSET) | REG_FLAG;
                 instr->offset = offset;
                 break;
 
@@ -88,8 +84,8 @@ u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     // either a int or a ]
     Node* check = linkedlist_advance(xn_node);
 
-    int rt_extract = extract_reg(rt);   
-    int xn_extract = extract_reg(xn);
+    int rt_extract = read_reg_num(rt);   
+    int xn_extract = read_reg_num(xn);
 
     instr.rt       = rt_extract;
     instr.sf       = (rt[0] == 'x');

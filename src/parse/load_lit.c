@@ -16,7 +16,7 @@ u32 parse_load_lit(Node *tokens, Strmap *symbol_table, int base_addr) {
     Node *literal_node = linkedlist_advance(reg_node);
 
     char *reg_str = reg_node->token.value.reg;
-    int reg_index = atoi(reg_str + 1);
+    int reg_index = read_reg_num(reg_str);
     int simm19 = parse_literal(literal_node->token, symbol_table);
     int offset = (simm19 - base_addr) / WORD_SIZE;
 

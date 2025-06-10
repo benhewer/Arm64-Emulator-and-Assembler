@@ -9,13 +9,6 @@
 #include "token.h"
 #include "defs.h"
 
-static int read_reg_num(char *reg_name) {
-    if (strcmp(reg_name, "xzr") == 0) {
-        return ZERO_REG_ENC;
-    }
-    return (atoi(reg_name + 1));
-}
-
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
     // linked list items 2,3,4 correspond to rd, rn, rm 

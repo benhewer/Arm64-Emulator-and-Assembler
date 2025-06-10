@@ -1,4 +1,6 @@
-#include "../map.h"
-#include "../linked_list.h"
+#pragma once
 
-extern u32 parse_dp_imm(Node* tokens, Strmap* map, int unused);
+#include "map.h"
+#include "linked_list.h"
+
+u32 parse_dp_imm(Node* tokens, Strmap* map, int unused);
