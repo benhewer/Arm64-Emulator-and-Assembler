@@ -38,7 +38,6 @@ ParseFunc *build_parse_map() {
     parse_map[ASR] = &parse_dp_reg;
     parse_map[ROR] = &parse_dp_reg;
 
-    // TODO parse_sdt_ll to differentiate between ldr and str
     parse_map[LDR] = &parse_sdt_ll;
     parse_map[STR] = &parse_sdt_ll;
 
