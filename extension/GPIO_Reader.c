@@ -137,6 +137,8 @@ int main( void ) {
 
     set_IO(SMOKE_PIN_NO, INPUT);
 
+    // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
+
     close(gpio_mem);
 
     return 0;
