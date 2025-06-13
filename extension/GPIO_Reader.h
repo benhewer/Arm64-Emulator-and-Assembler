@@ -1,8 +1,11 @@
 #define GPIO_BASE 0x3F200000
+#define BLOCK_SIZE 4096 // minimum page size for mmap
 #define REG_SIZE 4
 #define FSEL_SIZE 3
 #define FSELS_PER_REG 10
-#define PIN_FSEL_REG(PIN_NO) (GPIO_BASE + ((PIN_NO / FSELS_PER_REG) * REG_SIZE))
+#define FSEL_CLEAR(POS) ~(0x7 << POS)
+#define FSEL_SET(IN_OUT, POS) (IN_OUT << POS)
+#define PIN_FSEL_REG(PIN_NO) (PIN_NO / FSELS_PER_REG)
 #define PIN_FSEL_SHIFT(PIN_NO) ((PIN_NO % FSELS_PER_REG) * FSEL_SIZE)
 #define PIN_FSEL_ADDR(PIN_NO) (PIN_FSEL_SHIFT(PIN_NO) + PIN_FSEL_REG(PIN_NO))
 
