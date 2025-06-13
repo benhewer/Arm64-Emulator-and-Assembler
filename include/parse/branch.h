@@ -1,14 +1,11 @@
 #pragma once
 
-#include <stdio.h>
-#include <string.h>
-#include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../instructions/branch.h"
-#include "../linked_list.h"
+#include "defs.h"
+#include "token.h"
+#include "map.h"
+#include "instruction_groups.h"
+#include "instructions/branch.h"
+#include "linked_list.h"
 
 #define str_eq(a, b) strcmp(a, b) == 0
 

@@ -81,7 +81,7 @@ void exec_branch(Program_State *prg, Branch branch) {
 
     case BRANCH_CONDITIONAL:
       //extracting simm19 and cond
-      simm19 = sign_extend(extract_bits(operand, SIMM19_START, SIMM19_END), 19, 32);
+      simm19 = sign_extend(extract_field(operand, SIMM19), 19, 32);
       u8 cond = extract_bits(operand,0,3);
 
       offset = (simm19 - 1) * WORD_SIZE;

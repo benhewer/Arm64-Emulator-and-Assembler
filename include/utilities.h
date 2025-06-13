@@ -33,6 +33,9 @@ void printState(Program_State *program_state, FILE *output_stream);
 // Extracts a specified range of bits from a 64-bit value
 u64 extract_bits(u64 bits, int start, int end);
 
+// Extracts a field 
+#define extract_field(val, field) extract_bits(val, field##_START, field##_END)
+
 // Sets the Negative (N) and Zero (Z) flags based on the result of an operation
 void set_nz_flags(Program_State *prg, i64 result, u8 sf);
 

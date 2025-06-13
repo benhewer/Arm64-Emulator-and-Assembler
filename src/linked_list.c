@@ -57,12 +57,22 @@ size_t linkedlist_len(Node *node) {
     return len;
 }
 
+static void token_free(Token token) {
+    switch(token.type) {
+        case token_is_reg:          free(token.value.reg); break;
+        case token_is_directive:    free(token.value.directive); break;
+        case token_is_label:        free(token.value.label); break;
+        default:    ;
+    }
+}
+
 void linkedlist_free(Node *node) {
     Node *cur = node;
     Node *next;
 
     while (cur != NULL) {
         next = cur->next;
+        token_free(cur->token);
         free(cur);
         cur = next;
     }

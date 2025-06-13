@@ -2,7 +2,7 @@
 #include "map.h"
 #include "mnemonics.h"
 
-Strmap *build_instruction_tree() {
+Strmap *build_instruction_tree(void) {
     Strmap *tree = make_empty_strmap();
     
     tree = strmap_add(tree, "adds", ADDS);
