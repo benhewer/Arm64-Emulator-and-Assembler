@@ -11,3 +11,10 @@
 
 #define GPLEV_OFFSET 13
 #define SMOKE_PIN_NO 1
+
+//these functions write the respective value
+// to the global Status_Data struct
+void write_longitude (double new_long);
+void write_latitude (double new_lat);
+void write_air_qual (int new_air_qual);
+void write_g_value (double new_g_value);

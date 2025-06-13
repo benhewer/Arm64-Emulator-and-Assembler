@@ -7,7 +7,21 @@
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
+typedef struct {
+    double longitude;
+    double latitude;
+    int air_qual;
+    double g_value;
+} Status_Data;
+
 volatile u32 *gpio;
+
+Status_Data *status = &((Status_Data) { 
+    .longitude = 0.0,
+    .latitude = 0.0,
+    .air_qual = 0,
+    .g_value = 0,
+    });
 
 enum fsel_type {
     INPUT,
@@ -24,6 +38,7 @@ static void set_IO(int pin_number, enum fsel_type func ) {
     // clear the original value and set 
     fsel_reg &= FSEL_CLEAR(fsel_pos);
     fsel_reg |= FSEL_SET(func, fsel_pos);
+    gpio[PIN_FSEL_REG(pin_number)] = fsel_reg;
 }
 
 static int gpio_read_level(int pin_number) {
@@ -32,6 +47,23 @@ static int gpio_read_level(int pin_number) {
     int is_gplev1 = pin_number >= 32 ? 1 : 0;
     // select the bit corresponding to pin_number
     return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
+}
+
+
+void write_longitude (double new_long) {
+    status->longitude = new_long;
+}
+
+void write_latitude (double new_lat) {
+    status->latitude = new_lat;
+}
+
+void write_air_qual (int new_air_qual) {
+    status->air_qual = new_air_qual;
+}
+
+void write_g_value (double new_g_value) {
+    status->g_value = new_g_value;
 }
 
 int main( void ) {
@@ -52,7 +84,7 @@ int main( void ) {
         return -1;
     }
 
-    set_IO(SMOKE_PIN_NO, OUTPUT);
+    set_IO(SMOKE_PIN_NO, INPUT);
 
     close(gpio_mem);
     return 0;
