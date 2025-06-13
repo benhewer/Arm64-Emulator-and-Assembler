@@ -115,7 +115,6 @@ int main(int argc, char **argv) {
     if (tokens->token.type != token_is_label) {
       fwrite(&instr, sizeof(u32), 1, binary_file);
       base_addr += WORD_SIZE;
-      printf("instr -> %08X\n", instr);
     }
 
     linkedlist_free(tokens);
