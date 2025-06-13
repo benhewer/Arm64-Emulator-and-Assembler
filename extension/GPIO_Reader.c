@@ -7,7 +7,7 @@
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
-volatile unsigned int *gpio;
+volatile u32 *gpio;
 
 enum fsel_type {
     INPUT,
@@ -24,14 +24,21 @@ static void set_IO(int pin_number, enum fsel_type func ) {
     // clear the original value and set 
     fsel_reg &= FSEL_CLEAR(fsel_pos);
     fsel_reg |= FSEL_SET(func, fsel_pos);
-    
+}
+
+static int gpio_read_level(int pin_number) {
+    assert(pin_number >= 0 && pin_number <= 40);
+    // check if the pin number falls in GPLEV1
+    int is_gplev1 = pin_number >= 32 ? 1 : 0;
+    // select the bit corresponding to pin_number
+    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
 }
 
 int main( void ) {
     // open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
 
-    gpio = (u32 *)mmap(
+    gpio = (u32*)mmap(
         NULL,
         BLOCK_SIZE,
         PROT_READ | PROT_WRITE,
