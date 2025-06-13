@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <assert.h>
 #include <time.h>
+#include <curl/curl.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
@@ -68,6 +69,22 @@ static int gpio_read_level(int pin_number) {
     return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
 }
 
+static void send_status(CURL *curl) {
+    char post_fields[100];
+
+    snprintf(post_fields, 100, "latitude=%f&latitude=%f&airquality=%d&gvalue=%f",
+    status->latitude,
+    status->longitude,
+    status->air_qual,
+    status->g_value);
+
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
+
+    CURLcode res = curl_easy_perform(curl);
+    if (res != CURLE_OK) {
+        printf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
+    }
+}
 
 void write_longitude (double new_long) {
     status->longitude = new_long;
@@ -86,6 +103,17 @@ void write_g_value (double new_g_value) {
 }
 
 int main( void ) {
+    CURL *curl;
+    CURLcode res;
+
+    curl = curl_easy_init();
+    if (!curl) {
+        fprintf(stderr, "Failed to initialise curl\n");
+        return -1;
+    }
+    curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
+
+
     //open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
 
@@ -111,7 +139,5 @@ int main( void ) {
 
     close(gpio_mem);
 
-
     return 0;
 }
-

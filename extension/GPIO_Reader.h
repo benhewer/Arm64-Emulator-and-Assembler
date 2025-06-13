@@ -12,6 +12,8 @@
 #define GPLEV_OFFSET 13
 #define SMOKE_PIN_NO 1
 
+#define DATA_ENDPOINT "http://localhost:5000/data"
+
 //these functions write the respective value
 // to the global Status_Data struct
 void write_longitude (double new_long);
