@@ -4,6 +4,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <assert.h>
+#include <time.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
@@ -27,6 +28,24 @@ enum fsel_type {
     INPUT,
     OUTPUT,
 };
+
+static void log_file(FILE *fptr) {
+    time_t t = time(NULL);
+    struct tm *local_t = localtime(&t); 
+    fprintf(fptr, "%04d-%02d-%02d %02d:%02d:%02d ",
+        local_t->tm_year + 1900,
+        local_t->tm_mon + 1,
+        local_t->tm_mday,
+        local_t->tm_hour,
+        local_t->tm_min,
+        local_t->tm_sec);
+    fprintf(fptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
+        status->longitude,
+        status->latitude,
+        status->air_qual,
+        status->g_value);
+
+}
 
 static void set_IO(int pin_number, enum fsel_type func ) {
     // pre: pin_number is 0-40 inclusive
@@ -67,7 +86,7 @@ void write_g_value (double new_g_value) {
 }
 
 int main( void ) {
-    // open the gpio memory in read-write mode
+    //open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
 
     gpio = (u32*)mmap(
@@ -79,6 +98,10 @@ int main( void ) {
         0
     );
 
+
+    FILE *fptr = fopen("log.txt", "a");
+    log_file(fptr);
+
     if (gpio == MAP_FAILED) {
         puts("map failure");
         return -1;
@@ -87,6 +110,8 @@ int main( void ) {
     set_IO(SMOKE_PIN_NO, INPUT);
 
     close(gpio_mem);
+
+
     return 0;
 }
 
