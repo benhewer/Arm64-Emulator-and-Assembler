@@ -60,7 +60,7 @@ static DoublePair read_gga(int fd_gps) {
 
         if (buffer[i-1] == '\n') {
             if (strncmp(buffer, "$GPGGA", 6) != 0) {
-                break;
+                continue;
             } 
             strcpy(buffer, "");
             i = 0;
