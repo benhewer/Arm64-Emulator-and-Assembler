@@ -34,7 +34,7 @@
 
 // gps usb data
 #define GPS_PATH "/tmp/gps_data_pipe"
-#define SIZE     1000
+#define GPS_SIZE     1000
 
 typedef struct {
     double first;
