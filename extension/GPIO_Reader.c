@@ -41,8 +41,7 @@ static void update_acceleration(int fd){
     // makes sure we get all the outputs
     if(read(fd, data, 6) != 6)
     {
-        perror("");
-        close(fd);
+        fprintf(stderr, "Accelerometer read failure\n\n");
         return;
     }
 
@@ -56,6 +55,8 @@ static void update_acceleration(int fd){
     double y_g = y;
     double z_g = z;
     
+    // this g value will need to be normalised against real test data
+    // as the sensor reading will not directly map to SI units
     double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
 
     status->g_value = g;
@@ -103,15 +104,20 @@ static int gpio_read_level(int pin_number) {
 static void send_status(CURL *curl) {
     char post_fields[100];
 
+    // load fields of POST request
     snprintf(post_fields, 100, "latitude=%f&latitude=%f&airquality=%d&gvalue=%f",
     status->latitude,
     status->longitude,
     status->air_qual,
     status->g_value);
 
+    // set fields of POST request
     curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
 
+    // perform post requst
     CURLcode res = curl_easy_perform(curl);
+    
+    // log to stderr if POST failed
     if (res != CURLE_OK) {
         printf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
@@ -150,13 +156,13 @@ int main( void ) {
     int fd = open("/dev/i2c-1", O_RDWR);
 
     if(fd < 0) {
-        perror("Failed to open I2C device");
+        fprintf(stderr, "Failed to open I2C device\n");
         return;
     }
 
     // sets slave address
     if(ioctl(fd, I2C_SLAVE, LIS3DH_ADDR)< 0) {
-        perror("Failed");
+        fprintf(stderr, "Failed to initialise I2C slave address\n");
         close(fd);
         return;
 
@@ -173,7 +179,8 @@ int main( void ) {
     char reg = OUT_X_L | 0x80;
     write(fd, &reg, 1);
 
-    //open the gpio memory in read-write mode
+    // for reading GPIO pins for the MQ-135 sensor
+    // open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
 
     gpio = (u32*)mmap(
@@ -186,7 +193,8 @@ int main( void ) {
     );
 
     if (gpio == MAP_FAILED) {
-        puts("map failure");
+        fprintf(stderr, "GPIO map failure\n")
+        close(gpio_mem);
         return -1;
     }
 
@@ -200,6 +208,7 @@ int main( void ) {
         update_acceleration(fd);
 
         // then read and parse gps data here
+        // note that gps data only updates once per second
 
         if (time_alive % LOG_GAP_SIZE == 0) {
             log_file(log_ptr);
