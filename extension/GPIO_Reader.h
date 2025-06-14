@@ -42,10 +42,3 @@ typedef struct {
 } DoublePair;
 
 DoublePair parse_gga(char gga_str[1000]);
-
-//these functions write the respective value
-// to the global Status_Data struct
-void write_longitude (double new_long);
-void write_latitude (double new_lat);
-void write_air_qual (int new_air_qual);
-void write_g_value (double new_g_value);

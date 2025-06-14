@@ -202,19 +202,21 @@ static void send_status(CURL *curl) {
     }
 }
 
-void write_longitude (double new_long) {
+//these functions write the respective value
+// to the global Status_Data struct
+static void write_longitude (double new_long) {
     status->longitude = new_long;
 }
 
-void write_latitude (double new_lat) {
+static void write_latitude (double new_lat) {
     status->latitude = new_lat;
 }
 
-void write_air_qual (int new_air_qual) {
+static void write_air_qual (int new_air_qual) {
     status->air_qual = new_air_qual;
 }
 
-void write_g_value (double new_g_value) {
+static void write_g_value (double new_g_value) {
     status->g_value = new_g_value;
 }
 
