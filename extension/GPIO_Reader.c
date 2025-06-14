@@ -1,0 +1,316 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include <stdbool.h>
+#include <assert.h>
+#include <time.h>
+#include <math.h>
+#include <curl/curl.h>
+#include <sys/ioctl.h>
+//#include <linux/i2c-dev.h>
+#include "../include/defs.h"
+#include "GPIO_Reader.h"
+
+int time_alive = 0;
+
+typedef struct {
+    double longitude;
+    double latitude;
+    int air_qual;
+    double g_value;
+} Status_Data;
+
+volatile u32 *gpio;
+
+Status_Data *status = &((Status_Data) { 
+    .longitude = 0.0,
+    .latitude = 0.0,
+    .air_qual = 0,
+    .g_value = 0,
+    });
+
+enum fsel_type {
+    INPUT,
+    OUTPUT,
+};
+
+static double convert_ddmmm_to_degmins(double ddmmm) {
+    double degrees = floor(ddmmm / 100);
+    double minutes = ddmmm - degrees * 100;
+    return degrees + minutes / 60;
+}
+
+// returns latitude as first, longitude as second
+static DoublePair read_gga(int fd_gps) {
+    char buffer[GPS_SIZE];
+    size_t r;
+    int i;
+
+    while (1) {
+        r = read(fd_gps, &buffer[i++], 1);
+        if (r == 0) {
+            break;
+        } else if (r == -1) {
+            fprintf(stderr, "GPS File Read error \n");
+            break;
+        }
+
+        if (buffer[i-1] == '\n') {
+            if (strncmp(buffer, "$GPGGA", 6) != 0) {
+                continue;
+            } 
+            strcpy(buffer, "");
+            i = 0;
+            return parse_gga(buffer);
+        }
+
+    }
+}
+
+static DoublePair parse_gga(char gga_str[1000]) {
+    DoublePair coords = {0, 0};
+    int comma_count = 0;
+    char *end = NULL;
+    bool north = 1;
+    bool east = 1;
+    char c;
+
+    while ((end = strchr(gga_str, ',')) != NULL) {
+        *end = '\0';
+
+        switch (++comma_count) {
+            case 3:
+                sscanf(gga_str, "%lf", &coords.first);
+                break;
+            case 4:
+                sscanf(gga_str, "%c", &c);
+                north = c == 'N';
+                break;
+            case 5:
+                sscanf(gga_str, "%lf", &coords.second);
+                break;
+            case 6:
+                sscanf(gga_str, "%c", &c);
+                east = c == 'E';
+        }
+        
+        gga_str = end + 1;
+    }
+
+    coords.first = convert_ddmm_to_degmins(coords.first);
+    coords.second = convert_ddmm_to_degmins(coords.second);
+
+    if (!north) {
+        coords.first *= -1;
+    }
+
+    if (!east) {
+        coords.second *= -1;
+    }
+
+    return coords;
+}
+
+static void update_acceleration(int fd_i2c){
+    char data[6];
+
+    // makes sure we get all the outputs
+    if(read(fd_i2c, data, 6) != 6)
+    {
+        fprintf(stderr, "Accelerometer read failure\n\n");
+        return;
+    }
+
+    // x high stores high 8 bits, x low stores low 8 bits
+    // 4 bits are padding (so the docs say)
+    int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
+    int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
+    int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
+
+    double x_g = x;
+    double y_g = y;
+    double z_g = z;
+    
+    // this g value will need to be normalised against real test data
+    // as the sensor reading will not directly map to SI units
+    double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+
+    status->g_value = g;
+}
+
+static void log_file(FILE *log_ptr) {
+    time_t t = time(NULL);
+    struct tm *local_t = localtime(&t); 
+    fprintf(log_ptr, "%04d-%02d-%02d %02d:%02d:%02d ",
+        local_t->tm_year + 1900,
+        local_t->tm_mon + 1,
+        local_t->tm_mday,
+        local_t->tm_hour,
+        local_t->tm_min,
+        local_t->tm_sec);
+    fprintf(log_ptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
+        status->longitude,
+        status->latitude,
+        status->air_qual,
+        status->g_value);
+
+}
+
+static void set_IO(int pin_number, enum fsel_type func ) {
+    // pre: pin_number is 0-40 inclusive
+    assert(pin_number >= 0 && pin_number <= 40);
+    // get the fsel register
+    int fsel_reg = gpio[PIN_FSEL_REG(pin_number)];
+    // get the position of the fsel in the register
+    int fsel_pos = PIN_FSEL_SHIFT(pin_number);
+    // clear the original value and set 
+    fsel_reg &= FSEL_CLEAR(fsel_pos);
+    fsel_reg |= FSEL_SET(func, fsel_pos);
+    gpio[PIN_FSEL_REG(pin_number)] = fsel_reg;
+}
+
+static int gpio_read_level(int pin_number) {
+    assert(pin_number >= 0 && pin_number <= 40);
+    // check if the pin number falls in GPLEV1
+    int is_gplev1 = pin_number >= 32 ? 1 : 0;
+    // select the bit corresponding to pin_number
+    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
+}
+
+static void send_status(CURL *curl) {
+    char post_fields[100];
+
+    // load fields of POST request
+    snprintf(post_fields, 100, "latitude=%f&latitude=%f&airquality=%d&gvalue=%f",
+    status->latitude,
+    status->longitude,
+    status->air_qual,
+    status->g_value);
+
+    // set fields of POST request
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
+
+    // perform post requst
+    CURLcode res = curl_easy_perform(curl);
+    
+    // log to stderr if POST failed
+    if (res != CURLE_OK) {
+        printf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
+    }
+}
+
+//these functions write the respective value
+// to the global Status_Data struct
+static void write_longitude (double new_long) {
+    status->longitude = new_long;
+}
+
+static void write_latitude (double new_lat) {
+    status->latitude = new_lat;
+}
+
+static void write_air_qual (int new_air_qual) {
+    status->air_qual = new_air_qual;
+}
+
+static void write_g_value (double new_g_value) {
+    status->g_value = new_g_value;
+}
+
+int main( void ) {
+    // first initialise cURL
+    CURL *curl;
+    CURLcode res;
+
+    curl = curl_easy_init();
+    if (!curl) {
+        fprintf(stderr, "Failed to initialise curl\n");
+        return -1;
+    }
+    curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
+
+    // now initialise GPS data reading
+    int fd_gps = open(GPS_PATH, O_RDONLY);
+
+    if (fd_gps == -1) {
+        fprintf(stderr, "Unable to open GPS data file %s\n", GPS_PATH);
+        return EXIT_FAILURE;
+    }
+
+    // now initialise reading from the accelerometer
+    // opens I2C device for bus 1 
+    int fd_i2c = open("/dev/i2c-1", O_RDWR);
+
+    if(fd_i2c < 0) {
+        fprintf(stderr, "Failed to open I2C device\n");
+        return EXIT_FAILURE;
+    }
+
+    // sets slave address
+    if(ioctl(fd_i2c, I2C_SLAVE, LIS3DH_ADDR)< 0) {
+        fprintf(stderr, "Failed to initialise I2C slave address\n");
+        close(fd_i2c);
+        return EXIT_FAILURE;
+
+    }
+
+    // configuring the sensors
+    char config1[2] = {CTRL_REG1 , 0x27};
+    write(fd_i2c, config1, 2);
+
+    char config4[2] = {CTRL_REG1, 0x00};
+    write(fd_i2c, config4, 2);
+
+    // sets the register pointer to OUT_X_L
+    char reg = OUT_X_L | 0x80;
+    write(fd_i2c, &reg, 1);
+
+    // for reading GPIO pins for the MQ-135 sensor
+    // open the gpio memory in read-write mode
+    int gpio_mem = open("/dev/gpiomem", O_RDWR);
+
+    gpio = (u32*)mmap(
+        NULL,
+        BLOCK_SIZE,
+        PROT_READ | PROT_WRITE,
+        MAP_SHARED,
+        gpio_mem,
+        0
+    );
+
+    if (gpio == MAP_FAILED) {
+        fprintf(stderr, "GPIO map failure\n");
+        close(gpio_mem);
+        return -1;
+    }
+
+    FILE *log_ptr = fopen("log.txt", "a");
+
+    set_IO(SMOKE_PIN_NO, INPUT);
+
+    DoublePair lat_long;
+    // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
+    while (1) {
+        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
+        update_acceleration(fd_i2c);
+
+        // then read and parse gps data here
+        // note that gps data only updates once per second
+        lat_long = read_gga(fd_gps);
+        write_latitude(lat_long.first);
+        write_longitude(lat_long.second);
+
+        if (time_alive % LOG_GAP_SIZE == 0) {
+            log_file(log_ptr);
+        }
+        time_alive++;
+        sleep(READ_GAP_SIZE);
+    }
+
+    close(gpio_mem);
+
+    return 0;
+}
