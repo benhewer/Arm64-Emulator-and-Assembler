@@ -5,7 +5,10 @@
 #include <unistd.h>
 #include <assert.h>
 #include <time.h>
+#include <math.h>
 #include <curl/curl.h>
+#include <sys/ioctl.h>
+//#include <linux/i2c-dev.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
@@ -29,6 +32,62 @@ enum fsel_type {
     INPUT,
     OUTPUT,
 };
+
+void update_acceleration(Status_Data *status){
+
+    // opens I2C device for bus 1 
+    int fd = open("/dev/i2c-1", O_RDWR);
+
+    if(fd <0)
+    {
+        perror("Failed to open I2C device");
+        return;
+    }
+
+    // sets slave address
+    if(ioctl(fd, I2C_SLAVE, LIS3DH_ADDR)< 0)
+    {
+        perror("Failed");
+        close(fd);
+        return;
+
+    }
+
+    // configuring the sensors
+    char config1[2] = {CTRL_REG1 , 0x27};
+    write(fd, config1, 2);
+
+    char config4[2] = {CTRL_REG1, 0x00};
+    write(fd, config4, 2);
+
+    // sets the register pointer to OUT_X_L
+    char reg = OUT_X_L | 0x80;
+    write(fd , &reg, 1);
+
+    char data[6];
+
+    // makes sure we get all the outputs
+    if(read(fd, data, 6) != 6)
+    {
+        perror("");
+        close(fd);
+        return;
+    }
+
+    // x high stores high 8 bits, x low stores low 8 bits
+    // 4 bits are padding (so the docs say)
+    int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
+    int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
+    int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
+
+    double x_g = x;
+    double y_g = y;
+    double z_g = z;
+    
+    double g = sqrt(x_g * x_g + y_g * y_g + z_g*z_g);
+
+    status->g_value = g;
+}
 
 static void log_file(FILE *fptr) {
     time_t t = time(NULL);
@@ -126,18 +185,20 @@ int main( void ) {
         0
     );
 
-
-    FILE *fptr = fopen("log.txt", "a");
-    log_file(fptr);
-
     if (gpio == MAP_FAILED) {
         puts("map failure");
         return -1;
     }
 
+    FILE *fptr = fopen("log.txt", "a");
+    log_file(fptr);
+
     set_IO(SMOKE_PIN_NO, INPUT);
 
     // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
+    while (1) {
+        
+    }
 
     close(gpio_mem);
 
