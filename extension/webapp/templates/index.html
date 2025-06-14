@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+
+<head>
+<title>Yo</title>
+</head>
+
+<body>
+<h1>Yo</h1>
+<p id="idfk"></p>
+
+<script>
+const evtSource = new EventSource("/stream");
+
+evtSource.onmessage = (event) => {
+    const idfk = document.getElementById("idfk");
+
+    idfk.textContent = `message: ${event.data}`;
+    console.log(`${event.data}`)
+};
+
+</script>
+
+</body>

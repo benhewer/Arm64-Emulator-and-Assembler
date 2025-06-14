@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <stdbool.h>
 #include <assert.h>
 #include <time.h>
 #include <math.h>
@@ -34,6 +35,56 @@ enum fsel_type {
     INPUT,
     OUTPUT,
 };
+
+static double convert_ddmmm_to_degmins(double ddmmm) {
+    double degrees = floor(ddmmm / 100);
+    double minutes = ddmmm - degrees * 100;
+    return degrees + minutes / 60;
+}
+
+static DoublePair parse_gga(char gga_str[1000]) {
+    DoublePair coords = {0, 0};
+    int comma_count = 0;
+    char *end = NULL;
+    bool north = 1;
+    bool east = 1;
+    char c;
+
+    while ((end = strchr(gga_str, ',')) != NULL) {
+        *end = '\0';
+
+        switch (++comma_count) {
+            case 3:
+                sscanf(gga_str, "%lf", &coords.first);
+                break;
+            case 4:
+                sscanf(gga_str, "%c", &c);
+                north = c == 'N';
+                break;
+            case 5:
+                sscanf(gga_str, "%lf", &coords.second);
+                break;
+            case 6:
+                sscanf(gga_str, "%c", &c);
+                east = c == 'E';
+        }
+        
+        gga_str = end + 1;
+    }
+
+    coords.first = convert_ddmm_to_degmins(coords.first);
+    coords.second = convert_ddmm_to_degmins(coords.second);
+
+    if (!north) {
+        coords.first *= -1;
+    }
+
+    if (!east) {
+        coords.second *= -1;
+    }
+
+    return coords;
+}
 
 static void update_acceleration(int fd){
     char data[6];

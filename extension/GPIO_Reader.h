@@ -21,13 +21,27 @@
 #define OUT_Z_L         0x2C
 #define OUT_Z_H         0x2D
 
+// GPIO Pin defines
 #define GPLEV_OFFSET 13
 #define SMOKE_PIN_NO 1
 
+// cURL web server addr
 #define DATA_ENDPOINT "http://localhost:5000/data"
 
+// pause size for reading loop
 #define LOG_GAP_SIZE 5
 #define READ_GAP_SIZE 0.25
+
+// gps usb data
+#define GPS_PATH "/tmp/gps_data_pipe"
+#define SIZE     1000
+
+typedef struct {
+    double first;
+    double second;
+} DoublePair;
+
+DoublePair parse_gga(char gga_str[1000]);
 
 //these functions write the respective value
 // to the global Status_Data struct

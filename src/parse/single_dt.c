@@ -58,7 +58,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 // register offset
                 // xm is the offset
                 instr->U = 0;
-                u16 xm = extract_reg(check_token.value.reg);
+                u16 xm = read_reg_num(check_token.value.reg);
                 u16 offset = (xm << REG_OFFSET) | REG_FLAG;
                 instr->offset = offset;
                 break;

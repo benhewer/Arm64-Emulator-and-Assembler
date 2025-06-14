@@ -74,6 +74,8 @@ void strmap_dump(Strmap *tree) {
 }
 
 void strmap_free(Strmap *tree) {
+    if (tree == NULL) return;
+
     if (tree->left != NULL) strmap_free(tree->left);
     if (tree->right != NULL) strmap_free(tree->right);
     free(tree->key);
