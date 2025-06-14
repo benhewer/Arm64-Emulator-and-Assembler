@@ -86,11 +86,11 @@ static DoublePair parse_gga(char gga_str[1000]) {
     return coords;
 }
 
-static void update_acceleration(int fd){
+static void update_acceleration(int fd_i2c){
     char data[6];
 
     // makes sure we get all the outputs
-    if(read(fd, data, 6) != 6)
+    if(read(fd_i2c, data, 6) != 6)
     {
         fprintf(stderr, "Accelerometer read failure\n\n");
         return;
@@ -202,33 +202,41 @@ int main( void ) {
     }
     curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
 
+    // now initialise GPS data reading
+    int fd_gps = open(GPS_PATH, O_RDONLY);
+
+    if (fd_gps == -1) {
+        fprintf(stderr, "Unable to open GPS data file %s\n", GPS_PATH);
+        return EXIT_FAILURE;
+    }
+
     // now initialise reading from the accelerometer
     // opens I2C device for bus 1 
-    int fd = open("/dev/i2c-1", O_RDWR);
+    int fd_i2c = open("/dev/i2c-1", O_RDWR);
 
-    if(fd < 0) {
+    if(fd_i2c < 0) {
         fprintf(stderr, "Failed to open I2C device\n");
-        return;
+        return EXIT_FAILURE;
     }
 
     // sets slave address
-    if(ioctl(fd, I2C_SLAVE, LIS3DH_ADDR)< 0) {
+    if(ioctl(fd_i2c, I2C_SLAVE, LIS3DH_ADDR)< 0) {
         fprintf(stderr, "Failed to initialise I2C slave address\n");
-        close(fd);
-        return;
+        close(fd_i2c);
+        return EXIT_FAILURE;
 
     }
 
     // configuring the sensors
     char config1[2] = {CTRL_REG1 , 0x27};
-    write(fd, config1, 2);
+    write(fd_i2c, config1, 2);
 
     char config4[2] = {CTRL_REG1, 0x00};
-    write(fd, config4, 2);
+    write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L
     char reg = OUT_X_L | 0x80;
-    write(fd, &reg, 1);
+    write(fd_i2c, &reg, 1);
 
     // for reading GPIO pins for the MQ-135 sensor
     // open the gpio memory in read-write mode
@@ -244,7 +252,7 @@ int main( void ) {
     );
 
     if (gpio == MAP_FAILED) {
-        fprintf(stderr, "GPIO map failure\n")
+        fprintf(stderr, "GPIO map failure\n");
         close(gpio_mem);
         return -1;
     }
@@ -256,7 +264,7 @@ int main( void ) {
     // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
     while (1) {
         write_air_qual(gpio_read_level(SMOKE_PIN_NO));
-        update_acceleration(fd);
+        update_acceleration(fd_i2c);
 
         // then read and parse gps data here
         // note that gps data only updates once per second
