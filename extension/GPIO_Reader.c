@@ -12,6 +12,8 @@
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
+int time_alive = 0;
+
 typedef struct {
     double longitude;
     double latitude;
@@ -33,37 +35,7 @@ enum fsel_type {
     OUTPUT,
 };
 
-void update_acceleration(Status_Data *status){
-
-    // opens I2C device for bus 1 
-    int fd = open("/dev/i2c-1", O_RDWR);
-
-    if(fd <0)
-    {
-        perror("Failed to open I2C device");
-        return;
-    }
-
-    // sets slave address
-    if(ioctl(fd, I2C_SLAVE, LIS3DH_ADDR)< 0)
-    {
-        perror("Failed");
-        close(fd);
-        return;
-
-    }
-
-    // configuring the sensors
-    char config1[2] = {CTRL_REG1 , 0x27};
-    write(fd, config1, 2);
-
-    char config4[2] = {CTRL_REG1, 0x00};
-    write(fd, config4, 2);
-
-    // sets the register pointer to OUT_X_L
-    char reg = OUT_X_L | 0x80;
-    write(fd , &reg, 1);
-
+static void update_acceleration(int fd){
     char data[6];
 
     // makes sure we get all the outputs
@@ -84,22 +56,22 @@ void update_acceleration(Status_Data *status){
     double y_g = y;
     double z_g = z;
     
-    double g = sqrt(x_g * x_g + y_g * y_g + z_g*z_g);
+    double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
 
     status->g_value = g;
 }
 
-static void log_file(FILE *fptr) {
+static void log_file(FILE *log_ptr) {
     time_t t = time(NULL);
     struct tm *local_t = localtime(&t); 
-    fprintf(fptr, "%04d-%02d-%02d %02d:%02d:%02d ",
+    fprintf(log_ptr, "%04d-%02d-%02d %02d:%02d:%02d ",
         local_t->tm_year + 1900,
         local_t->tm_mon + 1,
         local_t->tm_mday,
         local_t->tm_hour,
         local_t->tm_min,
         local_t->tm_sec);
-    fprintf(fptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
+    fprintf(log_ptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
         status->longitude,
         status->latitude,
         status->air_qual,
@@ -162,6 +134,7 @@ void write_g_value (double new_g_value) {
 }
 
 int main( void ) {
+    // first initialise cURL
     CURL *curl;
     CURLcode res;
 
@@ -172,6 +145,33 @@ int main( void ) {
     }
     curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
 
+    // now initialise reading from the accelerometer
+    // opens I2C device for bus 1 
+    int fd = open("/dev/i2c-1", O_RDWR);
+
+    if(fd < 0) {
+        perror("Failed to open I2C device");
+        return;
+    }
+
+    // sets slave address
+    if(ioctl(fd, I2C_SLAVE, LIS3DH_ADDR)< 0) {
+        perror("Failed");
+        close(fd);
+        return;
+
+    }
+
+    // configuring the sensors
+    char config1[2] = {CTRL_REG1 , 0x27};
+    write(fd, config1, 2);
+
+    char config4[2] = {CTRL_REG1, 0x00};
+    write(fd, config4, 2);
+
+    // sets the register pointer to OUT_X_L
+    char reg = OUT_X_L | 0x80;
+    write(fd, &reg, 1);
 
     //open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
@@ -190,14 +190,22 @@ int main( void ) {
         return -1;
     }
 
-    FILE *fptr = fopen("log.txt", "a");
-    log_file(fptr);
+    FILE *log_ptr = fopen("log.txt", "a");
 
     set_IO(SMOKE_PIN_NO, INPUT);
 
     // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
     while (1) {
-        
+        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
+        update_acceleration(fd);
+
+        // then read and parse gps data here
+
+        if (time_alive % LOG_GAP_SIZE == 0) {
+            log_file(log_ptr);
+        }
+        time_alive++;
+        sleep(READ_GAP_SIZE);
     }
 
     close(gpio_mem);

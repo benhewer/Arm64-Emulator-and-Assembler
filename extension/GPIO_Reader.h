@@ -26,6 +26,9 @@
 
 #define DATA_ENDPOINT "http://localhost:5000/data"
 
+#define LOG_GAP_SIZE 5
+#define READ_GAP_SIZE 0.25
+
 //these functions write the respective value
 // to the global Status_Data struct
 void write_longitude (double new_long);
