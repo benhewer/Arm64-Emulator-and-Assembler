@@ -1,16 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
+#include <fcntl.h>
 #include <stdbool.h>
 #include <math.h>
+#include "read_gps.h"
 
-
-typedef struct {
-    double first;
-    double second;
-} DoublePair;
-
-double convert(double ddmmm) {
+static double convert(double ddmmm) {
     double degrees = floor(ddmmm / 100);
     double minutes = ddmmm - degrees * 100;
     return degrees + minutes / 60;
@@ -58,15 +54,4 @@ DoublePair parse_gga(char gga_str[1000]) {
     }
 
     return coords;
-}
-
-int main(void) {
-    char gga[1000] = "$GPGGA,154457.00.000,5131.35360,N,00015.46267,W,2,07,1.1,144.0,M,-2.2,M,4.8,0000*60";
-    
-    DoublePair coords = parse_gga(gga);
-    
-    printf("Latitude: %.4f\n", coords.first);
-    printf("Longitude: %.4f\n", coords.second);
-
-    return 0;
 }
