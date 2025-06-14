@@ -43,6 +43,7 @@ static double convert_ddmmm_to_degmins(double ddmmm) {
     return degrees + minutes / 60;
 }
 
+// returns latitude as first, longitude as second
 static DoublePair read_gga(int fd_gps) {
     char buffer[GPS_SIZE];
     size_t r;
@@ -288,6 +289,7 @@ int main( void ) {
 
     set_IO(SMOKE_PIN_NO, INPUT);
 
+    DoublePair lat_long;
     // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
     while (1) {
         write_air_qual(gpio_read_level(SMOKE_PIN_NO));
@@ -295,6 +297,9 @@ int main( void ) {
 
         // then read and parse gps data here
         // note that gps data only updates once per second
+        lat_long = read_gga(fd_gps);
+        write_latitude(lat_long.first);
+        write_longitude(lat_long.second);
 
         if (time_alive % LOG_GAP_SIZE == 0) {
             log_file(log_ptr);
