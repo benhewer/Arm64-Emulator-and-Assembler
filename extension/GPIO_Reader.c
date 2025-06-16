@@ -118,32 +118,37 @@ static DoublePair read_gga(int fd_gps) {
 }
 
 static void update_acceleration(int fd_i2c){
-    char data[6];
-	
-    // ensure we get all 6 outputs
-    if(read(fd_i2c, data, 6) != 6)
-    {
-        fprintf(stderr, "Accelerometer read failure\n\n");
-        return;
-    }
-    // x high stores high 8 bits, x low stores low 8 bits
-    // bottom 4 bits are padding 
-    int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
-    int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
-    int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
-
-    // Convert from mg to g as LIS3DH is in +- 2g mode
-    double x_g = x*0.001;
-    double y_g = y*0.001;
-    double z_g = z*0.001;
     
-    // this g value will need to be normalised against real test data
-    // as the sensor reading will not directly map to SI units
-    double g = 9.81 * sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+    double g_fin = 0;
+    for(int i =0; i< 100; i++)
+    {
+        char data[6];
+        
+        // ensure we get all 6 outputs
+        if(read(fd_i2c, data, 6) != 6)
+        {
+            fprintf(stderr, "Accelerometer read failure\n\n");
+            return;
+        }
+        // x high stores high 8 bits, x low stores low 8 bits
+        // bottom 4 bits are padding 
+        int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
+        int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
+        int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
 
-    printf("g: %f", g);
-
-    status->g_value = g;
+        // Convert from mg to g as LIS3DH is in +- 2g mode
+        double x_g = x*0.001;
+        double y_g = y*0.001;
+        double z_g = z*0.001;
+        
+        // this g value will need to be normalised against real test data
+        // as the sensor reading will not directly map to SI units
+        double g = 9.81 * sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+        g_fin += g;
+        
+    }
+    printf("g_fin: %f\n", g_fin);
+    status->g_value = g_fin/ 100;
 }
 
 static void log_file(FILE *log_ptr) {
