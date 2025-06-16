@@ -1,7 +1,7 @@
 #include "instruction_groups.h"
 #include "defs.h"
 #include "utilities.h"
-#include "parse/branch.h"
+#include "instructions/branch.h"
 
 // This function handles conditional branching based on flags stored in the program state
 static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
