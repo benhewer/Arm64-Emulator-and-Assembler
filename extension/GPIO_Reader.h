@@ -15,9 +15,10 @@
 #define CTRL_REG4           0x23
 #define OUT_X_L             0x28
 
-// change it to 5khz
+// changed sampling rate to 5khz
 #define CTRL_REG1_FLAG      0x9F
-#define CTRL_REG2_FLAG      0x08
+
+#define CTRL_REG4_FLAG      0x8F
 #define OUT_X_L_FLAG        0x80
 
 // GPIO Pin defines

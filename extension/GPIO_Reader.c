@@ -141,6 +141,7 @@ static void update_acceleration(int fd_i2c){
     // as the sensor reading will not directly map to SI units
     double g = 9.81 * sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
 
+    printf("g: %f", g);
 
     status->g_value = g;
 }
@@ -262,7 +263,7 @@ int main( void ) {
     write(fd_i2c, config1, 2);
 
     // +- 2g with high resolution mode
-    char config4[2] = {CTRL_REG4, CTRL_REG2_FLAG};
+    char config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
     write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L
