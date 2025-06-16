@@ -41,4 +41,3 @@ typedef struct {
     double second;
 } DoublePair;
 
-DoublePair parse_gga(char gga_str[1000]);

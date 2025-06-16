@@ -5,15 +5,15 @@ CFLAGS  ?= -std=c17 -g \
 
 LDFLAGS = -lcurl -lm
 
-SRC      := curling.c read_gps.c
+SRC      := GPIO_Reader.c
 OBJS  := $(patsubst %.c, %.o, $(SRC))
 
 .PHONY: all clean
 
-all: curling
+all: GPIO_Reader
 
-curling: $(OBJS)
+GPIO_Reader: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 clean:
-	rm -f $(OBJS) curling
+	rm -f $(OBJS) GPIO_Reader

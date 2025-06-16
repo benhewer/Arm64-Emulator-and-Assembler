@@ -73,8 +73,8 @@ static DoublePair parse_gga(char gga_str[1000]) {
         gga_str = end + 1;
     }
 
-    coords.first = convert_ddmm_to_degmins(coords.first);
-    coords.second = convert_ddmm_to_degmins(coords.second);
+    coords.first = convert_ddmmm_to_degmins(coords.first);
+    coords.second = convert_ddmmm_to_degmins(coords.second);
 
     if (!north) {
         coords.first *= -1;
@@ -91,7 +91,7 @@ static DoublePair parse_gga(char gga_str[1000]) {
 static DoublePair read_gga(int fd_gps) {
     char buffer[GPS_SIZE];
     size_t r;
-    int i;
+    int i = 0;
 
     while (1) {
         r = read(fd_gps, &buffer[i++], 1);
@@ -112,6 +112,9 @@ static DoublePair read_gga(int fd_gps) {
         }
 
     }
+    DoublePair fail_pair = {0, 0};
+    return fail_pair;
+}
 
 static void update_acceleration(int fd_i2c){
     char data[6];
@@ -197,7 +200,7 @@ static void send_status(CURL *curl) {
     
     // log to stderr if POST failed
     if (res != CURLE_OK) {
-        printf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
+        fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
 }
 
@@ -215,15 +218,10 @@ static void write_air_qual (int new_air_qual) {
     status->air_qual = new_air_qual;
 }
 
-static void write_g_value (double new_g_value) {
-    status->g_value = new_g_value;
-}
-
 int main( void ) {
     // first initialise cURL
     CURL *curl;
-    CURLcode res;
-
+	
     curl = curl_easy_init();
     if (!curl) {
         fprintf(stderr, "Failed to initialise curl\n");
@@ -305,6 +303,7 @@ int main( void ) {
         if (time_alive % LOG_GAP_SIZE == 0) {
             log_file(log_ptr);
         }
+	send_status(curl);
         time_alive++;
         sleep(READ_GAP_SIZE);
     }
