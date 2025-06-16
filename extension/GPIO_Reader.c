@@ -10,7 +10,7 @@
 #include <math.h>
 #include <curl/curl.h>
 #include <sys/ioctl.h>
-//#include <linux/i2c-dev.h>
+#include <linux/i2c-dev.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
@@ -41,33 +41,6 @@ static double convert_ddmmm_to_degmins(double ddmmm) {
     double degrees = floor(ddmmm / 100);
     double minutes = ddmmm - degrees * 100;
     return degrees + minutes / 60;
-}
-
-// returns latitude as first, longitude as second
-static DoublePair read_gga(int fd_gps) {
-    char buffer[GPS_SIZE];
-    size_t r;
-    int i;
-
-    while (1) {
-        r = read(fd_gps, &buffer[i++], 1);
-        if (r == 0) {
-            break;
-        } else if (r == -1) {
-            fprintf(stderr, "GPS File Read error \n");
-            break;
-        }
-
-        if (buffer[i-1] == '\n') {
-            if (strncmp(buffer, "$GPGGA", 6) != 0) {
-                continue;
-            } 
-            strcpy(buffer, "");
-            i = 0;
-            return parse_gga(buffer);
-        }
-
-    }
 }
 
 static DoublePair parse_gga(char gga_str[1000]) {
@@ -113,6 +86,32 @@ static DoublePair parse_gga(char gga_str[1000]) {
 
     return coords;
 }
+
+// returns latitude as first, longitude as second
+static DoublePair read_gga(int fd_gps) {
+    char buffer[GPS_SIZE];
+    size_t r;
+    int i;
+
+    while (1) {
+        r = read(fd_gps, &buffer[i++], 1);
+        if (r == 0) {
+            break;
+        } else if (r == -1) {
+            fprintf(stderr, "GPS File Read error \n");
+            break;
+        }
+
+        if (buffer[i-1] == '\n') {
+            if (strncmp(buffer, "$GPGGA", 6) != 0) {
+                continue;
+            } 
+            strcpy(buffer, "");
+            i = 0;
+            return parse_gga(buffer);
+        }
+
+    }
 
 static void update_acceleration(int fd_i2c){
     char data[6];
