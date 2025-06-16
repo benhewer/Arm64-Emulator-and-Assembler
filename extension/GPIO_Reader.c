@@ -92,6 +92,7 @@ static DoublePair read_gga(int fd_gps) {
     char buffer[GPS_SIZE];
     size_t r;
     int i = 0;
+    DoublePair coords = {0, 0};
 
     while (1) {
         r = read(fd_gps, &buffer[i++], 1);
@@ -105,20 +106,24 @@ static DoublePair read_gga(int fd_gps) {
         if (buffer[i-1] == '\n') {
             if (strncmp(buffer, "$GPGGA", 6) != 0) {
                 continue;
-            } 
+            }
+	    coords = parse_gga(buffer); 
             strcpy(buffer, "");
             i = 0;
-            return parse_gga(buffer);
+            return coords;
         }
 
     }
-    DoublePair fail_pair = {0, 0};
-    return fail_pair;
+    return coords;
 }
 
 static void update_acceleration(int fd_i2c){
     char data[6];
-
+    // DEBUG 
+    status->g_value = 18;
+    return;
+    // DEBUG END
+	
     // makes sure we get all the outputs
     if(read(fd_i2c, data, 6) != 6)
     {
@@ -183,10 +188,10 @@ static int gpio_read_level(int pin_number) {
 }
 
 static void send_status(CURL *curl) {
-    char post_fields[100];
+    char post_fields[150];
 
     // load fields of POST request
-    snprintf(post_fields, 100, "latitude=%f&latitude=%f&airquality=%d&gvalue=%f",
+    snprintf(post_fields, 150, "latitude=%f&longitude=%f&airquality=%d&gvalue=%f",
     status->latitude,
     status->longitude,
     status->air_qual,
