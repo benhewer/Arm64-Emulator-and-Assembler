@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <assert.h>
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
@@ -74,7 +75,7 @@ static void concat(char* str, char ch) {
 // PRE: line is correct assembly code
 Node* tokenise(char* line, Strmap* mnemonic_tree) {
     Node* tokens = create_linked_list();
-    char* word = calloc(128, sizeof(char));
+    char* word = calloc(MAX_WORD_LENGTH, sizeof(char));
 
     while (1) {
         char first = check_char(&line);
@@ -85,10 +86,10 @@ Node* tokenise(char* line, Strmap* mnemonic_tree) {
             case ',':
             // intentional fallthrough, same case
             case '\0':
-                if (!STR_NULL(word)) {
+                if (strlen(word) > 0) {
                     // if word is reg, mnem, literal, or dir
                     tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
-                    strncpy(word, "", 128);
+                    word[0] = '\0';
                 }
                 // EXIT POINT OF FUNCTION
                 // when line is empty and the final token
@@ -101,23 +102,23 @@ Node* tokenise(char* line, Strmap* mnemonic_tree) {
             // word is a label
             case ':':
                 tokens = linkedlist_add(tokens, make_label(word));
-                strncpy(word, "", 128);
+                word[0] = '\0';
                 break;
             case '[':
                 tokens = linkedlist_add(tokens, make_lbrace());
-                strncpy(word, "", 128);
+                word[0] = '\0';
                 break;
             case ']':
                 // to add word to tokens if there is one built up
-                if (!STR_NULL(word)) {
+                if (strlen(word) > 0) {
                     tokens = linkedlist_add(tokens, word_to_token(word, mnemonic_tree));
                 }
                 tokens = linkedlist_add(tokens, make_rbrace());
-                strncpy(word, "", 128);
+                word[0] = '\0';
                 break;
             case '!':
                 tokens = linkedlist_add(tokens, make_exclmark());
-                strncpy(word, "", 128);
+                word[0] = '\0';
                 break;
             // first is a letter or number to add
             default:
