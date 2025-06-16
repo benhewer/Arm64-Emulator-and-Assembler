@@ -268,8 +268,6 @@ int main( void ) {
     char reg = (char) (OUT_X_L | OUT_X_L_FLAG);
     write(fd_i2c, &reg, 1);
 
-
-
     // for reading GPIO pins for the MQ-135 sensor
     // open the gpio memory in read-write mode
     int gpio_mem = open("/dev/gpiomem", O_RDWR);
@@ -294,6 +292,7 @@ int main( void ) {
     set_IO(SMOKE_PIN_NO, INPUT);
 
     DoublePair lat_long;
+
     // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
     while (1) {
         write_air_qual(gpio_read_level(SMOKE_PIN_NO));
@@ -308,7 +307,8 @@ int main( void ) {
         if (time_alive % LOG_GAP_SIZE == 0) {
             log_file(log_ptr);
         }
-	send_status(curl);
+
+	    send_status(curl);
         time_alive++;
         sleep(READ_GAP_SIZE);
     }
