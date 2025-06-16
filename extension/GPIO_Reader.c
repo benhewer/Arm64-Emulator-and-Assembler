@@ -120,8 +120,8 @@ static DoublePair read_gga(int fd_gps) {
 static void update_acceleration(int fd_i2c){
     char data[6];
     // DEBUG 
-    status->g_value = 18;
-    return;
+    //status->g_value = 18;
+    //return;
     // DEBUG END
 	
     // makes sure we get all the outputs
@@ -130,13 +130,12 @@ static void update_acceleration(int fd_i2c){
         fprintf(stderr, "Accelerometer read failure\n\n");
         return;
     }
-
     // x high stores high 8 bits, x low stores low 8 bits
     // 4 bits are padding (so the docs say)
     int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
     int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
     int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
-
+    printf("%d %d %d\n", x, y, z);
     double x_g = x;
     double y_g = y;
     double z_g = z;
@@ -263,7 +262,7 @@ int main( void ) {
     char config1[2] = {CTRL_REG1 , 0x27};
     write(fd_i2c, config1, 2);
 
-    char config4[2] = {CTRL_REG1, 0x00};
+    char config4[2] = {CTRL_REG4, 0x00};
     write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L
