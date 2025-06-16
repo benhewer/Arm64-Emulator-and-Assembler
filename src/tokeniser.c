@@ -10,7 +10,7 @@
 // convert word to token
 static Token word_to_token(char* word, Strmap* mnemonic_tree) {
     // if word is in the mnemonic_tree i.e. is a mnemonic
-    if (strmap_get(mnemonic_tree, word) != -1) {
+    if (strmap_get(mnemonic_tree, word) != NOT_FOUND) {
         int mnemonic = strmap_get(mnemonic_tree, word);
         return make_mnemonic(mnemonic);
     }

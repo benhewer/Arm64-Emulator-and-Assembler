@@ -50,7 +50,7 @@ Strmap *strmap_from_list(char *keys[], int vals[], int n) {
 int strmap_get(Strmap *tree, char *key) {
    assert(key != NULL);
    if (tree == NULL) {
-       return -1;
+       return NOT_FOUND;
    }
    int cmp = strcmp(key, tree->key);
    if (cmp == 0) {

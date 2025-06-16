@@ -2,6 +2,8 @@
 
 #define make_empty_strmap() NULL
 
+#define NOT_FOUND -1
+
 typedef struct Strmap {
     char *key;
     int val;
