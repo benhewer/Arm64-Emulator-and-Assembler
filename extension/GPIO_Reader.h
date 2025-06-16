@@ -10,16 +10,13 @@
 #define PIN_FSEL_ADDR(PIN_NO) (PIN_FSEL_SHIFT(PIN_NO) + PIN_FSEL_REG(PIN_NO))
 
 // accelerometer constants
-#define LIS3DH_ADDR     0x18
-#define WHO_AM_I        0x0F
-#define CTRL_REG1       0x20
-#define CTRL_REG4       0x23
-#define OUT_X_L         0x28
-#define OUT_X_H         0x29
-#define OUT_Y_L         0x2A
-#define OUT_Y_H         0x2B
-#define OUT_Z_L         0x2C
-#define OUT_Z_H         0x2D
+#define LIS3DH_ADDR         0x18
+#define CTRL_REG1           0x20
+#define CTRL_REG4           0x23
+#define OUT_X_L             0x28
+#define CTRL_REG1_FLAG      0x27
+#define CTRL_REG2_FLAG      0x08
+#define OUT_X_L_FLAG        0x80
 
 // GPIO Pin defines
 #define GPLEV_OFFSET 13
