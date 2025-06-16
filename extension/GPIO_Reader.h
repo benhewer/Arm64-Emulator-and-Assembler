@@ -14,7 +14,9 @@
 #define CTRL_REG1           0x20
 #define CTRL_REG4           0x23
 #define OUT_X_L             0x28
-#define CTRL_REG1_FLAG      0x27
+
+// change it to 5khz
+#define CTRL_REG1_FLAG      0x9F
 #define CTRL_REG2_FLAG      0x08
 #define OUT_X_L_FLAG        0x80
 

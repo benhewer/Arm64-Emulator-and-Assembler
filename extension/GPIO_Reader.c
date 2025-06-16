@@ -139,7 +139,8 @@ static void update_acceleration(int fd_i2c){
     
     // this g value will need to be normalised against real test data
     // as the sensor reading will not directly map to SI units
-    double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+    double g = 9.81 * sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+
 
     status->g_value = g;
 }
@@ -256,7 +257,7 @@ int main( void ) {
     }
 
     // configuring the sensors for accelerometer
-    //10Hz, normal mode
+    //5khz
     char config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
     write(fd_i2c, config1, 2);
 
