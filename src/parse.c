@@ -6,7 +6,7 @@
 #include "parse/dp_imm.h"
 #include "parse/load_lit.h"
 #include "parse/single_dt.h"
-#include "parse_map.h"
+#include "mnemonics.h"
 
 u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
     // base_addr is unused

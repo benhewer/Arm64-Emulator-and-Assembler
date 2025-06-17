@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TOKEN_H
+#define TOKEN_H
 
 // A variant record for Token
 
@@ -31,7 +32,9 @@ Token make_mnemonic(int mnemonic);
 Token make_directive(char* directive);
 Token make_label(char* label);
 Token make_int_literal(int literal);
-Token make_lbrace();
-Token make_rbrace();
-Token make_exclmark();
+Token make_lbrace(void);
+Token make_rbrace(void);
+Token make_exclmark(void);
 void print_token(Token t);
+
+#endif

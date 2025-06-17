@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "linked_list.h"
-#include "mnemonic_tree.h"
-#include "parse_map.h"
+#include "mnemonics.h"
 #include "map.h"
 #include "tokeniser.h"
 #include "parse.h"

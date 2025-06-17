@@ -1,4 +1,3 @@
-#include <stdlib.h>
 #include "defs.h"
 #include "token.h"
 #include "map.h"
@@ -28,7 +27,7 @@ u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr) {
 
     if (mnemonic == BR) {
         int reg_index = read_reg_num(linkedlist_advance(tokens)->token.value.reg);
-        u32 operand = place(0x87C0, 10, 25) | place(reg_index, XN_START, XN_END);
+        u32 operand = place(0x87C0, 10, 25) | place_field(reg_index, XN);
         instr.flag = BRANCH_REGISTER;
         instr.operand = operand;
     } else if (mnemonic == B) {
@@ -53,7 +52,7 @@ u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr) {
 
         int simm19 = parse_literal(linkedlist_get(tokens, 1), symbol_table);
         int offset = (simm19 - base_addr) / WORD_SIZE;
-        instr.operand = place(offset, SIMM19_START, SIMM19_END) | place(cond, 0, 4);
+        instr.operand = place_field(offset, SIMM19) | place(cond, 0, 4);
     }
 
     return assemble_branch(instr);

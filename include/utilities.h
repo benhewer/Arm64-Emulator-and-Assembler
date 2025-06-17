@@ -42,6 +42,9 @@ void set_nz_flags(Program_State *prg, i64 result, u8 sf);
 // Places a value (n) at a specific bit position range (start to end)
 u32 place(i32 n, int start, int end);
 
+// Places a field
+#define place_field(val, field) place(val, field##_START, field##_END)
+
 // Returns: an int in range 0-31 for a given register string
 // Usage: read_reg_num ( str )
 // Ex: read_reg_num ( "w21" ) -> 21
