@@ -1,5 +1,4 @@
-#pragma once
-
+#include "defs.h"
 #include "map.h"
 #include "linked_list.h"
 
