@@ -175,9 +175,9 @@ static void log_file(FILE *log_ptr) {
         local_t->tm_hour,
         local_t->tm_min,
         local_t->tm_sec);
-    fprintf(log_ptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
-        status->longitude,
+    fprintf(log_ptr, "Lat: %f Long: %f AirQuality: %d GValue: %f\n",
         status->latitude,
+        status->longitude,
         status->air_qual,
         status->g_value);
 
