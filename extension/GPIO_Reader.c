@@ -16,6 +16,10 @@
 #include "GPIO_Reader.h"
 
 int time_alive = 0;
+int fd_i2c;
+int fd_gps;
+FILE *log_ptr;
+CURL *curl;
 
 typedef struct {
     double longitude;
@@ -120,7 +124,8 @@ static DoublePair read_gga(int fd_gps) {
 
 static void update_acceleration(int fd_i2c){
     
-    double g_fin = 0;
+    double g_tot = 0;
+    int count = 0;
     for(int i =0; i< 100; i++)
     {
         char data[6];
@@ -149,12 +154,15 @@ static void update_acceleration(int fd_i2c){
         
         // this g value will need to be normalised against real test data
         // as the sensor reading will not directly map to SI units
-        double g = 9.81 * sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
-        g_fin += g;
+        double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+	if (g < 0.7) {
+	    continue;
+	}
+        count++;
+        g_tot += g;
         
     }
-    printf("g_fin: %f\n", g_fin);
-    status->g_value = g_fin/ 100;
+    status->g_value = g_tot / count;
 }
 
 static void log_file(FILE *log_ptr) {
@@ -232,41 +240,51 @@ static void write_air_qual (int new_air_qual) {
     status->air_qual = new_air_qual;
 }
 
-static void thread_handle_airqual( void ) {
+static void *thread_handle_airqual(void *data) {
     while (1) {
         write_air_qual(gpio_read_level(SMOKE_PIN_NO));
         sleep(READ_AIR_GAP_SIZE);
     }
+    return NULL;
 }
 
-static void thread_handle_gps(int fd_gps) {
+static void *thread_handle_gps(void *data) {
     DoublePair lat_long;
     while (1) {
         lat_long = read_gga(fd_gps);
         write_latitude(lat_long.first);
-        write_longitude(fd_gps);
+        write_longitude(lat_long.second);
         sleep(READ_GPS_GAP_SIZE);
     }
+   return NULL; // not reached
 }
 
-static void thread_handle_accel(int fd_idc) {
+static void *thread_handle_accel(void *data) {
     while (1) {
         update_acceleration(fd_i2c);
         sleep(READ_ACCEL_GAP_SIZE);
     }
+   return NULL; // not reached
 }
 
-static void thread_handle_log(FILE *log_ptr) {
+static void *thread_handle_log(void *data) {
     while (1) {
         log_file(log_ptr);
         sleep(LOG_GAP_SIZE);
     }
+    return NULL; // not reached
 } 
 
+static void *thread_handle_curl(void *data) {
+   while (1) {
+	send_status(curl);
+	sleep(SEND_GAP_SIZE);
+   }
+  return NULL; //not reached
+}
+
 int main( void ) {
-    // first initialise cURL
-    CURL *curl;
-	
+    // first initialise cURL	
     curl = curl_easy_init();
     if (!curl) {
         fprintf(stderr, "Failed to initialise curl\n");
@@ -275,7 +293,7 @@ int main( void ) {
     curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
 
     // now initialise GPS data reading
-    int fd_gps = open(GPS_PATH, O_RDONLY);
+    fd_gps = open(GPS_PATH, O_RDONLY);
 
     if (fd_gps == -1) {
         fprintf(stderr, "Unable to open GPS data file %s\n", GPS_PATH);
@@ -284,7 +302,7 @@ int main( void ) {
 
     // now initialise reading from the accelerometer
     // opens I2C device for bus 1 
-    int fd_i2c = open("/dev/i2c-1", O_RDWR);
+    fd_i2c = open("/dev/i2c-1", O_RDWR);
 
     if(fd_i2c < 0) {
         fprintf(stderr, "Failed to open I2C device\n");
@@ -332,7 +350,7 @@ int main( void ) {
     }
 
     // initialise the log file
-    FILE *log_ptr = fopen("log.txt", "a");
+    log_ptr = fopen("log.txt", "a");
 
     // set the smoke pin to be an input
     set_IO(SMOKE_PIN_NO, INPUT);
@@ -343,14 +361,17 @@ int main( void ) {
     pthread_t thread_gps_id;
     pthread_t thread_acc_id;
     pthread_t thread_log_id;
+    pthread_t thread_curl_id;
 
     pthread_create(&thread_air_id, NULL, thread_handle_airqual, NULL);
-    pthread_create(&thread_gps_id, NULL, thread_handle_gps, fd_gps);
-    pthread_create(&thread_acc_id, NULL, thread_handle_accel, fd_i2c);
-    pthread_create(&thread_log_id, NULL, thread_handle_log, log_ptr);
+    pthread_create(&thread_gps_id, NULL, thread_handle_gps, NULL);
+    pthread_create(&thread_acc_id, NULL, thread_handle_accel, NULL);
+    pthread_create(&thread_log_id, NULL, thread_handle_log, NULL);
+    pthread_create(&thread_curl_id, NULL, thread_handle_curl, NULL);
 
     // the program should never naturally exit 
 
+    pthread_join(thread_log_id, NULL);
     close(gpio_mem);
 
     return 0;
