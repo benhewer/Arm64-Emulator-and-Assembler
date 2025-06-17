@@ -21,24 +21,43 @@
 #define YPADDING (HEADER_YSIZE + 2)
 #define XPADDING 5
 
+#define MAP_XSIZE 40
+#define MAP_YSIZE 10
+#define MAP_XSTART 50
+#define MAP_YSTART 5
+
+// lat and long of huxley
+#define STARTLAT 51.498860
+#define STARTLONG -0.178899
+
+// +- 0.01 degrees around centre (and scaled by aspect ratio for longitude)
+#define LAT_RANGE 0.01
+#define LONG_RANGE (LAT_RANGE * MAP_YSIZE / (double) MAP_XSIZE)
+
+double latitude = STARTLAT;
+double longitude = STARTLONG;
+
 // convert double pair to string as { first, second }
 void doublepair_tostr(char *buffer, DoublePair dp) {
     sprintf(buffer, "{ %lf, %lf }", dp.first, dp.second);
 }
 
-WINDOW* create_window(int ysize, int xsize) 
-{   
-    WINDOW *window = newwin(ysize, xsize, 0, 0);
+WINDOW* create_window(int ysize, int xsize, int ystart, int xstart) {   
+    WINDOW *window = newwin(ysize, xsize, ystart, xstart);
     refresh();
     return window;
 }
 
+double rand_between(double min, double max) {
+    return min + (rand() / (double)RAND_MAX) * (max - min);
+}
+
 double get_latitude() {
-    return rand() % 10;
+    return latitude + rand_between(-0.0005, 0.0005);
 }
 
 double get_longitude() {
-    return rand() % 10;
+    return longitude + rand_between(-0.0005, 0.0005);
 }
 
 double get_air_qual() {
@@ -65,6 +84,14 @@ int get_even_padding(int start, int end, int no_items) {
     return (end - start) / no_items;
 }
 
+int get_map_x(double longitude) {
+    return (int) ((longitude - (STARTLONG - LONG_RANGE)) / (2 * LONG_RANGE) * MAP_XSIZE);
+}
+
+int get_map_y(double latitude) {
+    return (int) ((STARTLAT + LAT_RANGE - latitude) / (2 * LAT_RANGE) * MAP_YSIZE);
+}
+
 int main() {
     initscr();
 
@@ -76,6 +103,9 @@ int main() {
     // hide keypresses
     cbreak();
     noecho();
+    
+    // hide cursor
+    curs_set(0);
 
     // Check if terminal supports colors
     if (!has_colors()) {
@@ -93,25 +123,35 @@ int main() {
     const int white = COLOR_PAIR(3);
     
     // main window containing the whole terminal
-    WINDOW *main = create_window(ymax, xmax);
+    WINDOW *main = create_window(ymax, xmax, 0, 0);
     wbkgd(main, white);
     wrefresh(main);
 
     // header window to display the title
-    WINDOW *header = create_window(HEADER_YSIZE, xmax);
+    WINDOW *header = create_window(HEADER_YSIZE, xmax, 0, 0);
     box(header, 0, 0);
-
-    // the header_panel will be displayed above the main_panel
-    PANEL *main_panel = new_panel(main);
-    PANEL *header_panel = new_panel(header);
 
     wbkgd(header, white);
     char *str = "SENSOR MONITORING TERMINAL";
     mvwprintw(header, HEADER_YSIZE / 2, (xmax - strlen(str)) / 2, "%s", str);
 
+    WINDOW *map = create_window(MAP_YSIZE, MAP_XSIZE, MAP_YSTART, MAP_XSTART);
+    wbkgd(map, white);
+
+    // the header_panel will be displayed above the main_panel
+    PANEL *main_panel = new_panel(main);
+    PANEL *header_panel = new_panel(header);
+    // the map_panel is on top
+    PANEL *map_panel = new_panel(map);
+
     while(1) {  
+        // clear main
         werase(main);
         box(main, 0, 0);
+
+        // clear map
+        werase(map);
+        box(map, 0, 0);
 
         const int no_data = 3;
 
@@ -142,6 +182,9 @@ int main() {
         wattron(main, color);
         mvwprintw(main, ypadding + 1, XPADDING, "%s", hash_buffer);
         wattroff(main, color);
+
+        // set the users location to *
+        mvwprintw(map, get_map_y(coord.first), get_map_x(coord.second), "*");
 
         // displays new changes
         update_panels();
