@@ -11,6 +11,8 @@
 
 #define MIN(a, b) a < b ? a : b
 
+#define COLOR_GREY 8
+
 #define HEADER_YSIZE 5
 
 #define EXPECTED_G_VAL 1
@@ -92,6 +94,17 @@ int get_map_y(double latitude) {
     return (int) ((STARTLAT + LAT_RANGE - latitude) / (2 * LAT_RANGE) * MAP_YSIZE);
 }
 
+// sets recent_coords[0] to be new_coords and shifts the other coords down the array
+void update_recent_coords(int no_coords, DoublePair **recent_coords, DoublePair new_coords) {
+    for (int i = no_coords - 1; i >= 0; i--) {
+        recent_coords[i + 1] = recent_coords[i];
+    }
+    recent_coords[0] = new_coords;
+}
+
+// MAP TODO: add arrow direction since last time
+//           greyed out stars to represent older locations
+
 int main() {
     initscr();
 
@@ -117,10 +130,12 @@ int main() {
     init_pair(1, COLOR_RED, COLOR_BLACK);
     init_pair(2, COLOR_GREEN, COLOR_BLACK);
     init_pair(3, COLOR_WHITE, COLOR_BLACK);
+    init_pair(4, COLOR_GREY, COLOR_BLACK);
 
     const int red = COLOR_PAIR(1);
     const int green = COLOR_PAIR(2);
     const int white = COLOR_PAIR(3);
+    const int grey = COLOR_PAIR(4);
     
     // main window containing the whole terminal
     WINDOW *main = create_window(ymax, xmax, 0, 0);
