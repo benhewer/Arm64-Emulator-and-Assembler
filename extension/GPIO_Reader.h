@@ -30,7 +30,9 @@
 
 // pause size for reading loop
 #define LOG_GAP_SIZE 5
-#define READ_GAP_SIZE 0.25
+#define READ_AIR_GAP_SIZE 3 
+#define READ_GPS_GAP_SIZE 1.5
+#define READ_ACCEL_GAP_SIZE 1
 
 // gps usb data
 #define GPS_PATH "/tmp/gps_data_pipe"

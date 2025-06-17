@@ -3,7 +3,7 @@ CFLAGS  ?= -std=c17 -g \
 	-D_POSIX_SOURCE -D_DEFAULT_SOURCE \
 	-Wall -Werror -pedantic \
 
-LDFLAGS = -lcurl -lm
+LDFLAGS = -lcurl -lm -pthread
 
 SRC      := GPIO_Reader.c
 OBJS  := $(patsubst %.c, %.o, $(SRC))

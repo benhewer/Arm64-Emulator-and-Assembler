@@ -11,6 +11,7 @@
 #include <curl/curl.h>
 #include <sys/ioctl.h>
 #include <linux/i2c-dev.h>
+#include <pthread.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
@@ -136,6 +137,11 @@ static void update_acceleration(int fd_i2c){
         int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
         int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
 
+        // ignore g=0 readings, these are anomalous
+        if (x == 0 && y == 0 && z == 0) { 
+            continue;
+        }
+ 
         // Convert from mg to g as LIS3DH is in +- 2g mode
         double x_g = x*0.001;
         double y_g = y*0.001;
@@ -226,6 +232,37 @@ static void write_air_qual (int new_air_qual) {
     status->air_qual = new_air_qual;
 }
 
+static void thread_handle_airqual( void ) {
+    while (1) {
+        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
+        sleep(READ_AIR_GAP_SIZE);
+    }
+}
+
+static void thread_handle_gps(int fd_gps) {
+    DoublePair lat_long;
+    while (1) {
+        lat_long = read_gga(fd_gps);
+        write_latitude(lat_long.first);
+        write_longitude(fd_gps);
+        sleep(READ_GPS_GAP_SIZE);
+    }
+}
+
+static void thread_handle_accel(int fd_idc) {
+    while (1) {
+        update_acceleration(fd_i2c);
+        sleep(READ_ACCEL_GAP_SIZE);
+    }
+}
+
+static void thread_handle_log(FILE *log_ptr) {
+    while (1) {
+        log_file(log_ptr);
+        sleep(LOG_GAP_SIZE);
+    }
+} 
+
 int main( void ) {
     // first initialise cURL
     CURL *curl;
@@ -294,31 +331,25 @@ int main( void ) {
         return -1;
     }
 
+    // initialise the log file
     FILE *log_ptr = fopen("log.txt", "a");
 
+    // set the smoke pin to be an input
     set_IO(SMOKE_PIN_NO, INPUT);
 
-    DoublePair lat_long;
 
-    // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
-    while (1) {
-        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
-        update_acceleration(fd_i2c);
+    // create threads for each attribute of the state
+    pthread_t thread_air_id;
+    pthread_t thread_gps_id;
+    pthread_t thread_acc_id;
+    pthread_t thread_log_id;
 
-        // then read and parse gps data here
-        // note that gps data only updates once per second
-        lat_long = read_gga(fd_gps);
-        write_latitude(lat_long.first);
-        write_longitude(lat_long.second);
+    pthread_create(&thread_air_id, NULL, thread_handle_airqual, NULL);
+    pthread_create(&thread_gps_id, NULL, thread_handle_gps, fd_gps);
+    pthread_create(&thread_acc_id, NULL, thread_handle_accel, fd_i2c);
+    pthread_create(&thread_log_id, NULL, thread_handle_log, log_ptr);
 
-        if (time_alive % LOG_GAP_SIZE == 0) {
-            log_file(log_ptr);
-        }
-
-	    send_status(curl);
-        time_alive++;
-        sleep(READ_GAP_SIZE);
-    }
+    // the program should never naturally exit 
 
     close(gpio_mem);
 
