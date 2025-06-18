@@ -17,16 +17,16 @@
 
 // changed sampling rate to 5khz
 #define CTRL_REG1_FLAG      0x9F
-
-#define CTRL_REG4_FLAG      0x8F
+#define CTRL_REG4_FLAG      0x18
 #define OUT_X_L_FLAG        0x80
+#define FOUR_G_DIVISOR      8190.0
 
 // GPIO Pin defines
 #define GPLEV_OFFSET 13
-#define SMOKE_PIN_NO 1
+#define SMOKE_PIN_NO 11
 
 // cURL web server addr
-#define DATA_ENDPOINT "http://localhost:5000/data"
+#define DATA_ENDPOINT "http://172.26.11.146:5000/data"
 
 // pause size for reading loop
 #define LOG_GAP_SIZE 5

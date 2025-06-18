@@ -123,7 +123,6 @@ static DoublePair read_gga(int fd_gps) {
 }
 
 static void update_acceleration(int fd_i2c){
-    
     double g_tot = 0;
     int count = 0;
     for(int i =0; i< 100; i++)
@@ -138,20 +137,19 @@ static void update_acceleration(int fd_i2c){
         }
         // x high stores high 8 bits, x low stores low 8 bits
         // bottom 4 bits are padding 
-        int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
-        int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
-        int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
-
+        int16_t x = ((int16_t) (data[1] << 8) | data[0] >> 4);
+        int16_t y = ((int16_t) (data[3] << 8) | data[2] >> 4);
+        int16_t z = ((int16_t) (data[5] << 8) | data[4] >> 4);
         // ignore g=0 readings, these are anomalous
         if (x == 0 && y == 0 && z == 0) { 
             continue;
         }
  
         // Convert from mg to g as LIS3DH is in +- 2g mode
-        double x_g = x*0.001;
-        double y_g = y*0.001;
-        double z_g = z*0.001;
-        
+        double x_g = x / FOUR_G_DIVISOR;
+        double y_g = y / FOUR_G_DIVISOR;
+        double z_g = z / FOUR_G_DIVISOR;
+
         // this g value will need to be normalised against real test data
         // as the sensor reading will not directly map to SI units
         double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
@@ -201,7 +199,8 @@ static int gpio_read_level(int pin_number) {
     // check if the pin number falls in GPLEV1
     int is_gplev1 = pin_number >= 32 ? 1 : 0;
     // select the bit corresponding to pin_number
-    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
+    // returns 1 when DOUT for MQ135 is 1 
+    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0);
 }
 
 static void send_status(CURL *curl) {
