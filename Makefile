@@ -12,8 +12,8 @@ SRC_INSTRS   := $(wildcard $(INSTRS_DIR)/*.c)
 SRC_PARSE    := $(wildcard $(PARSE_DIR)/*.c)
 
 SRC_COMMON   := \
-	parse.c parse_map.c instruction_groups.c \
-	mnemonic_tree.c token.c tokeniser.c map.c linked_list.c utilities.c
+	parse.c mnemonics.c instruction_groups.c \
+	token.c tokeniser.c map.c linked_list.c utilities.c
 
 OBJS_COMMON  := $(patsubst %.c, %.o, $(addprefix $(SRC_DIR)/, $(SRC_COMMON)))
 OBJS_INSTRS  := $(patsubst %.c, %.o, $(SRC_INSTRS))
