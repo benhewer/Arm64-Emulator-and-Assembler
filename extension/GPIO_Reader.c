@@ -199,7 +199,8 @@ static int gpio_read_level(int pin_number) {
     // check if the pin number falls in GPLEV1
     int is_gplev1 = pin_number >= 32 ? 1 : 0;
     // select the bit corresponding to pin_number
-    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0 ? 0 : 1);
+    // returns 1 when DOUT for MQ135 is 1 
+    return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0);
 }
 
 static void send_status(CURL *curl) {
