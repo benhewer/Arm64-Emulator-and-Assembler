@@ -8,7 +8,7 @@
 #include "token.h"
 #include "utilities.h"
 
-// convert word to token
+// Converts a word into an appropriate Token type
 static Token word_to_token(char *word, Strmap *mnemonic_tree) {
   // if word is in the mnemonic_tree i.e. is a mnemonic
   if (strmap_get(mnemonic_tree, word) != NOT_FOUND) {
@@ -56,13 +56,14 @@ static Token word_to_token(char *word, Strmap *mnemonic_tree) {
   return make_label(word);
 }
 
-// checks first char and removes from string
+// Removes and returns the first char of string, advancing the string pointer
 static char check_char(char **str) {
   char to_return = **str;
   (*str)++;
   return to_return;
 }
 
+// Appends character ch to string str, ensuring the string is null-terminated
 static void concat(char *str, char ch) {
   size_t length = strlen(str);
   // +1 for 'ch', +1 for '\0'

@@ -11,7 +11,7 @@
 
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
-    // linked list items 2,3,4 correspond to rd, rn, rm 
+    // linked list items 2,3,4 correspond to rd, rn, rm
     Node *regarg = tokens->next;
     instr->rd = read_reg_num(regarg->token.value.reg);
     regarg = regarg->next;
@@ -70,6 +70,7 @@ static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     set_opr_operand(instr, tok, 0, N);
 }
 
+// Assembles a CMP/CMN instruction, setting up the DP_Reg structure accordingly
 static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
     instr->rd = ZERO_REG_ENC;
     Node *tok = tokens->next;
@@ -79,6 +80,7 @@ static void cmp_cmn_properties(DP_Reg *instr, Node *tokens) {
     set_opr_operand(instr, tok, 1, 0);
 }
 
+// Assembles a NEG/NEGS instruction, setting up the DP_Reg structure accordingly
 static void neg_negs_properties(DP_Reg *instr, Node *tokens) {
     Node *tok = tokens->next;
     instr->rd = read_reg_num(tok->token.value.reg);
@@ -88,6 +90,7 @@ static void neg_negs_properties(DP_Reg *instr, Node *tokens) {
     set_opr_operand(instr, tok, 1, 0);
 }
 
+// Sets the properties for logical and arithmetic DP_Reg instructions
 static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     set_reg1to3(instr, tokens);
     set_opr_operand(instr, tokens->next->next->next, bit_24, N);
@@ -123,13 +126,13 @@ u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
             break;
         case MNEG:
             set_mul_properties(&dp_reg_instr, tokens);
-            // 0b100000 | ZERO_REG_ENC equivalent 
+            // 0b100000 | ZERO_REG_ENC equivalent
             dp_reg_instr.operand = -1;
             break;
 
     // LOGICAL
-    // and bic orr orn eor eon ands bics 
-    // ALIASES: tst -> ands, mvn -> orn, mov -> orr 
+    // and bic orr orn eor eon ands bics
+    // ALIASES: tst -> ands, mvn -> orn, mov -> orr
         case AND:
             dp_reg_instr.opc = 0x0;
             set_logicarith_properties(&dp_reg_instr, tokens, 0, 0);
@@ -186,7 +189,7 @@ u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
         case MOV: // orr alias
             mvn_mov_propeties(&dp_reg_instr, tokens, 0);
             break;
-    
+
     // ARITHMETIC
     // add adds sub subs
     // ALIASES: cmp -> subs, cmn -> adds, neg(s) -> sub(s)
@@ -229,4 +232,4 @@ u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
     }
 
     return assemble_dp_reg(dp_reg_instr);
-} 
+}

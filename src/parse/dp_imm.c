@@ -52,6 +52,8 @@ static u32 get_wide_move_operand(Node *tokens) {
     return operand;
 }
 
+
+// Assembles a CMP/CMN instruction, setting up the DP_Imm structure accordingly
 static void set_cmp_cmn_instr(DP_Imm *dp_imm_instr, Node *tokens, u8 opc) {
     // for compare, dest reg is set to zero reg
     int dest_reg_idx = ZERO_REG_ENC;
@@ -67,6 +69,7 @@ static void set_cmp_cmn_instr(DP_Imm *dp_imm_instr, Node *tokens, u8 opc) {
     dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
 }
 
+// Assembles a NEG/NEGS instruction, setting up the DP_Imm structure accordingly
 static void set_neg_negs_instr(DP_Imm *dp_imm_instr, Node *tokens, u8 opc) {
     int dest_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
 
@@ -80,6 +83,7 @@ static void set_neg_negs_instr(DP_Imm *dp_imm_instr, Node *tokens, u8 opc) {
     dp_imm_instr->operand = get_arithmetic_operand(operand_token, src_reg_idx);
 }
 
+// Sets up a DP_Imm instruction struct based on tokens, opcode and instr. type
 static void set_dp_imm_instr(DP_Imm *dp_imm_instr, Node *tokens, u8 opc, Instr_Type instr_type) {
     int dest_reg_idx = read_reg_num(linkedlist_get(tokens, 1).value.reg);
     

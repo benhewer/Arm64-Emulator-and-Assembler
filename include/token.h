@@ -27,6 +27,7 @@ typedef struct {
     Tokenvalue value;
 } Token;
 
+// Functions used to create tokens
 Token make_reg(char *reg);
 Token make_mnemonic(int mnemonic);
 Token make_directive(char *directive);
@@ -35,6 +36,8 @@ Token make_int_literal(int literal);
 Token make_lbrace(void);
 Token make_rbrace(void);
 Token make_exclmark(void);
+
+// Prints a token for debugging purposes
 void print_token(Token t);
 
 #endif

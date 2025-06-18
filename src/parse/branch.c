@@ -8,7 +8,6 @@
 #include "mnemonics.h"
 #include "linked_list.h"
 
-
 u32 parse_literal(Token token, Strmap *symbol_table) {
     switch (token.type) {
         // if literal is label then retrieve memory address from symbol_table

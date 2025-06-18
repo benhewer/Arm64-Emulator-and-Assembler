@@ -9,6 +9,7 @@ typedef struct Node {
 
 #define create_linked_list() NULL
 
+// Creates a new linked list node containing the given token
 static Node *linkedlist_makenode(Token token) {
   Node *newnode = NEW(Node);
   newnode->token = token;
@@ -57,6 +58,7 @@ size_t linkedlist_len(Node *node) {
   return len;
 }
 
+// Frees any dynamically allocated memory within a Token, based on its type
 static void token_free(Token token) {
   switch (token.type) {
     case token_is_reg:

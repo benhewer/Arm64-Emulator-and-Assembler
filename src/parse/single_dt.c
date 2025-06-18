@@ -10,6 +10,7 @@
 #include "linked_list.h"
 #include "parse/single_dt.h"
 
+// Determines and sets the addressing mode and offset for an SDT instruction
 static void check_addrmode(Node *tokens, Single_DT *instr, Node *check){
     // `next` is possibly a ] node, or null
     Node *next = linkedlist_advance(check);
@@ -66,7 +67,6 @@ static void check_addrmode(Node *tokens, Single_DT *instr, Node *check){
     }
 }
 
-
 u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     Single_DT instr;
     int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
@@ -101,5 +101,3 @@ u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
 
     return assemble_single_dt(instr);
 }
-
-
