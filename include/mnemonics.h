@@ -1,4 +1,5 @@
-#pragma once
+#ifndef MNEMONICS_H
+#define MNEMONICS_H
 
 #include "map.h"
 #include "defs.h"
@@ -17,3 +18,5 @@ typedef u32 (*ParseFunc)(Node *, Strmap *, int);
 
 ParseFunc *build_parse_map(void);
 Strmap *build_instruction_tree(void);
+
+#endif

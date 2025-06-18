@@ -9,7 +9,7 @@
 #include "utilities.h"
 
 // convert word to token
-static Token word_to_token(char* word, Strmap* mnemonic_tree) {
+static Token word_to_token(char *word, Strmap *mnemonic_tree) {
     // if word is in the mnemonic_tree i.e. is a mnemonic
     if (strmap_get(mnemonic_tree, word) != NOT_FOUND) {
         int mnemonic = strmap_get(mnemonic_tree, word);
@@ -20,7 +20,7 @@ static Token word_to_token(char* word, Strmap* mnemonic_tree) {
 
     // if word is directive
     if (word[0] == '.') {
-        char* directive = word + 1;
+        char *directive = word + 1;
         return make_directive(directive);
     }
     // if word is int_literal (directive number)
@@ -30,7 +30,7 @@ static Token word_to_token(char* word, Strmap* mnemonic_tree) {
     }
     // if word is int_literal (immediate)
     if (word[0] == '#') {
-        char* number = word + 1;
+        char *number = word + 1;
         int_literal = strtol(number, NULL, 0);
         return make_int_literal(int_literal);
     // if word is a hexadecimal literal
@@ -41,7 +41,7 @@ static Token word_to_token(char* word, Strmap* mnemonic_tree) {
     if (word[0] == 'w' || word[0] == 'x') {
         // represents the number of register or letters for
         // special register like zr or sp
-        char* identifier = word + 1;
+        char *identifier = word + 1;
         // if reg is x0..x9, w0..w9
         if ((strlen(identifier) == 1 && isdigit(identifier[0])) ||
         (strlen(identifier) == 2 && 
@@ -57,13 +57,13 @@ static Token word_to_token(char* word, Strmap* mnemonic_tree) {
 }
 
 // checks first char and removes from string
-static char check_char(char** str) {
+static char check_char(char **str) {
     char to_return = **str;
     (*str)++;
     return to_return;
 }
 
-static void concat(char* str, char ch) {
+static void concat(char *str, char ch) {
     size_t length = strlen(str);
     // +1 for 'ch', +1 for '\0'
     // malloc error
@@ -73,13 +73,14 @@ static void concat(char* str, char ch) {
 }
 
 // PRE: line is correct assembly code
-Node* tokenise(char* line, Strmap* mnemonic_tree) {
-    Node* tokens = create_linked_list();
-    char* word = calloc(MAX_WORD_LENGTH, sizeof(char));
+Node *tokenise(char *line, Strmap *mnemonic_tree) {
+    Node *tokens = create_linked_list();
+    char *word = calloc(MAX_WORD_LENGTH, sizeof(char));
 
     while (1) {
         char first = check_char(&line);
-        switch(first) {
+        
+        switch (first) {
             // space, comma, or end of string (end of word)
             case ' ':
             // intentional fallthrough, same case

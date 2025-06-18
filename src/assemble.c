@@ -68,13 +68,13 @@ int main(int argc, char **argv) {
     while (line[i] == ' ') {
       i++;
     }
-    char* trimmed = line + i;
+    char *trimmed = line + i;
     // remove empty lines
     if (trimmed[0] == '\0') {
       continue;
     }
 
-    Node* tokens = tokenise(trimmed, mnemonic_tree);
+    Node *tokens = tokenise(trimmed, mnemonic_tree);
     tokens_list[no_tokens++] = tokens;
   }
 

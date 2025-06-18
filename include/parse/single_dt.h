@@ -13,4 +13,4 @@
 #define REG_OFFSET              6
 #define REG_FLAG                0x81A
 
-u32 parse_single_dt(Node* tokens, Strmap *symbol_table, int base_addr);
+u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr);
