@@ -8,11 +8,7 @@
 #include "parse/load_lit.h"
 #include "parse/single_dt.h"
 
-u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
-  // base_addr is unused
-
-  // just deals with [add|sub][s]
-
+u32 parse_dp(Node *tokens, Strmap *symbol_table, int unused) {
   Token reg_or_imm;
 
   switch (linkedlist_len(tokens)) {
@@ -25,9 +21,9 @@ u32 parse_dp(Node *tokens, Strmap *symbol_table, int base_addr) {
   }
 
   if (reg_or_imm.type == token_is_reg) {
-    return parse_dp_reg(tokens, symbol_table, 0);
+    return parse_dp_reg(tokens, symbol_table, BASE_ADDR_UNUSED);
   } else if (reg_or_imm.type == token_is_int_literal) {
-    return parse_dp_imm(tokens, symbol_table, 0);
+    return parse_dp_imm(tokens, symbol_table, BASE_ADDR_UNUSED);
   }
 
   return 0;

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef MAP_H
+#define MAP_H
 
 #define make_empty_strmap() NULL
 
@@ -38,3 +39,5 @@ void strmap_dump(Strmap *tree);
 // Frees up memory allocated to the Strmap
 // usage: strmap_free( tree )
 void strmap_free(Strmap *tree);
+
+#endif
