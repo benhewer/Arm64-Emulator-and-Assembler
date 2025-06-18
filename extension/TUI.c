@@ -6,10 +6,14 @@
 #include <stdbool.h>
 #include <panel.h>
 #include <string.h>
+#include <locale.h>
 
 #include "GPIO_Reader.h"
 
 #define MIN(a, b) a < b ? a : b
+
+#define WINDOW_YSIZE 25
+#define WINDOW_XSIZE 100
 
 #define COLOR_GREY 8
 
@@ -20,13 +24,13 @@
 
 #define SLEEP_TIME 1
 
-#define YPADDING (HEADER_YSIZE + 2)
-#define XPADDING 5
+#define MAP_XSTART 2
+#define MAP_YSTART HEADER_YSIZE
+#define MAP_XSIZE (WINDOW_XSIZE / 2 - MAP_XSTART)
+#define MAP_YSIZE (WINDOW_YSIZE / 2)
 
-#define MAP_XSIZE 40
-#define MAP_YSIZE 10
-#define MAP_XSTART 50
-#define MAP_YSTART 5
+#define YPADDING 2
+#define XPADDING (MAP_XSTART + MAP_XSIZE) + 4
 
 // lat and long of huxley
 #define STARTLAT 51.498860
@@ -36,13 +40,12 @@
 #define LAT_RANGE 0.01
 #define LONG_RANGE (LAT_RANGE * MAP_YSIZE / (double) MAP_XSIZE)
 
+#define NO_RECENT_COORDS 3
+
+#define RIGHT_PADDING 9
+
 double latitude = STARTLAT;
 double longitude = STARTLONG;
-
-// convert double pair to string as { first, second }
-void doublepair_tostr(char *buffer, DoublePair dp) {
-    sprintf(buffer, "{ %lf, %lf }", dp.first, dp.second);
-}
 
 WINDOW* create_window(int ysize, int xsize, int ystart, int xstart) {   
     WINDOW *window = newwin(ysize, xsize, ystart, xstart);
@@ -51,7 +54,7 @@ WINDOW* create_window(int ysize, int xsize, int ystart, int xstart) {
 }
 
 double rand_between(double min, double max) {
-    return min + (rand() / (double)RAND_MAX) * (max - min);
+    return min + (rand() / (double) RAND_MAX) * (max - min);
 }
 
 double get_latitude() {
@@ -70,11 +73,11 @@ double get_g_val() {
     return rand() / (double) RAND_MAX * 2;
 }
 
-// if g is 9.81, the hashes will cover half the width
+// if g is expected val, the hashes will cover half the width
 int calculate_no_hashes(double g_val, int no_cols) {
-    int no_hashes = g_val / EXPECTED_G_VAL * no_cols / 2;
+    int no_hashes = (g_val / EXPECTED_G_VAL) * (no_cols / 2);
     // caps number of hashes to avoid wraparound
-    return MIN(no_hashes, no_cols - XPADDING - 3);
+    return MIN(no_hashes, no_cols);
 }
 
 bool is_g_val_outlier(double g_val) {
@@ -95,21 +98,30 @@ int get_map_y(double latitude) {
 }
 
 // sets recent_coords[0] to be new_coords and shifts the other coords down the array
-void update_recent_coords(int no_coords, DoublePair **recent_coords, DoublePair new_coords) {
-    for (int i = no_coords - 1; i >= 0; i--) {
+void update_recent_coords(int no_coords, DoublePair recent_coords[], DoublePair new_coords) {
+    for (int i = no_coords - 2; i >= 0; i--) {
         recent_coords[i + 1] = recent_coords[i];
     }
     recent_coords[0] = new_coords;
 }
 
-// MAP TODO: add arrow direction since last time
-//           greyed out stars to represent older locations
+char *get_direction_label(DoublePair prev, DoublePair curr) {
+    double dlat = curr.first - prev.first;
+    double dlon = curr.second - prev.second;
+
+    if (dlat > 0.0001 && dlon > 0.0001) return "NE";
+    if (dlat > 0.0001 && dlon < -0.0001) return "NW";
+    if (dlat < -0.0001 && dlon > 0.0001) return "SE";
+    if (dlat < -0.0001 && dlon < -0.0001) return "SW";
+    if (dlat > 0.0001) return "North";
+    if (dlat < -0.0001) return "South";
+    if (dlon > 0.0001) return "East";
+    if (dlon < -0.0001) return "West";
+    return "Stationary";
+}
 
 int main() {
     initscr();
-
-    int ymax, xmax;
-    getmaxyx(stdscr, ymax, xmax);
 
     start_color();
 
@@ -138,17 +150,18 @@ int main() {
     const int grey = COLOR_PAIR(4);
     
     // main window containing the whole terminal
-    WINDOW *main = create_window(ymax, xmax, 0, 0);
+    WINDOW *main = create_window(WINDOW_YSIZE, WINDOW_XSIZE, 0, 0);
     wbkgd(main, white);
     wrefresh(main);
 
+
     // header window to display the title
-    WINDOW *header = create_window(HEADER_YSIZE, xmax, 0, 0);
+    WINDOW *header = create_window(HEADER_YSIZE, WINDOW_XSIZE, 0, 0);
     box(header, 0, 0);
 
     wbkgd(header, white);
     char *str = "SENSOR MONITORING TERMINAL";
-    mvwprintw(header, HEADER_YSIZE / 2, (xmax - strlen(str)) / 2, "%s", str);
+    mvwprintw(header, HEADER_YSIZE / 2, (WINDOW_XSIZE - strlen(str)) / 2, "%s", str);
 
     WINDOW *map = create_window(MAP_YSIZE, MAP_XSIZE, MAP_YSTART, MAP_XSTART);
     wbkgd(map, white);
@@ -159,6 +172,11 @@ int main() {
     // the map_panel is on top
     PANEL *map_panel = new_panel(map);
 
+
+    // set most recent coords to current coord
+    DoublePair curr_coord = { get_latitude(), get_longitude() };
+    DoublePair recent_coords[] = { curr_coord, curr_coord, curr_coord };
+
     while(1) {  
         // clear main
         werase(main);
@@ -168,24 +186,29 @@ int main() {
         werase(map);
         box(map, 0, 0);
 
-        const int no_data = 3;
-
-        int ypadding = YPADDING; 
+        // draw line down middle
+        wmove(main, HEADER_YSIZE, WINDOW_XSIZE / 2 + 1);
+        wvline(main, ACS_VLINE, WINDOW_YSIZE - HEADER_YSIZE - 1);
 
         DoublePair coord = { get_latitude(), get_longitude() };
         double air_qual = get_air_qual();
         double g_val = get_g_val();
 
-        char coord_buffer[100];
-        doublepair_tostr(coord_buffer, coord);
-        mvwprintw(main, ypadding, XPADDING, "Coordinate: %s", coord_buffer);
+        DoublePair prev_coord = recent_coords[0];
+        // align coordinate with the bottom of the map
+        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 1, MAP_XSTART + 1, "Current Latitude:        %lf\n", coord.first);
+        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 2, MAP_XSTART + 1, "Current Longitude:       %lf\n", coord.second);
+        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 3, MAP_XSTART + 1, "Current Direction:       %s", get_direction_label(prev_coord, coord));
 
-        ypadding += get_even_padding(YPADDING, ymax, no_data);
+        
+        const int no_data = 2;
+        int ypadding = YPADDING + HEADER_YSIZE; 
+
         mvwprintw(main, ypadding, XPADDING, "Air Quality: %lf", air_qual);
 
-        ypadding += get_even_padding(YPADDING, ymax, no_data);
+        ypadding += get_even_padding(YPADDING, WINDOW_YSIZE, no_data);
         mvwprintw(main, ypadding, XPADDING, "g Value: %lf", g_val);
-        int no_hashes = calculate_no_hashes(g_val, xmax);
+        int no_hashes = calculate_no_hashes(g_val, WINDOW_XSIZE - XPADDING - RIGHT_PADDING);
         char hash_buffer[no_hashes + 1];
         char *ptr = hash_buffer;
         for (int i = 0; i < no_hashes; i++) {
@@ -198,8 +221,21 @@ int main() {
         mvwprintw(main, ypadding + 1, XPADDING, "%s", hash_buffer);
         wattroff(main, color);
 
+        // displays most recent positions as grey *
+        wattron(map, grey);
+        for (int i = 0; i < NO_RECENT_COORDS; i++) {
+            DoublePair recent_coord = recent_coords[i];
+            mvwprintw(map, get_map_y(recent_coord.first), get_map_x(recent_coord.second), "*");
+        }
+        wattron(map, grey);
+
+        wattron(map, red);
         // set the users location to *
         mvwprintw(map, get_map_y(coord.first), get_map_x(coord.second), "*");
+        wattroff(map, red);
+
+        // update recent coords to have the current coord
+        update_recent_coords(NO_RECENT_COORDS, recent_coords, coord);
 
         // displays new changes
         update_panels();
