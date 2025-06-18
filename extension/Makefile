@@ -3,17 +3,17 @@ CFLAGS  ?= -std=c17 -g \
 	-D_POSIX_SOURCE -D_DEFAULT_SOURCE \
 	-Wall -Werror -pedantic \
 
-LDFLAGS = -lcurl -lm
+LDFLAGS = -lcurl -lm -pthread
 
-SRC      := curling.c read_gps.c
+SRC      := GPIO_Reader.c
 OBJS  := $(patsubst %.c, %.o, $(SRC))
 
 .PHONY: all clean
 
-all: curling
+all: GPIO_Reader
 
-curling: $(OBJS)
+GPIO_Reader: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 clean:
-	rm -f $(OBJS) curling
+	rm -f $(OBJS) GPIO_Reader

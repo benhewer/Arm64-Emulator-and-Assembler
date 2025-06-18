@@ -10,11 +10,16 @@
 #include <math.h>
 #include <curl/curl.h>
 #include <sys/ioctl.h>
-//#include <linux/i2c-dev.h>
+#include <linux/i2c-dev.h>
+#include <pthread.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
 int time_alive = 0;
+int fd_i2c;
+int fd_gps;
+FILE *log_ptr;
+CURL *curl;
 
 typedef struct {
     double longitude;
@@ -41,33 +46,6 @@ static double convert_ddmmm_to_degmins(double ddmmm) {
     double degrees = floor(ddmmm / 100);
     double minutes = ddmmm - degrees * 100;
     return degrees + minutes / 60;
-}
-
-// returns latitude as first, longitude as second
-static DoublePair read_gga(int fd_gps) {
-    char buffer[GPS_SIZE];
-    size_t r;
-    int i;
-
-    while (1) {
-        r = read(fd_gps, &buffer[i++], 1);
-        if (r == 0) {
-            break;
-        } else if (r == -1) {
-            fprintf(stderr, "GPS File Read error \n");
-            break;
-        }
-
-        if (buffer[i-1] == '\n') {
-            if (strncmp(buffer, "$GPGGA", 6) != 0) {
-                continue;
-            } 
-            strcpy(buffer, "");
-            i = 0;
-            return parse_gga(buffer);
-        }
-
-    }
 }
 
 static DoublePair parse_gga(char gga_str[1000]) {
@@ -100,8 +78,8 @@ static DoublePair parse_gga(char gga_str[1000]) {
         gga_str = end + 1;
     }
 
-    coords.first = convert_ddmm_to_degmins(coords.first);
-    coords.second = convert_ddmm_to_degmins(coords.second);
+    coords.first = convert_ddmmm_to_degmins(coords.first);
+    coords.second = convert_ddmmm_to_degmins(coords.second);
 
     if (!north) {
         coords.first *= -1;
@@ -114,31 +92,77 @@ static DoublePair parse_gga(char gga_str[1000]) {
     return coords;
 }
 
-static void update_acceleration(int fd_i2c){
-    char data[6];
+// returns latitude as first, longitude as second
+static DoublePair read_gga(int fd_gps) {
+    char buffer[GPS_SIZE];
+    size_t r;
+    int i = 0;
+    DoublePair coords = {0, 0};
 
-    // makes sure we get all the outputs
-    if(read(fd_i2c, data, 6) != 6)
-    {
-        fprintf(stderr, "Accelerometer read failure\n\n");
-        return;
+    while (1) {
+        r = read(fd_gps, &buffer[i++], 1);
+        if (r == 0) {
+            break;
+        } else if (r == -1) {
+            fprintf(stderr, "GPS File Read error \n");
+            break;
+        }
+
+        if (buffer[i-1] == '\n') {
+            if (strncmp(buffer, "$GPGGA", 6) != 0) {
+                continue;
+            }
+	    coords = parse_gga(buffer); 
+            strcpy(buffer, "");
+            i = 0;
+            return coords;
+        }
+
     }
+    return coords;
+}
 
-    // x high stores high 8 bits, x low stores low 8 bits
-    // 4 bits are padding (so the docs say)
-    int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
-    int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
-    int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
-
-    double x_g = x;
-    double y_g = y;
-    double z_g = z;
+static void update_acceleration(int fd_i2c){
     
-    // this g value will need to be normalised against real test data
-    // as the sensor reading will not directly map to SI units
-    double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+    double g_tot = 0;
+    int count = 0;
+    for(int i =0; i< 100; i++)
+    {
+        char data[6];
+        
+        // ensure we get all 6 outputs
+        if(read(fd_i2c, data, 6) != 6)
+        {
+            fprintf(stderr, "Accelerometer read failure\n\n");
+            return;
+        }
+        // x high stores high 8 bits, x low stores low 8 bits
+        // bottom 4 bits are padding 
+        int16_t x = (int16_t)((data[1] << 8) | data[0]) >> 4;
+        int16_t y = (int16_t)((data[3] << 8) | data[2]) >> 4;
+        int16_t z = (int16_t)((data[5] << 8) | data[4]) >> 4;
 
-    status->g_value = g;
+        // ignore g=0 readings, these are anomalous
+        if (x == 0 && y == 0 && z == 0) { 
+            continue;
+        }
+ 
+        // Convert from mg to g as LIS3DH is in +- 2g mode
+        double x_g = x*0.001;
+        double y_g = y*0.001;
+        double z_g = z*0.001;
+        
+        // this g value will need to be normalised against real test data
+        // as the sensor reading will not directly map to SI units
+        double g = sqrt(x_g*x_g + y_g*y_g + z_g*z_g);
+	if (g < 0.7) {
+	    continue;
+	}
+        count++;
+        g_tot += g;
+        
+    }
+    status->g_value = g_tot / count;
 }
 
 static void log_file(FILE *log_ptr) {
@@ -151,9 +175,9 @@ static void log_file(FILE *log_ptr) {
         local_t->tm_hour,
         local_t->tm_min,
         local_t->tm_sec);
-    fprintf(log_ptr, "Long: %f Lat: %f AirQuality: %d GValue: %f\n",
-        status->longitude,
+    fprintf(log_ptr, "Lat: %f Long: %f AirQuality: %d GValue: %f\n",
         status->latitude,
+        status->longitude,
         status->air_qual,
         status->g_value);
 
@@ -181,10 +205,10 @@ static int gpio_read_level(int pin_number) {
 }
 
 static void send_status(CURL *curl) {
-    char post_fields[100];
+    char post_fields[150];
 
     // load fields of POST request
-    snprintf(post_fields, 100, "latitude=%f&latitude=%f&airquality=%d&gvalue=%f",
+    snprintf(post_fields, 150, "latitude=%f&longitude=%f&airquality=%d&gvalue=%f",
     status->latitude,
     status->longitude,
     status->air_qual,
@@ -198,7 +222,7 @@ static void send_status(CURL *curl) {
     
     // log to stderr if POST failed
     if (res != CURLE_OK) {
-        printf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
+        fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
 }
 
@@ -216,15 +240,51 @@ static void write_air_qual (int new_air_qual) {
     status->air_qual = new_air_qual;
 }
 
-static void write_g_value (double new_g_value) {
-    status->g_value = new_g_value;
+static void *thread_handle_airqual(void *data) {
+    while (1) {
+        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
+        sleep(READ_AIR_GAP_SIZE);
+    }
+    return NULL;
+}
+
+static void *thread_handle_gps(void *data) {
+    DoublePair lat_long;
+    while (1) {
+        lat_long = read_gga(fd_gps);
+        write_latitude(lat_long.first);
+        write_longitude(lat_long.second);
+        sleep(READ_GPS_GAP_SIZE);
+    }
+   return NULL; // not reached
+}
+
+static void *thread_handle_accel(void *data) {
+    while (1) {
+        update_acceleration(fd_i2c);
+        sleep(READ_ACCEL_GAP_SIZE);
+    }
+   return NULL; // not reached
+}
+
+static void *thread_handle_log(void *data) {
+    while (1) {
+        log_file(log_ptr);
+        sleep(LOG_GAP_SIZE);
+    }
+    return NULL; // not reached
+} 
+
+static void *thread_handle_curl(void *data) {
+   while (1) {
+	send_status(curl);
+	sleep(SEND_GAP_SIZE);
+   }
+  return NULL; //not reached
 }
 
 int main( void ) {
-    // first initialise cURL
-    CURL *curl;
-    CURLcode res;
-
+    // first initialise cURL	
     curl = curl_easy_init();
     if (!curl) {
         fprintf(stderr, "Failed to initialise curl\n");
@@ -233,7 +293,7 @@ int main( void ) {
     curl_easy_setopt(curl, CURLOPT_URL, DATA_ENDPOINT);
 
     // now initialise GPS data reading
-    int fd_gps = open(GPS_PATH, O_RDONLY);
+    fd_gps = open(GPS_PATH, O_RDONLY);
 
     if (fd_gps == -1) {
         fprintf(stderr, "Unable to open GPS data file %s\n", GPS_PATH);
@@ -242,7 +302,7 @@ int main( void ) {
 
     // now initialise reading from the accelerometer
     // opens I2C device for bus 1 
-    int fd_i2c = open("/dev/i2c-1", O_RDWR);
+    fd_i2c = open("/dev/i2c-1", O_RDWR);
 
     if(fd_i2c < 0) {
         fprintf(stderr, "Failed to open I2C device\n");
@@ -257,15 +317,17 @@ int main( void ) {
 
     }
 
-    // configuring the sensors
-    char config1[2] = {CTRL_REG1 , 0x27};
+    // configuring the sensors for accelerometer
+    //5khz
+    char config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
     write(fd_i2c, config1, 2);
 
-    char config4[2] = {CTRL_REG1, 0x00};
+    // +- 2g with high resolution mode
+    char config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
     write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L
-    char reg = OUT_X_L | 0x80;
+    char reg = (char) (OUT_X_L | OUT_X_L_FLAG);
     write(fd_i2c, &reg, 1);
 
     // for reading GPIO pins for the MQ-135 sensor
@@ -287,29 +349,29 @@ int main( void ) {
         return -1;
     }
 
-    FILE *log_ptr = fopen("log.txt", "a");
+    // initialise the log file
+    log_ptr = fopen("log.txt", "a");
 
+    // set the smoke pin to be an input
     set_IO(SMOKE_PIN_NO, INPUT);
 
-    DoublePair lat_long;
-    // here goes a loop that continually reads sensor data, logs it, and sends it to the webserver
-    while (1) {
-        write_air_qual(gpio_read_level(SMOKE_PIN_NO));
-        update_acceleration(fd_i2c);
 
-        // then read and parse gps data here
-        // note that gps data only updates once per second
-        lat_long = read_gga(fd_gps);
-        write_latitude(lat_long.first);
-        write_longitude(lat_long.second);
+    // create threads for each attribute of the state
+    pthread_t thread_air_id;
+    pthread_t thread_gps_id;
+    pthread_t thread_acc_id;
+    pthread_t thread_log_id;
+    pthread_t thread_curl_id;
 
-        if (time_alive % LOG_GAP_SIZE == 0) {
-            log_file(log_ptr);
-        }
-        time_alive++;
-        sleep(READ_GAP_SIZE);
-    }
+    pthread_create(&thread_air_id, NULL, thread_handle_airqual, NULL);
+    pthread_create(&thread_gps_id, NULL, thread_handle_gps, NULL);
+    pthread_create(&thread_acc_id, NULL, thread_handle_accel, NULL);
+    pthread_create(&thread_log_id, NULL, thread_handle_log, NULL);
+    pthread_create(&thread_curl_id, NULL, thread_handle_curl, NULL);
 
+    // the program should never naturally exit 
+
+    pthread_join(thread_log_id, NULL);
     close(gpio_mem);
 
     return 0;
