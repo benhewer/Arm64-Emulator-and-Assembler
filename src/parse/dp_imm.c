@@ -119,7 +119,7 @@ u32 parse_dp_imm(Node *tokens, Strmap *map, int unused) {
     DP_Imm dp_imm_instr;
 
     // Extract read type 32/64-bit
-    dp_imm_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
+    dp_imm_instr.sf = linkedlist_get(tokens, 1).value.reg[0] == 'x';
 
     int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
 

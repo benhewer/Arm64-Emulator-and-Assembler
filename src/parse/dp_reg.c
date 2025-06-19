@@ -8,6 +8,7 @@
 #include "mnemonics.h"
 #include "token.h"
 #include "defs.h"
+#include "parse/dp_reg.h"
 
 // sets rn, rd and rm registers in DP_Reg, as these are common for all DP_Reg instructions
 static void set_reg1to3(DP_Reg *instr, Node *tokens) {
@@ -22,32 +23,29 @@ static void set_reg1to3(DP_Reg *instr, Node *tokens) {
 
 // pre: *tokens points to the token BEFORE a possible shift
 // returns the binary code for a shift
-// if a shift is not being performed return -1
+// if a shift is not being performed return NO_SHIFT (-1)
 static int get_shift_type(Node *tokens) {
     Node *shift_token = tokens->next;
+
     if (shift_token != NULL) {
         switch (shift_token->token.value.mnemonic) {
-            case (LSL):
-                return 0x0;
-            case (LSR):
-                return 0x1;
-            case (ASR):
-                return 0x2;
-            case (ROR):
-                return 0x3;
-            default:
-                return -1;
+            case LSL:   return LSL_TYPE;
+            case LSR:   return LSR_TYPE;
+            case ASR:   return ASR_TYPE;
+            case ROR:   return ROR_TYPE;
+            default:    return NO_SHIFT;
         }
     }
-    return -1;
+
+    return NO_SHIFT;
 }
 
 // pre: *tokens points to the token BEFORE a possible shift
 static void set_opr_operand(DP_Reg *instr, Node *tokens, int bit_24, int N) {
     int shift_type = get_shift_type(tokens);
-    int shift = (shift_type == -1) ? 0 : shift_type;
-    instr->opr = place(bit_24, 3, 3) | place(shift, 1, 2) | place(N, 0, 0);
-    instr->operand = (shift_type == -1) ? 0 : tokens->next->next->token.value.int_literal;
+    int shift = (shift_type == NO_SHIFT) ? 0 : shift_type;
+    instr->opr = place(bit_24, 3, 3) | place(shift, 1, 2) | N;
+    instr->operand = (shift_type == NO_SHIFT) ? 0 : tokens->next->next->token.value.int_literal;
 }
 
 // sets the common DP_Reg attributes for all multiply type instructions
@@ -57,6 +55,7 @@ static void set_mul_properties(DP_Reg *instr, Node *tokens) {
     instr->M = 1;
     instr->opr = 0x8;
 }
+
 // handles setting all required properties for mvn and mov instructions
 static void mvn_mov_propeties(DP_Reg *instr, Node *tokens, int N) {
     instr->opc = 0x1;
@@ -102,7 +101,7 @@ static void set_logicarith_properties(DP_Reg *instr, Node *tokens, int bit_24, i
 u32 parse_dp_reg(Node *tokens, Strmap *map, int unused) {
     DP_Reg dp_reg_instr;
     // Extract read type 32/64-bit
-    dp_reg_instr.sf = (linkedlist_get(tokens, 1).value.reg[0] == 'w') ? 0 : 1;
+    dp_reg_instr.sf = linkedlist_get(tokens, 1).value.reg[0] == 'x';
 
     // easier to set to 0 here, then set to 1 if its a multiply type instr
     dp_reg_instr.M = 0;
