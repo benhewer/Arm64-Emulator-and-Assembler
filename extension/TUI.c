@@ -44,6 +44,10 @@
 #define NO_RECENT_COORDS 3
 
 #define RIGHT_PADDING 9
+#define RIGHT_XSIZE (WINDOW_XSIZE - (MAP_XSIZE + 4))
+#define RIGHT_XCENTRE(strlen) (XPADDING + (RIGHT_XSIZE - strlen) / 2 - 2)
+
+#define WINDOW_YCENTRE (HEADER_YSIZE + (WINDOW_YSIZE - HEADER_YSIZE) / 2)
 
 double latitude = STARTLAT;
 double longitude = STARTLONG;
@@ -66,8 +70,8 @@ double get_longitude() {
     return longitude + rand_between(-0.0005, 0.0005);
 }
 
-double get_air_qual() {
-    return rand() % 10;
+int get_air_qual() {
+    return rand() % 2;
 }
 
 double get_g_val() {
@@ -182,18 +186,13 @@ int main() {
     while(1) {  
         // clear main
         werase(main);
-        box(main, 0, 0);
 
         // clear map
         werase(map);
         box(map, 0, 0);
 
-        // draw line down middle
-        wmove(main, HEADER_YSIZE, WINDOW_XSIZE / 2 + 1);
-        wvline(main, ACS_VLINE, WINDOW_YSIZE - HEADER_YSIZE - 1);
-
         DoublePair coord = { get_latitude(), get_longitude() };
-        double air_qual = get_air_qual();
+        int air_qual = get_air_qual();
         double g_val = get_g_val();
 
         // N, E, S, W on each side of the map
@@ -218,10 +217,29 @@ int main() {
         const int no_data = 2;
         int ypadding = YPADDING + HEADER_YSIZE; 
 
-        mvwprintw(main, ypadding, XPADDING, "Air Quality: %lf", air_qual);
+        char *air_qual_str = "Detecting air quality...";
+        mvwprintw(main, ypadding + 1, RIGHT_XCENTRE(strlen(air_qual_str)), "%s", air_qual_str);
+
+        char *status_str;
+        if (air_qual == 1) {
+            wattron(main, red);
+            status_str = "WARNING: CO / SMOKE DETECTED!";
+        } else {
+            wattron(main, green);
+            status_str = "Safe: No CO or smoke detected";
+        }
+        mvwprintw(main, ypadding + 3, RIGHT_XCENTRE(strlen(status_str)), "%s", status_str);
+        wattroff(main, green);
+        wattroff(main, red);
 
         ypadding += get_even_padding(YPADDING, WINDOW_YSIZE, no_data);
-        mvwprintw(main, ypadding, XPADDING, "g Value: %lf", g_val);
+
+        const int width = 5;
+        const int precision = 4;
+        char *g_val_str = "Value of g detected: ";
+
+        mvwprintw(main, ypadding, RIGHT_XCENTRE(strlen(g_val_str)) - (width / 2 + 2), "%s%*.*lf", g_val_str, width, precision, g_val);
+
         int no_hashes = calculate_no_hashes(g_val, WINDOW_XSIZE - XPADDING - RIGHT_PADDING);
         char hash_buffer[no_hashes + 1];
         char *ptr = hash_buffer;
@@ -232,7 +250,7 @@ int main() {
         // else red if g val is outlier
         int color = is_g_val_outlier(g_val) ? red : green;
         wattron(main, color);
-        mvwprintw(main, ypadding + 1, XPADDING, "%s", hash_buffer);
+        mvwprintw(main, ypadding + 2, XPADDING, "%s", hash_buffer);
         wattroff(main, color);
 
         // displays most recent positions as grey *
@@ -247,6 +265,17 @@ int main() {
         // set the users location to *
         mvwprintw(map, get_map_y(coord.first), get_map_x(coord.second), "*");
         wattroff(map, red);
+
+        // redraw the box around the terminal
+        box(main, 0, 0);
+
+        // draw horizontal line through right middle
+        wmove(main, WINDOW_YCENTRE - 1, XPADDING - 2);
+        whline(main, ACS_HLINE, WINDOW_XSIZE - XPADDING - RIGHT_PADDING + 2);
+
+        // draw vertical line down middle
+        wmove(main, HEADER_YSIZE, WINDOW_XSIZE / 2 + 1);
+        wvline(main, ACS_VLINE, WINDOW_YSIZE - HEADER_YSIZE - 1);
 
         // update recent coords to have the current coord
         update_recent_coords(NO_RECENT_COORDS, recent_coords, coord);
