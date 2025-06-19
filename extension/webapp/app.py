@@ -21,10 +21,10 @@ def receive_data():
 def stream():
     def event_stream():
         while True:
-            time.sleep(0.0005)
+            time.sleep(1)
             if not q.empty():
                 g_value, latitude, longitude, gas_status = q.get()
-                data_string = f"{g_value:.5f},{latitude},{longitude},{gas_status}"
+                data_string = f"{g_value:.5f}g , Lat: {latitude}, Long: {longitude}, Gas_detected: {gas_status}"
                 yield f"data: {data_string}\n\n"
 
     return Response(event_stream(), mimetype="text/event-stream")
