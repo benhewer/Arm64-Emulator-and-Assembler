@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TOKEN_H
+#define TOKEN_H
 
 // A variant record for Token
 
@@ -14,10 +15,10 @@ typedef enum {
 } Tokentype;
 
 typedef union {
-    char* reg;
+    char *reg;
     int mnemonic;
-    char* directive;
-    char* label;
+    char *directive;
+    char *label;
     int int_literal;
 } Tokenvalue;
 
@@ -26,12 +27,17 @@ typedef struct {
     Tokenvalue value;
 } Token;
 
-Token make_reg(char* reg);
+// Functions used to create tokens
+Token make_reg(char *reg);
 Token make_mnemonic(int mnemonic);
-Token make_directive(char* directive);
-Token make_label(char* label);
+Token make_directive(char *directive);
+Token make_label(char *label);
 Token make_int_literal(int literal);
-Token make_lbrace();
-Token make_rbrace();
-Token make_exclmark();
+Token make_lbrace(void);
+Token make_rbrace(void);
+Token make_exclmark(void);
+
+// Prints a token for debugging purposes
 void print_token(Token t);
+
+#endif

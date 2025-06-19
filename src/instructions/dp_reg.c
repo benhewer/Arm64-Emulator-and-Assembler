@@ -85,7 +85,7 @@ static void logical_exec(Program_State *prg, DP_Reg instr, i64 op2) {
 }
 
 // Executes a multiply operation between two registers
-static void multiply_exec(Program_State* prg, DP_Reg instr) {
+static void multiply_exec(Program_State *prg, DP_Reg instr) {
   // extract value of x-bit
   u8 x = instr.operand >> 5;
   // extract index of the Ra register
