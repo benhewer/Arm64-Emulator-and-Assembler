@@ -16,6 +16,7 @@
 #define WINDOW_XSIZE 100
 
 #define COLOR_GREY 8
+#define COLOR_DEFAULT -1
 
 #define HEADER_YSIZE 5
 
@@ -124,6 +125,7 @@ int main() {
     initscr();
 
     start_color();
+    use_default_colors();
 
     // hide keypresses
     cbreak();
@@ -139,10 +141,10 @@ int main() {
         return 1;
     }
 
-    init_pair(1, COLOR_RED, COLOR_BLACK);
-    init_pair(2, COLOR_GREEN, COLOR_BLACK);
-    init_pair(3, COLOR_WHITE, COLOR_BLACK);
-    init_pair(4, COLOR_GREY, COLOR_BLACK);
+    init_pair(1, COLOR_RED, COLOR_DEFAULT);
+    init_pair(2, COLOR_GREEN, COLOR_DEFAULT);
+    init_pair(3, COLOR_WHITE, COLOR_DEFAULT);
+    init_pair(4, COLOR_GREY, COLOR_DEFAULT);
 
     const int red = COLOR_PAIR(1);
     const int green = COLOR_PAIR(2);
@@ -167,10 +169,10 @@ int main() {
     wbkgd(map, white);
 
     // the header_panel will be displayed above the main_panel
-    PANEL *main_panel = new_panel(main);
-    PANEL *header_panel = new_panel(header);
+    new_panel(main);
+    new_panel(header);
     // the map_panel is on top
-    PANEL *map_panel = new_panel(map);
+    new_panel(map);
 
 
     // set most recent coords to current coord
@@ -194,11 +196,23 @@ int main() {
         double air_qual = get_air_qual();
         double g_val = get_g_val();
 
+        // N, E, S, W on each side of the map
+        mvwprintw(map, 0, MAP_XSIZE / 2, "N");
+        mvwprintw(map, MAP_YSIZE / 2, MAP_XSIZE - 1, "E");
+        mvwprintw(map, MAP_YSIZE - 1, MAP_XSIZE / 2, "S");
+        mvwprintw(map, MAP_YSIZE / 2, 0, "W");
+
+        int map_bottom = MAP_YSTART + MAP_YSIZE;
+        int map_left = MAP_XSTART;
+
+        char *map_str = "Map";
+        mvwprintw(main, map_bottom, map_left + (MAP_XSIZE - strlen(map_str)) / 2 + 1, "%s", map_str);
+
         DoublePair prev_coord = recent_coords[0];
         // align coordinate with the bottom of the map
-        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 1, MAP_XSTART + 1, "Current Latitude:        %lf\n", coord.first);
-        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 2, MAP_XSTART + 1, "Current Longitude:       %lf\n", coord.second);
-        mvwprintw(main, MAP_YSTART + MAP_YSIZE + 3, MAP_XSTART + 1, "Current Direction:       %s", get_direction_label(prev_coord, coord));
+        mvwprintw(main, map_bottom + 2, map_left + 1, "Current Latitude:        %lf\n", coord.first);
+        mvwprintw(main, map_bottom + 3, map_left + 1, "Current Longitude:       %lf\n", coord.second);
+        mvwprintw(main, map_bottom + 4, map_left + 1, "Current Direction:       %s", get_direction_label(prev_coord, coord));
 
         
         const int no_data = 2;
