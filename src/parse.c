@@ -11,12 +11,19 @@
 u32 parse_dp(Node *tokens, Strmap *symbol_table, int unused) {
   Token reg_or_imm;
 
+  // To determine if a data processing instruction is either register or
+  // immediate, we need to check the last operand (excluding the optional shift)
+
   switch (linkedlist_len(tokens)) {
     case 3:
+      // non-alias instruction with no shift
+      // intentional fallthrough
     case 5:
+      // non-alias instruction with a shift
       reg_or_imm = linkedlist_get(tokens, 2);
       break;
     default:
+      // instruction is an alias
       reg_or_imm = linkedlist_get(tokens, 3);
   }
 
