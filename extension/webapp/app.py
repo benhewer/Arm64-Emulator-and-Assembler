@@ -14,7 +14,7 @@ def index():
 
 @app.route("/data", methods=["POST"])
 def receive_data():
-    q.put((float(request.form["gValue"]), int(request.form["latitude"]), int(request.form["longitude"]), int(request.form["gasStatus"])))
+    q.put((float(request.form["gValue"]), float(request.form["latitude"]), float(request.form["longitude"]), int(request.form["gasStatus"])))
     print(request.form)
     return "OK", 200
 
@@ -31,4 +31,4 @@ def stream():
     return Response(event_stream(), mimetype="text/event-stream")
 
 
-app.run(debug=True)
+app.run(host = "0.0.0.0", debug=True)
