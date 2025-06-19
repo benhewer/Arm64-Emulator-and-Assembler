@@ -64,8 +64,43 @@
           <div class="stat-value" id="messageCount">0</div>
           <div class="stat-unit">total messages</div>
         </div>
+
+        <div class="stat-card sensor-data-card">
+          <div class="card-title">
+            <div class="icon">📡</div>
+            Latest Sensor Data
+          </div>
+          <div class="sensor-data loading" id="sensorData">Waiting for data...</div>
+        </div>
+
+        <div class="stat-card map-card">
+          <div class="card-title">
+            <div class="icon">🗺️</div>
+            Live Location Map
+          </div>
+          <div class="map-container">
+            <iframe
+              id="osmMap"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=11.54,48.14,11.543,48.145&layer=mapnik&marker=48.142,11.541"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+
+        <div class="stat-card log-card">
+          <div class="card-title">
+            <div class="icon">📋</div>
+            Recent Readings
+          </div>
+          <div class="message-log" id="messageLog">
+            <div class="empty-state">No messages received yet...</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
