@@ -126,39 +126,39 @@ u32 parse_dp_imm(Node *tokens, Strmap *map, int unused) {
     switch (mnemonic) {
         // Arithmetic
         case ADD:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x0, arithmetic);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_ADD, arithmetic);
             break;
         case ADDS:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x1, arithmetic);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_ADDS, arithmetic);
             break;
         case SUB:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x2, arithmetic);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_SUB, arithmetic);
             break;
         case SUBS:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x3, arithmetic);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_SUBS, arithmetic);
             break;
         // Wide Move
         case MOVN:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x0, wide_move);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_MOVN, wide_move);
             break;
         case MOVZ:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x2, wide_move);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_MOVZ, wide_move);
             break;
         case MOVK:
-            set_dp_imm_instr(&dp_imm_instr, tokens, 0x3, wide_move);
+            set_dp_imm_instr(&dp_imm_instr, tokens, OPC_MOVK, wide_move);
             break;
         // Aliases
         case CMP:
-            set_cmp_cmn_instr(&dp_imm_instr, tokens, 0x3);
+            set_cmp_cmn_instr(&dp_imm_instr, tokens, OPC_CMP);
             break;
         case CMN:
-            set_cmp_cmn_instr(&dp_imm_instr, tokens, 0x1);
+            set_cmp_cmn_instr(&dp_imm_instr, tokens, OPC_CMN);
             break;
         case NEG:
-            set_neg_negs_instr(&dp_imm_instr, tokens, 0x2);
+            set_neg_negs_instr(&dp_imm_instr, tokens, OPC_NEG);
             break;
         case NEGS:
-            set_neg_negs_instr(&dp_imm_instr, tokens, 0x3);
+            set_neg_negs_instr(&dp_imm_instr, tokens, OPC_NEGS);
             break;
         default:
             // error
