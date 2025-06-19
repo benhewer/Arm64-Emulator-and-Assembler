@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "linked_list.h"
-#include "mnemonic_tree.h"
-#include "parse_map.h"
+#include "mnemonics.h"
 #include "map.h"
 #include "tokeniser.h"
 #include "parse.h"
@@ -69,13 +68,13 @@ int main(int argc, char **argv) {
     while (line[i] == ' ') {
       i++;
     }
-    char* trimmed = line + i;
+    char *trimmed = line + i;
     // remove empty lines
     if (trimmed[0] == '\0') {
       continue;
     }
 
-    Node* tokens = tokenise(trimmed, mnemonic_tree);
+    Node *tokens = tokenise(trimmed, mnemonic_tree);
     tokens_list[no_tokens++] = tokens;
   }
 
@@ -93,8 +92,6 @@ int main(int argc, char **argv) {
       base_addr += WORD_SIZE;
     }
   }
-
-  strmap_dump(symbol_table);
 
   // Second pass
   
@@ -115,19 +112,20 @@ int main(int argc, char **argv) {
     u32 instr = parse(tokens, symbol_table, base_addr, parse_map);
 
     if (tokens->token.type != token_is_label) {
-      printf("instr -> %08X\n", instr);
       fwrite(&instr, sizeof(u32), 1, binary_file);
       base_addr += WORD_SIZE;
     }
+
+    linkedlist_free(tokens);
   }
 
   fclose(binary_file);
 
-  // free(asm_contents);
-  // strmap_free(mnemonic_tree);
-  // free(parse_map);
-  // strmap_free(symbol_table);
-  // free(tokens_list);
+  free(asm_contents);
+  strmap_free(mnemonic_tree);
+  free(parse_map);
+  strmap_free(symbol_table);
+  free(tokens_list);
 
   return EXIT_SUCCESS;
 }

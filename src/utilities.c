@@ -1,13 +1,11 @@
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include "utilities.h"
-#include "emulate.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "defs.h"
+#include "emulate.h"
 
-void printerr(char *err_msg) {
-  fprintf(stderr, "./emulate: %s\n", err_msg);
-}
+void printerr(char *err_msg) { fprintf(stderr, "./emulate: %s\n", err_msg); }
 
 u32 fetch_word(Program_State *prg, int addr) {
   u32 fetched = 0;
@@ -53,8 +51,8 @@ void printState(Program_State *program_state, FILE *output_stream) {
 }
 
 i64 read_reg(Register *r, u8 sf) {
-    // i64 is fine cus if we return r.w, the upper 4 bytes are zero
-    return sf ? r->x : r->w;
+  // i64 is fine cus if we return r.w, the upper 4 bytes are zero
+  return sf ? r->x : r->w;
 }
 
 void write_reg(Register registers[], int r_idx, i64 val, u8 sf) {
@@ -93,14 +91,12 @@ void set_nz_flags(Program_State *prg, i64 result, u8 sf) {
   prg->pstate.zero_cond = extract_bits(result, 0, bit_pos) == 0;
 }
 
-u32 place(i32 n, int start, int end) {
-  return extract_bits(n << start, 0, end);
-}
+u32 place(i32 n, int start, int end) { return extract_bits(n << start, 0, end); }
 
 int read_reg_num(char *reg_name) {
-    // instances where the zero register is explicitly used must be hard-coded
-    if (str_eq(reg_name, "xzr") || str_eq (reg_name, "wzr")) {
-        return ZERO_REG_ENC;
-    }
-    return (atoi(reg_name + 1));
+  // instances where the zero register is explicitly used must be hard-coded
+  if (str_eq(reg_name, "xzr") || str_eq(reg_name, "wzr")) {
+    return ZERO_REG_ENC;
+  }
+  return (atoi(reg_name + 1));
 }

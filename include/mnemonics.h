@@ -1,45 +1,29 @@
-#pragma once
+#ifndef MNEMONICS_H
+#define MNEMONICS_H
 
-#define NO_OPCODES 41
+#include "map.h"
+#include "defs.h"
+#include "linked_list.h"
 
-#define ADD     0
-#define ADDS    1
-#define SUB     2
-#define SUBS    3
-#define CMP     4
-#define CMN     5
-#define NEG     6
-#define NEGS    7
-#define AND     8
-#define ANDS    9
-#define BIC     10
-#define BICS    11
-#define EOR     12
-#define ORR     13
-#define EON     14
-#define ORN     15
-#define TST     16
-#define MOVK    17
-#define MOVN    18
-#define MOVZ    19
-#define MOV     20
-#define MVN     21
-#define MADD    22
-#define MSUB    23
-#define MUL     24
-#define MNEG    25
-#define B       26
-#define BEQ     27
-#define BR      28
-#define STR     29
-#define LDR     30
-#define LSR     31
-#define ASR     32
-#define ROR     33
-#define LSL     34
-#define BNE     35
-#define BGE     36
-#define BLT     37
-#define BGT     38
-#define BLE     39
-#define BAL     40
+// NO_OPCODES is last to reflect the total number of opcodes
+typedef enum {
+    ADD,    ADDS,   SUB,    SUBS,   CMP,    CMN,    NEG,
+    NEGS,   AND,    ANDS,   BIC,    BICS,   EOR,    ORR,
+    EON,    ORN,    TST,    MOVK,   MOVN,   MOVZ,   MOV,
+    MVN,    MADD,   MSUB,   MUL,    MNEG,   B,      BEQ,
+    BR,     STR,    LDR,    LSR,    ASR,    ROR,    LSL,
+    BNE,    BGE,    BLT,    BGT,    BLE,    BAL,    NO_OPCODES
+} Opcode;
+
+
+// Function pointer type for instruction parse functions
+// Each takes a token list, symbol table and a base address
+typedef u32 (*ParseFunc)(Node *, Strmap *, int);
+
+// Builds and returns an array mapping opcodes to their parse functions
+ParseFunc *build_parse_map(void);
+
+// uilds and returns a tree mapping instruction strings to `Opcode` values
+Strmap *build_instruction_tree(void);
+
+#endif

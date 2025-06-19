@@ -10,14 +10,14 @@
 #include "linked_list.h"
 #include "parse/single_dt.h"
 
-static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
+// Determines and sets the addressing mode and offset for an SDT instruction
+static void check_addrmode(Node *tokens, Single_DT *instr, Node *check){
     // `next` is possibly a ] node, or null
-    Node* next = linkedlist_advance(check);
+    Node *next = linkedlist_advance(check);
     // check_token is the token immediately after the rt node, which determines the index type
     Token check_token = check->token;
 
-    switch(check_token.type)
-    {
+    switch (check_token.type) {
         case token_is_rbrace:
             //pre: we have another immediate after ]
             
@@ -25,8 +25,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 //zero unassigned offset
                 instr->offset = 0;
                 instr->U      = 1;
-            }
-            else {
+            } else {
                 // post-indexed
                 
                 instr->U      = 0;
@@ -43,9 +42,7 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
                 instr->U = 1;
                 int imm12 = check_token.value.int_literal;
                 instr->offset = imm12 / ((instr->sf==0) ? WORD_SIZE:  2*WORD_SIZE);
-            }
-
-            else {
+            } else {
                 // pre indexed (! at the end)
                 instr->U = 0;
                 i16 simm9  = check_token.value.int_literal;
@@ -54,14 +51,14 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
             }
             break;
 
-        case token_is_reg: ;
-                // register offset
-                // xm is the offset
-                instr->U = 0;
-                u16 xm = extract_reg(check_token.value.reg);
-                u16 offset = (xm << REG_OFFSET) | REG_FLAG;
-                instr->offset = offset;
-                break;
+        case token_is_reg:
+            // register offset
+            // xm is the offset
+            instr->U = 0;
+            u16 xm = read_reg_num(check_token.value.reg);
+            u16 offset = (xm << REG_OFFSET) | REG_FLAG;
+            instr->offset = offset;
+            break;
 
         default:
             // Error: should not occur as provided token list should be well-formed.
@@ -70,41 +67,30 @@ static void check_addrmode(Node* tokens, Single_DT *instr, Node* check){
     }
 }
 
-
 u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     Single_DT instr;
     int mnemonic = linkedlist_get(tokens, 0).value.mnemonic;
     
-    Node* rt_node = linkedlist_advance(tokens);
-    char* rt = rt_node->token.value.reg;
+    Node *rt_node = linkedlist_advance(tokens);
+    char *rt = rt_node->token.value.reg;
 
     Node *xn_node = linkedlist_advance(linkedlist_advance(rt_node));
-    char* xn = xn_node->token.value.reg;
+    char *xn = xn_node->token.value.reg;
 
     // either a int or a ]
-    Node* check = linkedlist_advance(xn_node);
+    Node *check = linkedlist_advance(xn_node);
 
     int rt_extract = read_reg_num(rt);   
     int xn_extract = read_reg_num(xn);
 
     instr.rt       = rt_extract;
-    instr.sf       = (rt[0] == 'x');
+    instr.sf       = rt[0] == 'x';
     instr.xn       = xn_extract;
 
-    // asserted that xn works
-
-    if(mnemonic == LDR) {
-        // L bit needs to be set 
-        instr.L = 1;
-    }
-    else if(mnemonic == STR) {
-        // L bit needs to be clear
-        instr.L = 0;
-    }
+    // L = 1 if we are loading, else we are storing so L = 0
+    instr.L = mnemonic == LDR;
 
     check_addrmode(tokens,&instr, check);
 
     return assemble_single_dt(instr);
 }
-
-

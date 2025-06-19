@@ -1,21 +1,68 @@
-\documentclass[11pt]{article}
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
 
-\usepackage{fullpage}
+\title{ARMV8\_30}
+\author{Ashrith Agastyaraju}
+\date{June 2025}
 
 \begin{document}
 
-\title{Our Extension...}
-\author{TODO}
-
 \maketitle
 
-\section{Introduction}
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
 
+\textbf{ How you have structured and implemented your Assembler. (Please note that the Emulator has al
+ready been described in the Interim Checkpoint document and should not be re-added here).}
+\section{
+Structure of the Assembler
+}
+\text{
+The structure of our emulator had already provided us a solid foundation to build our assembler. We had an \texttt{include} folder for the .h files and a \texttt{programs} folder for the .c files. 
+We had a parse folder within the \texttt{include} and \texttt{programs}, which divided the instructions in the same way as the \texttt{instructions} folder, but for assembly.
+
+Our \texttt{assemble.c} file contained the logic to read the given file using the two-pass method. The \texttt{assemble.c} file fed the each line of assembly to \texttt{tokeniser.c}, which converted the assembly into a linked list of tokens (in \texttt{tokens.h}). 
+We utilized an abstract data type (ADT) for a linked list to store and traverse through the tokens. The \texttt{linked\-list.c} file contained important linked list methods for creating and retrieving from a linked list. A linked list was chosen to allow us to know when the token list had ended, hence avoiding memory problems when checking the token list. 
+}
+
+\text{
+In the first pass, we stored each the label and base address in a symbol table. This was built with the ADT Strmap in the \texttt{map.c} file, which allowed quick retrieval of labels for use with the branch instruction. The Strmap was also used to store the mnemonic tree (in \texttt{mnemonic\_tree.c}) used for converting the opcode enum to a string. 
+We also used a mapping between the opcode enum (in \texttt{mnemonics.h}) and a function pointer to the correct function. The parse function in \texttt{parse.c} used this mapping to check by dereferencing the function pointer that corresponds to the given opcode.
+}
+
+\section{Part III: Blinking the LED}
+
+\text{
+We connected the a Red LED (with a 200ohm resistor) to the Raspberry Pi.
+Each GPIO pin address was stored as a directive in assembly. We first set pin2\_select to the GPCLR\_ADDR (setting low signal), delayed, set pin2\_select to GPSET\_ADDR, then delayed. Our first issue was that we we had the ldr and str instructions the wrong way round, meaning we were storing the value of an empty register at the provided memory address. This helped us turn on the Red LED.
+
+We had forgotten about the delay between setting and clearing, which meant that the LED was always on so that blinking did not happen. Our next issue was that the delay was not high enough, which meant that the Led would always be on. We resolved this by adjusting the delay to the clock rate of the Raspberry b, so that the delay would be proper. This gave us the blinking.
+We gave our assembly code to the assembly and copied the binary to an SD card.
+}
+
+
+
+\section{Extension: A Firefighter helmet}
+\text{
+}
+
+\section{Design and challenges of extension}
+\subsection{How did we go about designing?}
+\subsection{What challenges did we face?}
+
+\section{Testing of our implementation}
+\subsection{How did we test?}
+\subsection{How effective was our testing?}
+
+
+\section{Group reflection}
+\subsection{What went well?}
+
+\subsection{Even better if?}
+
+
+\section{Individual reflections}
+\subsection{Ashrith}
+\subsection{Ben}
+\subsection{Finley}
+\subsection{Shoham}
 \end{document}

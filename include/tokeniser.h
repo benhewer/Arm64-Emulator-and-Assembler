@@ -1,6 +1,7 @@
 #include "linked_list.h"
 #include "map.h"
 
-#define STR_NULL(str) str[0] == '\0'
+#define MAX_WORD_LENGTH 128
 
-Node* tokenise(char* line, Strmap* mnemonic_tree);
+// Tokenises a line of assembly code into a linked list of tokens
+Node *tokenise(char *line, Strmap *mnemonic_tree);

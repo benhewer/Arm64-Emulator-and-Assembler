@@ -1,16 +1,17 @@
-#pragma once
+#include "defs.h"
+#include "map.h"
+#include "linked_list.h"
+#include "token.h"
 
-#include <stdio.h>
-#include <string.h>
-#include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../instructions/branch.h"
-#include "../linked_list.h"
-
-#define str_eq(a, b) strcmp(a, b) == 0
-
+/*
+Parses a (linked) list of tokens, representing a literal value (a label or an
+immediate integer literal value, to get its corresponding value. The symbol
+table is used for resolving labels 
+*/
 u32 parse_literal(Token token, Strmap *symbol_table);
+
+/*
+Parses a branch instruction from a linked list of tokens, calculates the target
+address and generates the corresponding 32-bit machine code encoding
+*/
 u32 parse_branch(Node *tokens, Strmap *symbol_table, int base_addr);

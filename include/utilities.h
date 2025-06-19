@@ -7,7 +7,7 @@
 
 // sign extend a x-bit value to a y-bit value
 #define sign_extend_mask(X, Y) (((1UL << (Y - X)) - 1) << X)
-#define sign_extend(N, X, Y)    N | ((N >> (X - 1)) & 1 ? sign_extend_mask(X, Y) : 0)
+#define sign_extend(N, X, Y)   N | ((N >> (X - 1)) & 1 ? sign_extend_mask(X, Y) : 0)
 
 // allocated heap memory for a struct
 #define NEW(s) malloc(sizeof(struct s))
@@ -33,11 +33,17 @@ void printState(Program_State *program_state, FILE *output_stream);
 // Extracts a specified range of bits from a 64-bit value
 u64 extract_bits(u64 bits, int start, int end);
 
+// Extracts a field 
+#define extract_field(val, field) extract_bits(val, field##_START, field##_END)
+
 // Sets the Negative (N) and Zero (Z) flags based on the result of an operation
 void set_nz_flags(Program_State *prg, i64 result, u8 sf);
 
 // Places a value (n) at a specific bit position range (start to end)
 u32 place(i32 n, int start, int end);
+
+// Places a field
+#define place_field(val, field) place(val, field##_START, field##_END)
 
 // Returns: an int in range 0-31 for a given register string
 // Usage: read_reg_num ( str )

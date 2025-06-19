@@ -1,13 +1,9 @@
-#pragma once
+#include "defs.h"
+#include "linked_list.h"
+#include "map.h"
 
-#include <stdio.h>
-#include <string.h>
-#include <assert.h>
-#include "../defs.h"
-#include "../token.h"
-#include "../map.h"
-#include "../instruction_groups.h"
-#include "../instructions/load_lit.h"
-#include "../linked_list.h"
-
+/*
+Parses a load literal instruction and generates the corresponding 32-bit
+machine code
+*/
 u32 parse_load_lit(Node *tokens, Strmap *symbol_table, int base_addr);

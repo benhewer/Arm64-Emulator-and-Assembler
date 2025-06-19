@@ -1,14 +1,13 @@
-#pragma once
+#include "defs.h"
+#include "map.h"
+#include "linked_list.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "../utilities.h"
-#include "../map.h"
-#include "../linked_list.h"
-#include "../instruction_groups.h"
-#include "../mnemonics.h"
-#include "../token.h"
-#include "../defs.h"
+#define LSL_TYPE 0x0
+#define LSR_TYPE 0x1
+#define ASR_TYPE 0x2
+#define ROR_TYPE 0x3
+#define NO_SHIFT -1
 
+// Parses a data processing register instruction and returns its 32-bit machine
+// code representation
 u32 parse_dp_reg(Node *tokens, Strmap *map, int unused);
