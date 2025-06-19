@@ -2,7 +2,6 @@ from flask import Flask, request, Response, render_template
 import time
 from queue import Queue
 
-
 app = Flask(__name__)
 q = Queue()
 
@@ -22,10 +21,10 @@ def receive_data():
 def stream():
     def event_stream():
         while True:
-            time.sleep(0.1)
+            time.sleep(0.0005)
             if not q.empty():
                 g_value, latitude, longitude, gas_status = q.get()
-                data_string = f"⚡:{g_value:.5f} 📍:{latitude},{longitude} 💨:{gas_status}"
+                data_string = f"{g_value:.5f},{latitude},{longitude},{gas_status}"
                 yield f"data: {data_string}\n\n"
 
     return Response(event_stream(), mimetype="text/event-stream")

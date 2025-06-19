@@ -1,23 +1,70 @@
 <!DOCTYPE html>
-
+<html lang="en">
 <head>
-<title>Yo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensor Dashboard</title>
 </head>
-
 <body>
-<h1>Yo</h1>
-<p id="idfk"></p>
+  <div class="dashboard-container">
+    <div class="header">
+      <h1>Sensor Dashboard</h1>
+      <p class="subtitle">Real-time monitoring and data visualization</p>
+    </div>
 
-<script>
-const evtSource = new EventSource("/stream");
+    <div class="status-bar">
+      <div class="connection-status">
+        <div class="status-indicator" id="statusIndicator"></div>
+        <span>Status: <span id="connectionStatus">Connecting...</span></span>
+      </div>
+      <div class="timestamp">
+        <strong>Last Update:</strong> <span id="lastUpdate">Never</span>
+      </div>
+    </div>
 
-evtSource.onmessage = (event) => {
-    const idfk = document.getElementById("idfk");
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="card-title">
+            <div class="icon">⚡</div>
+            Acceleration
+          </div>
+          <div class="stat-value" id="gValue">--</div>
+          <div class="stat-unit">g-force</div>
+        </div>
 
-    idfk.textContent = `message: ${event.data}`;
-    console.log(`${event.data}`)
-};
+        <div class="stat-card">
+          <div class="card-title">
+            <div class="icon">💨</div>
+            Gas Sensor
+          </div>
+          <div class="gas-sensor-status">
+            <div class="gas-indicator" id="gasIndicator"></div>
+            <span class="gas-status-text" id="gasStatus">Unknown</span>
+          </div>
+        </div>
 
-</script>
+        <div class="stat-card">
+          <div class="card-title">
+            <div class="icon">📍</div>
+            GPS Coordinates
+          </div>
+          <div class="gps-coordinates">
+            <div><span class="coordinate-label">LAT:</span><span id="latitude">--</span></div>
+            <div><span class="coordinate-label">LNG:</span><span id="longitude">--</span></div>
+          </div>
+        </div>
 
+        <div class="stat-card">
+          <div class="card-title">
+            <div class="icon">📊</div>
+            Messages Received
+          </div>
+          <div class="stat-value" id="messageCount">0</div>
+          <div class="stat-unit">total messages</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
+</html>
