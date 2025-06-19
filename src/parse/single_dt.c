@@ -87,15 +87,8 @@ u32 parse_single_dt(Node *tokens, Strmap *symbol_table, int base_addr) {
     instr.sf       = rt[0] == 'x';
     instr.xn       = xn_extract;
 
-    // asserted that xn works
-
-    if (mnemonic == LDR) {
-        // L bit needs to be set 
-        instr.L = 1;
-    } else if (mnemonic == STR) {
-        // L bit needs to be clear
-        instr.L = 0;
-    }
+    // L = 1 if we are loading, else we are storing so L = 0
+    instr.L = mnemonic == LDR;
 
     check_addrmode(tokens,&instr, check);
 
