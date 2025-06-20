@@ -26,7 +26,8 @@
 #define SMOKE_PIN_NO 11
 
 // cURL web server addr
-#define DATA_ENDPOINT "http://172.26.11.146:5000/data"
+#define SERVER_ADDR    "146.169.52.81"
+#define DATA_ENDPOINT "http://ash01.doc.ic.ac.uk:5000/data"
 
 // pause size for reading loop
 #define LOG_GAP_SIZE 5
@@ -44,3 +45,9 @@ typedef struct {
     double second;
 } DoublePair;
 
+typedef struct {
+    double longitude;
+    double latitude;
+    int air_qual;
+    double g_value;
+} Status_Data;

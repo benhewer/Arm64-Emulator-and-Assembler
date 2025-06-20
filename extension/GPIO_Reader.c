@@ -15,27 +15,19 @@
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
-int time_alive = 0;
 int fd_i2c;
 int fd_gps;
 FILE *log_ptr;
 CURL *curl;
 
-typedef struct {
-    double longitude;
-    double latitude;
-    int air_qual;
-    double g_value;
-} Status_Data;
-
 volatile u32 *gpio;
 
-Status_Data *status = &((Status_Data) { 
+Status_Data *status = &((Status_Data) {
     .longitude = 0.0,
     .latitude = 0.0,
     .air_qual = 0,
     .g_value = 0,
-    });
+});
 
 enum fsel_type {
     INPUT,
@@ -74,7 +66,7 @@ static DoublePair parse_gga(char gga_str[1000]) {
                 sscanf(gga_str, "%c", &c);
                 east = c == 'E';
         }
-        
+
         gga_str = end + 1;
     }
 
@@ -112,7 +104,7 @@ static DoublePair read_gga(int fd_gps) {
             if (strncmp(buffer, "$GPGGA", 6) != 0) {
                 continue;
             }
-	    coords = parse_gga(buffer); 
+	    coords = parse_gga(buffer);
             strcpy(buffer, "");
             i = 0;
             return coords;
@@ -128,7 +120,7 @@ static void update_acceleration(int fd_i2c){
     for(int i =0; i< 100; i++)
     {
         char data[6];
-        
+
         // ensure we get all 6 outputs
         if(read(fd_i2c, data, 6) != 6)
         {
@@ -136,15 +128,15 @@ static void update_acceleration(int fd_i2c){
             return;
         }
         // x high stores high 8 bits, x low stores low 8 bits
-        // bottom 4 bits are padding 
+        // bottom 4 bits are padding
         int16_t x = ((int16_t) (data[1] << 8) | data[0] >> 4);
         int16_t y = ((int16_t) (data[3] << 8) | data[2] >> 4);
         int16_t z = ((int16_t) (data[5] << 8) | data[4] >> 4);
         // ignore g=0 readings, these are anomalous
-        if (x == 0 && y == 0 && z == 0) { 
+        if (x == 0 && y == 0 && z == 0) {
             continue;
         }
- 
+
         // Convert from mg to g as LIS3DH is in +- 2g mode
         double x_g = x / FOUR_G_DIVISOR;
         double y_g = y / FOUR_G_DIVISOR;
@@ -158,14 +150,14 @@ static void update_acceleration(int fd_i2c){
 	}
         count++;
         g_tot += g;
-        
+
     }
     status->g_value = g_tot / count;
 }
 
 static void log_file(FILE *log_ptr) {
     time_t t = time(NULL);
-    struct tm *local_t = localtime(&t); 
+    struct tm *local_t = localtime(&t);
     fprintf(log_ptr, "%04d-%02d-%02d %02d:%02d:%02d ",
         local_t->tm_year + 1900,
         local_t->tm_mon + 1,
@@ -188,7 +180,7 @@ static void set_IO(int pin_number, enum fsel_type func ) {
     int fsel_reg = gpio[PIN_FSEL_REG(pin_number)];
     // get the position of the fsel in the register
     int fsel_pos = PIN_FSEL_SHIFT(pin_number);
-    // clear the original value and set 
+    // clear the original value and set
     fsel_reg &= FSEL_CLEAR(fsel_pos);
     fsel_reg |= FSEL_SET(func, fsel_pos);
     gpio[PIN_FSEL_REG(pin_number)] = fsel_reg;
@@ -199,7 +191,7 @@ static int gpio_read_level(int pin_number) {
     // check if the pin number falls in GPLEV1
     int is_gplev1 = pin_number >= 32 ? 1 : 0;
     // select the bit corresponding to pin_number
-    // returns 1 when DOUT for MQ135 is 1 
+    // returns 1 when DOUT for MQ135 is 1
     return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0);
 }
 
@@ -218,7 +210,7 @@ static void send_status(CURL *curl) {
 
     // perform post requst
     CURLcode res = curl_easy_perform(curl);
-    
+
     // log to stderr if POST failed
     if (res != CURLE_OK) {
         fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
@@ -272,7 +264,7 @@ static void *thread_handle_log(void *data) {
         sleep(LOG_GAP_SIZE);
     }
     return NULL; // not reached
-} 
+}
 
 static void *thread_handle_curl(void *data) {
    while (1) {
@@ -283,7 +275,7 @@ static void *thread_handle_curl(void *data) {
 }
 
 int main( void ) {
-    // first initialise cURL	
+    // first initialise cURL
     curl = curl_easy_init();
     if (!curl) {
         fprintf(stderr, "Failed to initialise curl\n");
@@ -300,7 +292,7 @@ int main( void ) {
     }
 
     // now initialise reading from the accelerometer
-    // opens I2C device for bus 1 
+    // opens I2C device for bus 1
     fd_i2c = open("/dev/i2c-1", O_RDWR);
 
     if(fd_i2c < 0) {
@@ -318,11 +310,11 @@ int main( void ) {
 
     // configuring the sensors for accelerometer
     //5khz
-    char config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
+    u8 config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
     write(fd_i2c, config1, 2);
 
     // +- 2g with high resolution mode
-    char config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
+    u8 config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
     write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L
@@ -368,7 +360,7 @@ int main( void ) {
     pthread_create(&thread_log_id, NULL, thread_handle_log, NULL);
     pthread_create(&thread_curl_id, NULL, thread_handle_curl, NULL);
 
-    // the program should never naturally exit 
+    // the program should never naturally exit
 
     pthread_join(thread_log_id, NULL);
     close(gpio_mem);
