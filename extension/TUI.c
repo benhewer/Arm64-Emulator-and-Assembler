@@ -34,7 +34,7 @@
 #define XPADDING (MAP_XSTART + MAP_XSIZE) + 4
 
 // +- 0.01 degrees around centre (and scaled by aspect ratio for longitude)
-#define LAT_RANGE 0.01
+#define LAT_RANGE 1 / 0.000036
 #define LONG_RANGE (LAT_RANGE * MAP_YSIZE / (double) MAP_XSIZE)
 
 #define NO_RECENT_COORDS 3
