@@ -300,12 +300,12 @@ static void *thread_handle_curl(void *data) {
    if (connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
     puts("connect failed");
     close(sock);
-    return;
+    return NULL;
    }
 
     if (sock < 0) {
         puts("Socket creation failed");
-        return;
+        return NULL;
     }
 
    while (1) {
