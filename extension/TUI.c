@@ -33,10 +33,6 @@
 #define YPADDING 2
 #define XPADDING (MAP_XSTART + MAP_XSIZE) + 4
 
-// lat and long of huxley
-#define STARTLAT 51.498860
-#define STARTLONG -0.178899
-
 // +- 0.01 degrees around centre (and scaled by aspect ratio for longitude)
 #define LAT_RANGE 0.01
 #define LONG_RANGE (LAT_RANGE * MAP_YSIZE / (double) MAP_XSIZE)
@@ -48,9 +44,6 @@
 #define RIGHT_XCENTRE(strlen) (XPADDING + (RIGHT_XSIZE - strlen) / 2 - 2)
 
 #define WINDOW_YCENTRE (HEADER_YSIZE + (WINDOW_YSIZE - HEADER_YSIZE) / 2)
-
-double latitude = STARTLAT;
-double longitude = STARTLONG;
 
 WINDOW* create_window(int ysize, int xsize, int ystart, int xstart) {   
     WINDOW *window = newwin(ysize, xsize, ystart, xstart);
@@ -74,12 +67,12 @@ int get_even_padding(int start, int end, int no_items) {
     return (end - start) / no_items;
 }
 
-int get_map_x(double longitude) {
-    return (int) ((longitude - (STARTLONG - LONG_RANGE)) / (2 * LONG_RANGE) * MAP_XSIZE);
+int get_map_x(double longitude, double start_long) {
+    return (int) ((longitude - (start_long - LONG_RANGE)) / (2 * LONG_RANGE) * MAP_XSIZE);
 }
 
-int get_map_y(double latitude) {
-    return (int) ((STARTLAT + LAT_RANGE - latitude) / (2 * LAT_RANGE) * MAP_YSIZE);
+int get_map_y(double latitude, double start_lat) {
+    return (int) ((start_lat + LAT_RANGE - latitude) / (2 * LAT_RANGE) * MAP_YSIZE);
 }
 
 // sets recent_coords[0] to be new_coords and shifts the other coords down the array
@@ -105,7 +98,7 @@ char *get_direction_label(DoublePair prev, DoublePair curr) {
     return "Stationary";
 }
 
-void get_data(double *latitude, double *longitude, double *g_val, int *air_qual) {
+void get_data(double *g_val, double *latitude, double *longitude, int *air_qual) {
     char buffer[256];
 
     FILE *data_string_file = fopen("data_string", "r");
@@ -123,9 +116,7 @@ void get_data(double *latitude, double *longitude, double *g_val, int *air_qual)
 
     fclose(data_string_file);
 
-    printf("yo: %s\n", buffer);
-
-    sscanf(buffer, "%lf,%lf,%lf,%d", latitude, longitude, g_val, air_qual);    
+    sscanf(buffer, "%lf,%lf,%lf,%d", g_val, latitude, longitude, air_qual);    
 }
 
 int main() {
@@ -166,7 +157,6 @@ int main() {
     wbkgd(main, white);
     wrefresh(main);
 
-
     // header window to display the title
     WINDOW *header = create_window(HEADER_YSIZE, WINDOW_XSIZE, 0, 0);
     box(header, 0, 0);
@@ -184,10 +174,12 @@ int main() {
     // the map_panel is on top
     new_panel(map);
 
-    get_data(&latitude, &longitude, &g_val, &air_qual);
+    get_data(&g_val, &latitude, &longitude, &air_qual);
 
     // set most recent coords to current coord
     DoublePair curr_coord = { latitude, longitude };
+    double start_lat = latitude;
+    double start_long = longitude;
     DoublePair recent_coords[] = { curr_coord, curr_coord, curr_coord };
 
     while (1) {
@@ -198,7 +190,7 @@ int main() {
         werase(map);
         box(map, 0, 0);
 
-        get_data(&latitude, &longitude, &g_val, &air_qual);
+        get_data(&g_val, &latitude, &longitude, &air_qual);
 
         DoublePair coord = { latitude, longitude };
 
@@ -264,13 +256,13 @@ int main() {
         wattron(map, grey);
         for (int i = 0; i < NO_RECENT_COORDS; i++) {
             DoublePair recent_coord = recent_coords[i];
-            mvwprintw(map, get_map_y(recent_coord.first), get_map_x(recent_coord.second), "*");
+            mvwprintw(map, get_map_y(recent_coord.first, start_lat), get_map_x(recent_coord.second, start_long), "*");
         }
         wattron(map, grey);
 
         wattron(map, red);
         // set the users location to *
-        mvwprintw(map, get_map_y(coord.first), get_map_x(coord.second), "*");
+        mvwprintw(map, get_map_y(coord.first, start_lat), get_map_x(coord.second, start_long), "*");
         wattroff(map, red);
 
         // redraw the box around the terminal
@@ -300,3 +292,4 @@ int main() {
 
     return 0;
 }
+
