@@ -143,7 +143,7 @@ static void get_data() {
 
     listen(sock, 10);
 
-    int conn = accept(sock, (struct sockaddr *)&server_addr, (socklen_t *) addr_len);
+    int conn = accept(sock, (struct sockaddr *)&server_addr, (socklen_t *) &addr_len);
 
     char buffer[1024];
 
