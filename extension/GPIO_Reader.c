@@ -170,7 +170,7 @@ static void log_file(FILE *log_ptr) {
         status->longitude,
         status->air_qual,
         status->g_value);
-
+    fflush(log_ptr);
 }
 
 static void set_IO(int pin_number, enum fsel_type func ) {
