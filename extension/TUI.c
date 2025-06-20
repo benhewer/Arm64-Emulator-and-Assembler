@@ -136,9 +136,26 @@ static void get_data(int sock) {
 
     int conn = accept(sock, (struct sockaddr *)&server_addr, (socklen_t *) &addr_len);
 
+
+    if (conn < 0) {
+        puts("accept failed");
+        return;
+    }
+
     char buffer[1024];
 
     ssize_t bytes_received = recv(conn, buffer, sizeof(buffer) - 1, 0);
+
+    if (bytes_received < 0) {
+        puts("recv failed");
+        close(conn);
+        return;
+    } else if (bytes_received == 0) {
+        close(conn);
+        return;
+    }
+
+
     buffer[bytes_received] = '\0'; // null terminate
 
     printf("Received: %s\n", buffer);
@@ -155,7 +172,6 @@ int main() {
 
     bind(sock, (struct sockaddr *)&server_addr, sizeof(server_addr));
     listen(sock, 10);
-
 
     while (1) {
         get_data(sock);
