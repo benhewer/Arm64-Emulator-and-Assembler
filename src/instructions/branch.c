@@ -1,9 +1,10 @@
 #include "instruction_groups.h"
 #include "defs.h"
 #include "utilities.h"
-#include "parse/branch.h"
+#include "instructions/branch.h"
 
-// This function handles conditional branching based on flags stored in the program state
+// pre: cond is a valid branch condition code
+// Handles conditional branching, based on flags stored in the program state
 static void cond_branch(u8 cond, i64 offset, Program_State *prg) {
   u8 z = prg->pstate.zero_cond;
   u8 n = prg->pstate.neg_cond;

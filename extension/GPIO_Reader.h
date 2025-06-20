@@ -10,27 +10,30 @@
 #define PIN_FSEL_ADDR(PIN_NO) (PIN_FSEL_SHIFT(PIN_NO) + PIN_FSEL_REG(PIN_NO))
 
 // accelerometer constants
-#define LIS3DH_ADDR     0x18
-#define WHO_AM_I        0x0F
-#define CTRL_REG1       0x20
-#define CTRL_REG4       0x23
-#define OUT_X_L         0x28
-#define OUT_X_H         0x29
-#define OUT_Y_L         0x2A
-#define OUT_Y_H         0x2B
-#define OUT_Z_L         0x2C
-#define OUT_Z_H         0x2D
+#define LIS3DH_ADDR         0x18
+#define CTRL_REG1           0x20
+#define CTRL_REG4           0x23
+#define OUT_X_L             0x28
+
+// changed sampling rate to 5khz
+#define CTRL_REG1_FLAG      0x9F
+#define CTRL_REG4_FLAG      0x18
+#define OUT_X_L_FLAG        0x80
+#define FOUR_G_DIVISOR      8190.0
 
 // GPIO Pin defines
 #define GPLEV_OFFSET 13
-#define SMOKE_PIN_NO 1
+#define SMOKE_PIN_NO 11
 
 // cURL web server addr
-#define DATA_ENDPOINT "http://localhost:5000/data"
+#define DATA_ENDPOINT "http://172.26.11.146:5000/data"
 
 // pause size for reading loop
 #define LOG_GAP_SIZE 5
-#define READ_GAP_SIZE 0.25
+#define READ_AIR_GAP_SIZE 3 
+#define READ_GPS_GAP_SIZE 1.5
+#define READ_ACCEL_GAP_SIZE 1
+#define SEND_GAP_SIZE 2
 
 // gps usb data
 #define GPS_PATH "/tmp/gps_data_pipe"
@@ -41,4 +44,3 @@ typedef struct {
     double second;
 } DoublePair;
 
-DoublePair parse_gga(char gga_str[1000]);
