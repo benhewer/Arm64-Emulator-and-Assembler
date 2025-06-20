@@ -24,13 +24,6 @@ int fd_gps;
 FILE *log_ptr;
 CURL *curl;
 
-typedef struct {
-    double longitude;
-    double latitude;
-    int air_qual;
-    double g_value;
-} Status_Data;
-
 volatile u32 *gpio;
 
 Status_Data *status = &((Status_Data) {

@@ -6,7 +6,9 @@
 #include <stdbool.h>
 #include <panel.h>
 #include <string.h>
-#include <locale.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
 
 #include "GPIO_Reader.h"
 
@@ -128,6 +130,32 @@ char *get_direction_label(DoublePair prev, DoublePair curr) {
 // we gonna have a socket listener here yay
 
 
+static void get_data() {
+    int sock = socket(AF_INET, SOCK_STREAM, 0);
+
+    struct sockaddr_in server_addr = {0};
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_addr.s_addr = htonl(INADDR_ANY); // listen on all interfaces
+    server_addr.sin_port = htons(6969);
+    ssize_t addr_len = sizeof(server_addr);
+
+    bind(sock, (struct sockaddr *)&server_addr, sizeof(server_addr));
+
+    listen(sock, 10);
+
+    int conn = accept(sock, (struct sockaddr *)&server_addr, (socklen_t *) addr_len);
+
+    char buffer[1024];
+
+    ssize_t bytes_received = recv(conn, buffer, sizeof(buffer) - 1, 0);
+    buffer[bytes_received] = '\0'; // null terminate
+
+    printf("Received: %s\n", buffer);
+
+    close(conn);
+    close(sock);
+}
+
 int main() {
     initscr();
 
@@ -186,7 +214,7 @@ int main() {
     DoublePair curr_coord = { get_latitude(), get_longitude() };
     DoublePair recent_coords[] = { curr_coord, curr_coord, curr_coord };
 
-    while (1) {  
+    while (1) {
         // clear main
         werase(main);
 
