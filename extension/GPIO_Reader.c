@@ -207,7 +207,7 @@ static void send_status(CURL *curl) {
     char post_fields[150];
 
     // load fields of POST request
-    snprintf(post_fields, 150, "latitude=%f&longitude=%f&airquality=%d&gvalue=%f",
+    snprintf(post_fields, 150, "latitude=%f&longitude=%f&gasStatus=%d&gValue=%f",
     status->latitude,
     status->longitude,
     status->air_qual,
