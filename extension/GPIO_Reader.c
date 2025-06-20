@@ -14,9 +14,6 @@
 #include <pthread.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <netinet/in.h>
 
 int time_alive = 0;
 int fd_i2c;
@@ -32,43 +29,6 @@ Status_Data *status = &((Status_Data) {
     .air_qual = 0,
     .g_value = 0,
 });
-
-static void send_status_socket(void) {
-   int sock = socket(AF_INET, SOCK_STREAM, 0);
-
-   struct sockaddr_in server_addr = {0};
-   server_addr.sin_family = AF_INET;
-   server_addr.sin_port = htons(6969);
-   inet_pton(AF_INET, SERVER_ADDR, &server_addr.sin_addr);
-
-    if (sock < 0) {
-        puts("Socket creation failed");
-        return;
-    }
-
-   if (connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
-    puts("connect failed");
-    close(sock);
-    return;
-   }
-
-    char buffer[256];
-
-    snprintf(buffer, sizeof(buffer),
-        "latitude=%f&longitude=%f&airquality=%d&gvalue=%f\n",
-        status->latitude,
-        status->longitude,
-        status->air_qual,
-        status->g_value);
-
-    ssize_t sent = send(sock, buffer, strlen(buffer), 0);
-
-    if (sent < 0) {
-        perror("Socket send failed");
-    }
-
-    close(sock);
-}
 
 enum fsel_type {
     INPUT,
@@ -236,7 +196,7 @@ static int gpio_read_level(int pin_number) {
     return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0);
 }
 
-static void send_status(CURL *curl, int sock) {
+static void send_status(CURL *curl) {
     char post_fields[150];
 
     // load fields of POST request
@@ -256,8 +216,6 @@ static void send_status(CURL *curl, int sock) {
     if (res != CURLE_OK) {
         fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
-
-    send_status_socket();
 }
 
 //these functions write the respective value

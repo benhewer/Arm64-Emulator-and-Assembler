@@ -7,8 +7,6 @@
 #include <panel.h>
 #include <string.h>
 #include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
 
 #include "GPIO_Reader.h"
 
@@ -127,58 +125,7 @@ char *get_direction_label(DoublePair prev, DoublePair curr) {
     return "Stationary";
 }
 
-// we gonna have a socket listener here yay
-
-
-static void get_data(int sock) {
-    struct sockaddr_in server_addr = {0};
-    ssize_t addr_len = sizeof(server_addr);
-
-    int conn = accept(sock, (struct sockaddr *)&server_addr, (socklen_t *) &addr_len);
-
-
-    if (conn < 0) {
-        puts("accept failed");
-        return;
-    }
-
-    char buffer[1024];
-
-    ssize_t bytes_received = recv(conn, buffer, sizeof(buffer) - 1, 0);
-
-    if (bytes_received < 0) {
-        puts("recv failed");
-        close(conn);
-        return;
-    } else if (bytes_received == 0) {
-        close(conn);
-        return;
-    }
-
-
-    buffer[bytes_received] = '\0'; // null terminate
-
-    printf("Received: %s\n", buffer);
-
-    close(conn);
-}
-
 int main() {
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
-    struct sockaddr_in server_addr = {0};
-    server_addr.sin_family = AF_INET;
-    server_addr.sin_addr.s_addr = htonl(INADDR_ANY); // listen on all interfaces
-    server_addr.sin_port = htons(6969);
-
-    bind(sock, (struct sockaddr *)&server_addr, sizeof(server_addr));
-    listen(sock, 10);
-
-    while (1) {
-        get_data(sock);
-        sleep(1);
-    }
-
-
     initscr();
 
     start_color();
