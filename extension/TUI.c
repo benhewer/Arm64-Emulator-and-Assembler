@@ -58,26 +58,6 @@ WINDOW* create_window(int ysize, int xsize, int ystart, int xstart) {
     return window;
 }
 
-double rand_between(double min, double max) {
-    return min + (rand() / (double) RAND_MAX) * (max - min);
-}
-
-double get_latitude() {
-    return latitude + rand_between(-0.0005, 0.0005);
-}
-
-double get_longitude() {
-    return longitude + rand_between(-0.0005, 0.0005);
-}
-
-int get_air_qual() {
-    return rand() % 2;
-}
-
-double get_g_val() {
-    return rand() / (double) RAND_MAX * 2;
-}
-
 // if g is expected val, the hashes will cover half the width
 int calculate_no_hashes(double g_val, int no_cols) {
     int no_hashes = (g_val / EXPECTED_G_VAL) * (no_cols / 2);
@@ -125,7 +105,33 @@ char *get_direction_label(DoublePair prev, DoublePair curr) {
     return "Stationary";
 }
 
+void get_data(double *latitude, double *longitude, double *g_val, int *air_qual) {
+    char buffer[256];
+
+    FILE *data_string_file = fopen("data_string", "r");
+
+    if (data_string_file == NULL) {
+        return;
+    }
+
+    fseek(data_string_file, 0, SEEK_END);
+    long filesize = ftell(data_string_file);
+    rewind(data_string_file);
+
+    size_t bytes_read = fread(buffer, 1, filesize, data_string_file);
+    buffer[filesize] = '\0';
+
+    fclose(data_string_file);
+
+    printf("yo: %s\n", buffer);
+
+    sscanf(buffer, "%lf,%lf,%lf,%d", latitude, longitude, g_val, air_qual);    
+}
+
 int main() {
+    double latitude, longitude, g_val;
+    int air_qual;
+
     initscr();
 
     start_color();
@@ -178,9 +184,10 @@ int main() {
     // the map_panel is on top
     new_panel(map);
 
+    get_data(&latitude, &longitude, &g_val, &air_qual);
 
     // set most recent coords to current coord
-    DoublePair curr_coord = { get_latitude(), get_longitude() };
+    DoublePair curr_coord = { latitude, longitude };
     DoublePair recent_coords[] = { curr_coord, curr_coord, curr_coord };
 
     while (1) {
@@ -191,9 +198,9 @@ int main() {
         werase(map);
         box(map, 0, 0);
 
-        DoublePair coord = { get_latitude(), get_longitude() };
-        int air_qual = get_air_qual();
-        double g_val = get_g_val();
+        get_data(&latitude, &longitude, &g_val, &air_qual);
+
+        DoublePair coord = { latitude, longitude };
 
         // N, E, S, W on each side of the map
         mvwprintw(map, 0, MAP_XSIZE / 2, "N");

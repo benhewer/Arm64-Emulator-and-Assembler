@@ -25,6 +25,7 @@ def stream():
             if not q.empty():
                 g_value, latitude, longitude, gas_status = q.get()
                 data_string = f"{g_value:.5f},{latitude},{longitude},{gas_status}"
+                open("../data_string", "w+").write(data_string)
                 yield f"data: {data_string}\n\n"
 
     return Response(event_stream(), mimetype="text/event-stream")

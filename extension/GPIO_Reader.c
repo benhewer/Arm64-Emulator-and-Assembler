@@ -15,7 +15,6 @@
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
 
-int time_alive = 0;
 int fd_i2c;
 int fd_gps;
 FILE *log_ptr;

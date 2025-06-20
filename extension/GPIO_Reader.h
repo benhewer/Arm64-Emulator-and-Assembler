@@ -51,4 +51,3 @@ typedef struct {
     int air_qual;
     double g_value;
 } Status_Data;
-
