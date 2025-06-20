@@ -33,7 +33,25 @@ Status_Data *status = &((Status_Data) {
     .g_value = 0,
 });
 
-static void send_status_socket(int sock) {
+static void send_status_socket(void) {
+   int sock = socket(AF_INET, SOCK_STREAM, 0);
+
+   struct sockaddr_in server_addr = {0};
+   server_addr.sin_family = AF_INET;
+   server_addr.sin_port = htons(6969);
+   inet_pton(AF_INET, SERVER_ADDR, &server_addr.sin_addr);
+
+    if (sock < 0) {
+        puts("Socket creation failed");
+        return;
+    }
+
+   if (connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+    puts("connect failed");
+    close(sock);
+    return;
+   }
+
     char buffer[256];
 
     snprintf(buffer, sizeof(buffer),
@@ -48,6 +66,8 @@ static void send_status_socket(int sock) {
     if (sent < 0) {
         perror("Socket send failed");
     }
+
+    close(sock);
 }
 
 enum fsel_type {
@@ -237,7 +257,7 @@ static void send_status(CURL *curl, int sock) {
         fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
 
-    send_status_socket(sock);
+    send_status_socket();
 }
 
 //these functions write the respective value
@@ -290,26 +310,8 @@ static void *thread_handle_log(void *data) {
 }
 
 static void *thread_handle_curl(void *data) {
-   int sock = socket(AF_INET, SOCK_STREAM, 0);
-
-   struct sockaddr_in server_addr = {0};
-   server_addr.sin_family = AF_INET;
-   server_addr.sin_port = htons(6969);
-   inet_pton(AF_INET, SERVER_ADDR, &server_addr.sin_addr);
-   
-   if (connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
-    puts("connect failed");
-    close(sock);
-    return NULL;
-   }
-
-    if (sock < 0) {
-        puts("Socket creation failed");
-        return NULL;
-    }
-
    while (1) {
-	send_status(curl, sock);
+	send_status(curl);
 	sleep(SEND_GAP_SIZE);
    }
   return NULL; //not reached
