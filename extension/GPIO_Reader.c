@@ -296,7 +296,17 @@ static void *thread_handle_curl(void *data) {
    server_addr.sin_family = AF_INET;
    server_addr.sin_port = htons(6969);
    inet_pton(AF_INET, SERVER_ADDR, &server_addr.sin_addr);
-   connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr));
+   
+   if (connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+    puts("connect failed");
+    close(sock);
+    return;
+   }
+
+    if (sock < 0) {
+        puts("Socket creation failed");
+        return;
+    }
 
    while (1) {
 	send_status(curl, sock);
