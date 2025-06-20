@@ -26,8 +26,8 @@
 #define SMOKE_PIN_NO 11
 
 // cURL web server addr
-#define SERVER_ADDR    "172.26.11.146"
-#define DATA_ENDPOINT "http://172.26.11.146:5000/data"
+#define SERVER_ADDR    "172.26.46.185"
+#define DATA_ENDPOINT "http://172.26.46.185:5000/data"
 
 // pause size for reading loop
 #define LOG_GAP_SIZE 5
