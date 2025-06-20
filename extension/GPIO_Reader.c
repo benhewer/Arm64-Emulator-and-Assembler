@@ -14,6 +14,9 @@
 #include <pthread.h>
 #include "../include/defs.h"
 #include "GPIO_Reader.h"
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
 
 int time_alive = 0;
 int fd_i2c;
@@ -35,7 +38,24 @@ Status_Data *status = &((Status_Data) {
     .latitude = 0.0,
     .air_qual = 0,
     .g_value = 0,
-    });
+});
+
+static void send_status_socket(int sock) {
+    char buffer[256];
+
+    snprintf(buffer, sizeof(buffer),
+        "latitude=%f&longitude=%f&airquality=%d&gvalue=%f\n",
+        status->latitude,
+        status->longitude,
+        status->air_qual,
+        status->g_value);
+
+    ssize_t sent = send(sock, buffer, strlen(buffer), 0);
+
+    if (sent < 0) {
+        perror("Socket send failed");
+    }
+}
 
 enum fsel_type {
     INPUT,
@@ -203,7 +223,7 @@ static int gpio_read_level(int pin_number) {
     return ((gpio[GPLEV_OFFSET + is_gplev1] & (1 << (pin_number % 32))) == 0);
 }
 
-static void send_status(CURL *curl) {
+static void send_status(CURL *curl, int sock) {
     char post_fields[150];
 
     // load fields of POST request
@@ -223,6 +243,8 @@ static void send_status(CURL *curl) {
     if (res != CURLE_OK) {
         fprintf(stderr, "curl_easy_perform() failure: %s\n", curl_easy_strerror(res));
     }
+
+    send_status_socket(sock);
 }
 
 //these functions write the respective value
@@ -275,8 +297,16 @@ static void *thread_handle_log(void *data) {
 } 
 
 static void *thread_handle_curl(void *data) {
+   int sock = socket(AF_INET, SOCK_STREAM, 0);
+
+   struct sockaddr_in server_addr = {0};
+   server_addr.sin_family = AF_INET;
+   server_addr.sin_port = htons(6969);
+
+   connect(sock, (struct sockaddr *)&server_addr, sizeof(server_addr));
+
    while (1) {
-	send_status(curl);
+	send_status(curl, sock);
 	sleep(SEND_GAP_SIZE);
    }
   return NULL; //not reached
@@ -318,11 +348,11 @@ int main( void ) {
 
     // configuring the sensors for accelerometer
     //5khz
-    char config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
+    u8 config1[2] = {CTRL_REG1 , CTRL_REG1_FLAG};
     write(fd_i2c, config1, 2);
 
     // +- 2g with high resolution mode
-    char config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
+    u8 config4[2] = {CTRL_REG4, CTRL_REG4_FLAG};
     write(fd_i2c, config4, 2);
 
     // sets the register pointer to OUT_X_L

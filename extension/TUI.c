@@ -125,6 +125,9 @@ char *get_direction_label(DoublePair prev, DoublePair curr) {
     return "Stationary";
 }
 
+// we gonna have a socket listener here yay
+
+
 int main() {
     initscr();
 
@@ -183,7 +186,7 @@ int main() {
     DoublePair curr_coord = { get_latitude(), get_longitude() };
     DoublePair recent_coords[] = { curr_coord, curr_coord, curr_coord };
 
-    while(1) {  
+    while (1) {  
         // clear main
         werase(main);
 
