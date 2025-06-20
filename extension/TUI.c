@@ -111,7 +111,6 @@ void get_data(double *g_val, double *latitude, double *longitude, int *air_qual)
     long filesize = ftell(data_string_file);
     rewind(data_string_file);
 
-    size_t bytes_read = fread(buffer, 1, filesize, data_string_file);
     buffer[filesize] = '\0';
 
     fclose(data_string_file);

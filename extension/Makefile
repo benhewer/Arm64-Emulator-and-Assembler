@@ -1,19 +1,23 @@
 CC      ?= gcc
 CFLAGS  ?= -std=c17 -g \
 	-D_POSIX_SOURCE -D_DEFAULT_SOURCE \
-	-Wall -Werror -pedantic \
+	-Wall -Werror -pedantic
 
-LDFLAGS = -lcurl -lm -pthread
-
-SRC      := GPIO_Reader.c
-OBJS  := $(patsubst %.c, %.o, $(SRC))
+LDFLAGS_GPIO = -lcurl -lm -pthread
+LDFLAGS_TUI  = -lncurses -lpanel
 
 .PHONY: all clean
 
-all: GPIO_Reader
+all: GPIO_Reader TUI
 
-GPIO_Reader: $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+GPIO_Reader: GPIO_Reader.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS_GPIO)
+
+TUI: TUI.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS_TUI)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f $(OBJS) GPIO_Reader
+	rm -f *.o GPIO_Reader TUI
