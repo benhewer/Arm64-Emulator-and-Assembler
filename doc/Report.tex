@@ -1,68 +1,169 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
-
+\usepackage[a4paper, total={6in, 9in}]{geometry}
 \title{ARMV8\_30}
-\author{Ashrith Agastyaraju}
+\author{Ashrith Agastyaraju, Shoham Deb, Finley Denton, Ben Hewer}
 \date{June 2025}
 
 \begin{document}
 
 \maketitle
 
+% \textbf{ How you have structured and implemented your Assembler. (Please note that the Emulator has already been described in the Interim Checkpoint document and should not be re-added here).}
 
-
-\textbf{ How you have structured and implemented your Assembler. (Please note that the Emulator has al
-ready been described in the Interim Checkpoint document and should not be re-added here).}
 \section{
 Structure of the Assembler
 }
+\subsection{Project Directory Layout}
 \text{
-The structure of our emulator had already provided us a solid foundation to build our assembler. We had an \texttt{include} folder for the .h files and a \texttt{programs} folder for the .c files. 
-We had a parse folder within the \texttt{include} and \texttt{programs}, which divided the instructions in the same way as the \texttt{instructions} folder, but for assembly.
+The structure of our emulator had already provided us with a solid foundation to build our assembler. We had an \texttt{include} folder for the \texttt{.h} files and a \texttt{src} folder for the \texttt{.c} files. We had a \texttt{parse} subfolder within the \texttt{include} and \texttt{src} folders. Each file in the \texttt{parse} folder corresponded to a specific instruction group (data processing immediate/register, load literal, single data transfer and branch) and were responsible for assembling a line of assembly code into a 32-bit machine code value.}
 
-Our \texttt{assemble.c} file contained the logic to read the given file using the two-pass method. The \texttt{assemble.c} file fed the each line of assembly to \texttt{tokeniser.c}, which converted the assembly into a linked list of tokens (in \texttt{tokens.h}). 
-We utilized an abstract data type (ADT) for a linked list to store and traverse through the tokens. The \texttt{linked\-list.c} file contained important linked list methods for creating and retrieving from a linked list. A linked list was chosen to allow us to know when the token list had ended, hence avoiding memory problems when checking the token list. 
+\subsection{Lexer}
+\text{
+Our \texttt{assemble.c} file implemented a two-pass assembler to process the input assembly file. After reading the input assembly file, we call the \texttt{tokenise} function in \texttt{tokeniser.c}, which takes in an assembly line and returns a pointer to a linked list of tokens defined in \texttt{tokens.h}. A linked list was chosen to allow us to have an arbitrary number of tokens allocated on the heap, as we did not know how long the token list could be.  All core linked list operations, such as insertion and retrieval, were implemented in \texttt{linked\_list.c}
 }
 
+\subsection{First Pass: Symbol Table Construction}
 \text{
-In the first pass, we stored each the label and base address in a symbol table. This was built with the ADT Strmap in the \texttt{map.c} file, which allowed quick retrieval of labels for use with the branch instruction. The Strmap was also used to store the mnemonic tree (in \texttt{mnemonic\_tree.c}) used for converting the opcode enum to a string. 
-We also used a mapping between the opcode enum (in \texttt{mnemonics.h}) and a function pointer to the correct function. The parse function in \texttt{parse.c} used this mapping to check by dereferencing the function pointer that corresponds to the given opcode.
+In the first pass, we created a symbol table to map label names to their corresponding address values. This table was implemented using the \texttt{Strmap} abstract data type, defined in \texttt{map.c}, which enabled efficient retrieval of label values for when we needed to resolve branch targets. 
+
+The \texttt{Strmap} ADT is implemented as a binary search tree that maps strings to integers. This ADT was also reused in \texttt{mnemonic\_tree.c} to represent the mnemonic tree, allowing fast conversion from instruction mnemonics to their corresponding opcode enum values.
 }
 
+\subsection{Second Pass: Instruction Assembly}
+\text{
+In the second pass, the assembler reiterates over each linked list of tokens and generates the corresponding 32-bit machine code instruction. Based on the opcode associated with the mnemonic, the assembler dispatches the line to the correct parsing function via the function pointer array described below.
+}
+
+\subsection{Parsing, Function Dispatch and Output}
+\text{
+The \texttt{parse.c} file contains functions that process a linked list of tokens, representing a single line of assembly code, converting them into a 32-bit machine code instruction. Since parsing logic depends on the instruction type and its operands, we have five different parsing functions, one for each instruction group.
+
+To associate each opcode with the correct parse function, we used a function pointer mapping, implemented as an array indexed by the opcode enum, defined in \texttt{mnemonics.h}. This design enables constant-time dispatch of the appropriate parsing function in \texttt{parse.c}, where the correct function is invoked by dereferencing the function pointer associated with each opcode.
+
+Each parse function receives the linked list of tokens and extracts the relevant operands and flags to populate one of the internal instruction (IR) bitfields. These bitfields serve as the assembler's internal representation of instructions and are directly reused from our emulator. Once the bitfields have been populated, the parse functions call the corresponding \texttt{assemble\_*} functions, which pack the bitfield's struct fields into the correct bit positions to form the final 32-bit machine code value.
+}
+
+\text{After we assemble an assembly instruction, we then write it to a binary file.}
 \section{Part III: Blinking the LED}
-
 \text{
-We connected the a Red LED (with a 200ohm resistor) to the Raspberry Pi.
-Each GPIO pin address was stored as a directive in assembly. We first set pin2\_select to the GPCLR\_ADDR (setting low signal), delayed, set pin2\_select to GPSET\_ADDR, then delayed. Our first issue was that we we had the ldr and str instructions the wrong way round, meaning we were storing the value of an empty register at the provided memory address. This helped us turn on the Red LED.
+We connected a red LED using GPIO pin 2. The circuit was wired as follows in series: GPIO pin 2 $\to$ 220$\Omega$ resistor $\to$ red LED $\to$ ground. This setup allowed the Raspberry Pi to control the LED by making GPIO pin 2 oscillate between high and low signals.
+In \texttt{programs/led\_blink.s}, we used \texttt{.int} directives to define constants/magic values such as the base addresses of GPIO control registers (\texttt{GPSET0}, \texttt{GPCLR0} and \texttt{GPFSEL0}).
 
-We had forgotten about the delay between setting and clearing, which meant that the LED was always on so that blinking did not happen. Our next issue was that the delay was not high enough, which meant that the Led would always be on. We resolved this by adjusting the delay to the clock rate of the Raspberry b, so that the delay would be proper. This gave us the blinking.
-We gave our assembly code to the assembly and copied the binary to an SD card.
-}
+\[
+\begin{array}{rl}
+\texttt{GPIO\_FUNC\_SELECT}& \textnormal{— Base address for GPIO function select register} \\
+\texttt{GPSET\_ADDR} & \textnormal{— Register to set GPIO pins HIGH} \\
+\texttt{GPCLR\_ADDR} & \textnormal{— Register to clear GPIO pins LOW} \\
+\texttt{PIN2\_OUTPUT} & \textnormal{— Bitmask to configure GPIO pin 2 as output} \\
+\texttt{PIN2\_SELECT} & \textnormal{— Bitmask to select GPIO pin 2 for set/clear} \\
+\texttt{NO\_ITERS} & \textnormal{— Loop count for delay} \\
+\end{array}
+\]
 
+We first configured GPIO pin 2 as an output by storing the value \texttt{PIN2\_OUTPUT} into address \texttt{GPIO\_FUNC\_SELECT}. We set GPIO pin 2 low by writing \texttt{PIN2\_SELECT} into \texttt{GPCLR\_ADDR}, which turns the red LED off. We then introduce a delay by executing a series of no-operation instructions (\texttt{add xzr, xzr, xzr}) \texttt{NO\_ITERS} number of times. After the delay, we set GPIO pin 2 high by loading \texttt{PIN2\_SELECT} into \texttt{GPSET\_ADDR}, which turns the red LED on. This cycle repeats continuously, causing the red LED to flash on and off.
 
+We encountered a few issues when writing \texttt{led\_blink.s}. Our first issue was that we had the \texttt{ldr} and \texttt{str} instructions reversed, causing us to store the value of an uninitialised register at the target memory address.
 
-\section{Extension: A Firefighter helmet}
+We initially forgot to introduce a delay between setting and clearing GPIO pin 2, so the osciilations were too rapid, making the LED appear constantly on. The delay was not long enough, which also caused the LED to always be on. We resolved this by adjusting the delay to a value relative the clock rate of the Raspberry Pi 3B, ensuring that the delay was significant. Finally, we assembled the code using our assembler and copied the resulting binary to an SD card. Then, the LED blinks visibly.}
+
+\section{Extension: Wearable Safety Monitoring \newline System for Emergency Responders}
 \text{
 }
+For our extension, we envisioned and developed a wearable piece of hardware that could be attached to a rescue worker during field operations. The purpose of this device is for monitoring the safety and location of workers in high-risk environments such as disaster zones and fire rescues.
 
+The wearable unit integrates several sensors:
+\begin{itemize}
+    \item A 3-axis accelerometer for fall detection
+    \item A GPS module for real-time location tracking
+    \item A smoke, alcohol, and benzene sensor for detecting toxic fumes and flammable gases
+\end{itemize}
+The device continuously collects and transmits data to a Web Dashboard and has a terminal UI (in case the browser UI fails, it acts as a fallback). 
 \section{Design and challenges of extension}
 \subsection{How did we go about designing?}
+\text{
+We began by procuring the necessary components: an Adafruit LIS3DH accelerometer, a USB-connected GPS module, and an MQ-135 smoke sensor. Each team member was responsible for interfacing with one sensor, while another handled the terminal UI. 
+
+
+The MQ-135 sensor provided digital air quality readings via a GPIO pin, while GPS data was parsed from a serial stream using \texttt{read\_gga()}, storing coordinates in a \texttt{DoublePair} struct. The LIS3DH accelerometer, interfaced over I2C and set to ±4g high-resolution mode, output six bytes representing X, Y, and Z axis data, which were processed to compute net g-force after filtering noise. 
+
+To enable non-blocking data acquisition, each sensor operated in a separate thread. Sensor functionality was validated through individual testing. A logging thread recorded timestamped entries to \texttt{log.txt} as a fallback in case of UI failure. 
+
+Another thread used \texttt{cURL} to transmit data to a local Flask server, which streamed updates to a JavaScript-based Web UI via Server-Sent Events (SSE), enabling real-time monitoring through seamless HTTP integration with the C backend.}
+
+
 \subsection{What challenges did we face?}
+
+During the initial stages, we encountered significant difficulties getting the sensors to work correctly, which delayed our progress.
+
+\begin{itemize}
+    \item \textbf{Sensor soldering and delays:} One of the sensors required soldering, which considerably delayed the project. This additional hardware step took more time than initially anticipated.
+    
+    \item \textbf{Bugs after getting sensors:} We wrote a lot of the sensor reader code before physically having the sensors. Once the sensors arrived, we faced a large number of bugs that needed fixing. These issues could not have been detected earlier because testing without the actual hardware was impossible.
+    
+    \item \textbf{GPS limitations and interference:} Our GPS module only functioned reliably outdoors. Indoor use was severely hampered by interference from electronic devices and structural obstacles. We realised that the RF interference from our laptops alone was enough to prevent it from working properly indoors.
+    
+    \item \textbf{Steep learning curve:} Working with unfamiliar hardware and low-level communication protocols such as I2C and serial communication required us to rapidly develop new skills and knowledge throughout the project.
+\end{itemize}
+
+Despite these obstacles, we overcame them, helping us deepen our understanding of embedded systems and sensor integration.
 
 \section{Testing of our implementation}
 \subsection{How did we test?}
+Our group had to order the sensors ourselves online, so whilst we were waiting for those parts to arrive, we wrote a Python script that generated random GPS data formatted according to the NMEA standard. For the other sensors, we used random numbers. This allowed us to develop and test both the web-based and terminal user interfaces, without needing the actual hardware.
+
+One challenge we faced was integrating the sensor reader code directly with the interfaces, as it was difficult to test the sensor reader code without having access to the physical sensors.
+
+For health and safety, we tested our alcohol/smoke sensor with fumes of Isopropyl alcohol (since burning objects would be hazardous). We dabbed a cotton swab into Isopropyl and tested the sensor at small distances (10cm). We could have increased the sensitivity of the smoke sensor but, this required an ADC (Analogue to digital converter) which we did not have. 
 \subsection{How effective was our testing?}
+We researched the specifications for our components (DFRobot USB GPS, Adafruit LIS3DH, WaveShare MQ-135) to understand their expected outputs. The GPS module uses the NMEA protocol, which outputs data through a serial pipe. Since GPS functionality is limited indoors, we created a script that simulated NMEA sentences, allowing us to test our parsing logic effectively without requiring outdoor access. This simulated data helped validate our coordinate parsing and ensured our pipeline worked end-to-end. 
+
+
+The MQ-135 gas sensor responded reliably to high concentrations of alcohol over a short range, making it effective for threshold-based air quality detection. After soldering and attaching the accelerometer, we adjusted its control registers to increase the sampling frequency and measurement range, which improved the responsiveness and accuracy of the g-force readings. Overall, we think our strategy was effective given the time frame we had to test the extension.
 
 
 \section{Group reflection}
 \subsection{What went well?}
+% assembler and emulator was smooth
+% extension was a lot harder, to be expected
+%
 
-\subsection{Even better if?}
+\begin{itemize}
+    \item \textbf{Coming into Campus daily:} This was something that aided us in the long run, our communication was a lot better as we could ask each other about any questions about code. As a byproduct, our debugging became smoother since we could all check the code at the same time and place. Although the commute was long, we felt that we were more focused when working together as a group.
+    
+    \item \textbf{Workload split:} We felt that having one feature per person, where each person worked on a single branch worked really well with the allocation of tasks, especially for the emulator. For the assembler, we ended up working on each other's branches a lot more, which helped us with debugging in the long run.
+    
+    \item \textbf{Communication for organising meetups:} Our communication via a Whatsapp group chat was effective in coordinating where and when we would meet (on campus or in someone's kitchen). This also ensured that if we wanted to every work independently and wanted to ask questions, one of our group mates would always be available via the chat.
+    
+    \item \textbf{Commit messages: } We had already decided upon a given commit style which enured that each commit made better sense. This meant that whilst working on other branches, we ensured that any changes could be understood easily.
 
+    \item \textbf{Paired programming: } Many of the hardest sections of code and debugging were done entirely by a pair. This ensured mistakes could be caught early, and that code quality was very high.
+\end{itemize}
+\subsection{What could've gone better?}
+Whilst we are proud of our final product, there are many areas in which we could have improved. In retrospect, these have made us more aware of how to work more effectively as a group, but also will shape us in the way we would approach future group projects.
+
+\begin{itemize}
+    \item \textbf{Project Planning and Time management:} 
+    One of the the biggest areas for improvement was our project planning. Whilst we had soft goals throughout the emulator/assembler, we lacked firm deadlines. This led to some inefficiencies, particularly when transitioning into the extension from the assembler. With only a week and a half to complete the hardware extension, we were operating under tight constraints due to the time taken to procure parts. This was due to our own late decision to start thinking about the extension, only after completing the assembler. Through this experience, we have understood the importance of setting hard deadlines for finishing modules within group projects. 
+
+    \item \textbf{Workload Visibilty:} Whilst our comunication was generally good, we recognise that we could have done better in making the workloads more visible and transparent. Our group was very proactive- everyone was highly motivated and eager to contribute. However, this sometimes led to an imbalance in participation. We felt this during the assembler phase/ a bit during the emulator,  where a few members would often take initiative and progress quickly with their assigned tasks- sometimes completing sections before others even had a chance to get started. This led to some group members feeling underutilised or found it difficult to contribute because significant portions of the work had already been completed. 
+
+    This was not due to a lack of willingness to collaborate, rather a lack of visibility into who was doing what, when. During the assembler/ emulator phase, we had not paused as much to assess workloads mid-way or to redistribute tasks in a way that gave everyone a fair share of our project. We had reflected upon this during part 3, and as a result we had ensured that everyone had more meaningful contributions during part 3 and 4. We have learnt that equal contribution needs more than just enthusiasm- it needs deliberate communication, task planning and flexibility to redistribute responsibilities as needed.
+    
+    \item \textbf{Code practice: } Our codebase lacked stylistic consistency- things like whitespace usage, brace placement and switch-case formatting varied between each of us. This made collaborative debugging and review harder that it needed to be, especially for a language like C where readability is crucial. We have understood the importance of agreeing on a team-wide code style from the very beginning, which would have avoided these issues.
+    
+    \item \textbf{Testing common utilities:} Our testing approach lacked structure and rigour. Throughout most of our project, we just relied on manual testing and placing a high degree of trust in each other's code (especially during merge requests). One example was with utility functions like \texttt{extract\_bits}, where edge cases weren't properly handled and caused bugs after merging code. In hindsight, we should have placed greater emphasis on testing the shared utility functions- would have helped catch these issues earlier.
+\end{itemize}
 
 \section{Individual reflections}
 \subsection{Ashrith}
+I feel that this project was a valuable learning experience, helping me improve both my C programming and teamwork skills. My contributions developed over time—in both quality and scope—including work on decoding in the emulator, debugging, and report writing. I realised I could have been more proactive during the assembler phase, which motivated me to take on greater responsibility during the extension. Through this, I gained a stronger appreciation for the role of clear communication in managing workload effectively. In future group projects, I aim to be more proactive in group coordination and ensuring a more balanced division of the workload.
+
 \subsection{Ben}
+This project has taught me not only how to better program in C, but about how to work effectively as part of a group on a large project. While I felt I struggled initially to keep up with the rest of the group, by the end I felt much more confident, and I had contributed a lot of high quality code across all parts of the project. I also improved greatly at debugging, finding and resolving a number of issues within the codebase. In the future, I want to be able to communicate better with my group, specifically about workload, since at certain points in the project I felt I wasn't taking on as much as I could have been. Going forward, I aim to be more proactive in communicating with my group to ensure a more balanced workload. 
 \subsection{Finley}
+At first, I was concerned I would find the project difficult, as I had no experience in C beforehand. However, I very quickly learnt the ins and outs of C as well as being more skilled at using gdb. I felt I fitted into the group well and took on the role of keeping the group organised and communicating with each other. I did this by checking up on how others were doing while we were working and seeing if they needed help, as well as asking others to pair-program alongside me. For my weaknesses, I would take on more work than was fair to others, as I felt I could easily get it done and was already sure about the implementation I had thought of.
 \subsection{Shoham}
+\text{I feel that I did a decent job within the group, especially with debugging. I was able to identify and fix several issues, which helped keep the project on track. However, in the future, I should communicate more with my teammates and double-check with them that important features are bug-free before moving forward. For example, when we were developing the emulator, we ran into problems with some critical bitwise functions that I wrote because we didn’t coordinate enough on thorough testing and these issues remained hidden for a while until much later.
+}
 \end{document}
